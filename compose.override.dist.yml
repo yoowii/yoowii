@@ -2,7 +2,7 @@ services:
     php:
         build:
             args:
-                PHP_BASE_IMAGE: ghcr.io/sylius/sylius-php:8.3-fixuid-xdebug-alpine
+                PHP_BASE_IMAGE: ghcr.io/sylius/sylius-php:8.4-fixuid-xdebug-alpine
         image: yoowii-php:dev
         user: ${DOCKER_USER:-1000:1000}
         depends_on:

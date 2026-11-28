@@ -45,8 +45,8 @@ jobs:
             - name: Set up PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: '8.3'
-                  extensions: intl, gd, opcache, mysql, pdo_mysql
+                  php-version: '8.4'
+                  extensions: intl, gd, exif, zip, ftp, redis, pcntl, opcache, mysql, pdo_mysql
                   coverage: none
                   tools: composer:v2
 
@@ -55,6 +55,11 @@ jobs:
 
             - name: Install PHP dependencies
               run: composer install --no-interaction --prefer-dist --no-progress
+
+            - name: Verify PHP platform requirements and runtime extensions
+              run: |
+                  composer check-platform-reqs
+                  php -r 'foreach (["intl", "gd", "exif", "zip", "pdo_mysql", "redis", "Zend OPcache", "ftp", "pcntl"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "Missing PHP extension: $extension\n"); exit(1); } }'
 
             - name: Static analysis
               run: vendor/bin/phpstan analyse
