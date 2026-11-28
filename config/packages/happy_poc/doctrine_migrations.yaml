@@ -1,0 +1,3 @@
+doctrine_migrations:
+    migrations_paths:
+        'HappyCmsPocMigrations': '%kernel.project_dir%/poc/happy-cms/migrations'

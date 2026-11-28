@@ -1,0 +1,5 @@
+sylius_happy_cms:
+    resource: '@SyliusHappyCMSPlugin/config/routes.yaml'
+
+sylius_easy_crud:
+    resource: '@SyliusEasyCrudPlugin/config/routes.yaml'

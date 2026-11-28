@@ -1,5 +1,41 @@
 {
     "controllers": {
+        "@agence-adeliom/sylius-easy-crud-plugin": {
+            "position-sortable": {
+                "enabled": true,
+                "fetch": "lazy"
+            }
+        },
+        "@agence-adeliom/sylius-happy-cms-plugin": {
+            "page-tree-tree": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "page-tree-delete": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "menu-item-tree-tree": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "menu-item-tree-delete": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "builder-block-editor": {
+                "enabled": true,
+                "fetch": "lazy"
+            },
+            "media-manager": {
+                "enabled": false,
+                "fetch": "lazy"
+            },
+            "media-field": {
+                "enabled": false,
+                "fetch": "lazy"
+            }
+        },
         "@symfony/ux-autocomplete": {
             "autocomplete": {
                 "enabled": true,

@@ -1,0 +1,11 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Yoowii\HappyCms\Infrastructure\Repository\Media;
+
+use Adeliom\SyliusHappyCMSPlugin\Repository\Media\MediaRepository as BaseMediaRepository;
+
+class MediaRepository extends BaseMediaRepository
+{
+}
