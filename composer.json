@@ -27,11 +27,11 @@
         "php": "^8.3",
         "cyllene-digital/sylius-advanced-taxon-plugin": "^1.0",
         "dompdf/dompdf": "^3.1",
-        "flux-se/sylius-stripe-plugin": "^2.0.2",
+        "flux-se/sylius-stripe-plugin": "~2.0.3",
         "sylius/adyen-plugin": "^2.0.6",
         "sylius/mollie-plugin": "^3.2.3",
         "sylius/paypal-plugin": "^2.0.8",
-        "sylius/sylius": "^2.2.6",
+        "sylius/sylius": "~2.2.13",
         "symfony/dotenv": "^7.4.11",
         "symfony/flex": "^2.11",
         "symfony/runtime": "^7.4.13"
