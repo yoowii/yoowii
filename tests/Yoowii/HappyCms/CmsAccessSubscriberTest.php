@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Yoowii\HappyCms;
+
+use App\Yoowii\HappyCms\UI\Http\CmsAccessSubscriber;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
+final class CmsAccessSubscriberTest extends TestCase
+{
+    #[DataProvider('protectedRoutes')]
+    public function testRequiresBothRoles(string $route, ?string $component): void
+    {
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturnCallback(static fn (string $role): bool => 'ROLE_ADMINISTRATION_ACCESS' === $role);
+        $request = Request::create('/');
+        $request->attributes->add(['_route' => $route, '_live_component' => $component]);
+        $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+
+        $this->expectException(AccessDeniedHttpException::class);
+        (new CmsAccessSubscriber($authorization))->checkAccess($event);
+    }
+
+    public static function protectedRoutes(): iterable
+    {
+        yield ['sylius_happy_cms_admin_page_update', null];
+        yield ['sylius_happy_cms_admin_page_builder', null];
+        yield ['media.delete_file', null];
+        yield ['sylius_admin_live_component', 'happycms-builder-block-editor'];
+    }
+
+    public function testAuthorizedAdministratorCanReachCmsController(): void
+    {
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(true);
+        $request = Request::create('/');
+        $request->attributes->set('_route', 'sylius_happy_cms_admin_page_update');
+        $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+        (new CmsAccessSubscriber($authorization))->checkAccess($event);
+        self::assertFalse($event->hasResponse());
+    }
+}

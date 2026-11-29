@@ -106,3 +106,7 @@ La CI de #69 est indiquée réussie dans la demande ; le contrôle GitHub des st
 2. Corriger et tester la livraison du thème dans les images et effectuer la non-régression boutique complète, sans fournisseur réel.
 3. Réaliser les tests CMS authentifiés, médias et sécurité, et la migration sur copie représentative isolée. Documenter tout défaut ; conserver les blocages de publication.
 4. Pour la fusion technique uniquement, démontrer routes CMS absentes et migrations CMS non découvertes/non exécutées en prod, et absence de régression critique. L'activation exige en plus la résolution et validation des tickets #61 à #65.
+
+## Préparation complémentaire — contrôle d'accès
+
+Un contrôle serveur supplémentaire couvre les routes administrateur Happy CMS identifiées, les routes `media.*` administratives et les composants Live dont le nom contient `happycms`. Il exige les rôles administration et builder. Des tests unitaires ciblés couvrent plusieurs routes et un utilisateur autorisé ; ils ne remplacent pas les tests HTTP authentifiés ni l'inventaire des points d'entrée partagés. La configuration VPS, la migration représentative et les médias persistants ne sont pas validés. **NO-GO activation et fusion** ; voir [la préparation opérationnelle](../operations/happy-cms-preprod-activation.md).

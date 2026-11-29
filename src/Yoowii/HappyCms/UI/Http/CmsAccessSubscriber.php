@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Yoowii\HappyCms\UI\Http;
+
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
+/** Defense in depth for identified CMS endpoints; not a complete CMS security audit. */
+final readonly class CmsAccessSubscriber implements EventSubscriberInterface
+{
+    public function __construct(private AuthorizationCheckerInterface $authorizationChecker)
+    {
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        return [KernelEvents::REQUEST => ['checkAccess', 0]];
+    }
+
+    public function checkAccess(RequestEvent $event): void
+    {
+        $request = $event->getRequest();
+        $route = $request->attributes->get('_route');
+        if (!is_string($route)) {
+            return;
+        }
+
+        $component = $request->attributes->get('_live_component');
+        $cmsRoute = str_starts_with($route, 'sylius_happy_cms_admin_') ||
+            (str_starts_with($route, 'media.') && 'media.file_download' !== $route) ||
+            (in_array($route, ['sylius_admin_live_component', 'sylius_shop_live_component', 'sylius_shop_account_live_component'], true) &&
+                is_string($component) && str_contains(strtolower($component), 'happycms'));
+
+        if ($cmsRoute && (!$this->authorizationChecker->isGranted('ROLE_ADMINISTRATION_ACCESS') ||
+            !$this->authorizationChecker->isGranted('ROLE_HAPPY_CMS_CONTENT_BUILDER'))) {
+            throw new AccessDeniedHttpException('CMS access requires an authorized administrator.');
+        }
+    }
+}
