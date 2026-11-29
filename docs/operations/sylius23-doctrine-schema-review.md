@@ -1,0 +1,26 @@
+# Analyse des sept différences Doctrine après Sylius 2.3
+
+Base de référence : commit `5956d7bb2b712a019385d139cc9c0fbe2f64ccce`. Ce rapport ne modifie aucun schéma. La liste ci-dessous provient du signalement VPS et a été reproduite avec MySQL 8.4 sur un schéma jetable construit depuis les métadonnées ORM, puis ajusté pour reproduire les sept différences ; ce n'est pas une copie de la base VPS.
+
+| SQL proposé | Origine et mapping | Usage et décision proposée |
+| --- | --- | --- |
+| Supprimer `IDX_MAPPING_RETENTION` sur `(active, published_at, effective_from)` | `Version20261014100000` ; `SupplierProductMappingVersion` mappe les colonnes mais pas cet index. | `MappingVersionRetention` et `MappingVersionRetentionPolicy` utilisent les états et dates de rétention. Conserver l'index par prudence ; évaluer les plans de requête. Proposer un attribut `ORM\\Index` de même nom et colonnes après comparaison avec la base réelle ; aucune suppression d'index ici. |
+| Renommer `idx_mapping_print_definition` en `IDX_BD208BCB653F4CB8` | `Version20261013180000` crée l'index sur `print_product_definition_id` et la clé étrangère ; `SupplierProductMappingVersion::$printProductDefinition` est une association `ManyToOne`. Doctrine génère le second nom. | L'association relie le mapping à sa définition et est utilisée notamment par les contrôleurs Prescript. Les deux noms désignent le même index mono-colonne dans la reproduction ; conserver la clé étrangère et l'index. Préférer aligner explicitement le nom dans les métadonnées, après vérification du résultat sur une copie représentative ; aucun renommage nécessaire pour les données. |
+| Supprimer `initial_configurator_state` | `Version20261006100000` ajoute cette colonne JSON nullable à `yoowii_realisaprint_mapping_validation`. L'entité `RealisaprintMappingValidation` ne la mappe plus. | Aucun accès courant à ce nom hors migration dans le dépôt. Cela ne prouve pas l'absence de données historiques ni de lecteurs externes. `initial_display_state`, ajouté par `Version20261007110000` sur `yoowii_supplier_product_mapping_version`, est une autre colonne utilisée par la publication et l'affichage ; ne pas supposer une équivalence ou une migration des données. Conserver la colonne ; envisager un mapping de conservation explicite après examen des données et du cycle de vie, sans les journaliser. |
+| Supprimer `IDX_PRINT_DEFINITION_PRODUCT_ACTIVE` sur `(product_code, active)` | `Version20261013180000` ; `PersistedPrintProductDefinition` mappe les deux colonnes mais pas cet index. | `RealisaprintDraftCreator` recherche notamment une définition par code ; l'index peut aider ces recherches. Conserver par prudence et examiner les plans réels. Proposer un attribut d'index explicite après comparaison avec le VPS. |
+| Renommer `idx_prescript_cart_product` en `IDX_521DA44C4584665A` | `Version20261111171000` ; association `PrescriptCartOperation::$product`, colonne `product_id`. | Index de la clé étrangère vers le produit ; conserver l'association, la contrainte et l'index. Les noms seuls diffèrent sur le schéma reproduit. Préférer un mapping explicite du nom historique après validation. |
+| Renommer `idx_prescript_cart_variant` en `IDX_521DA44C3B69A9AF` | Même migration ; association `PrescriptCartOperation::$variant`, colonne `variant_id`. | Index de la clé étrangère vers la variante ; même décision, conserver. |
+| Renommer `idx_prescript_cart_item` en `IDX_521DA44CE415FB15` | Même migration ; association `PrescriptCartOperation::$orderItem`, colonne `order_item_id`. | Index de la clé étrangère vers la ligne panier ; `orderItem()` participe à la vérification de reprise idempotente. Même décision, conserver. |
+
+Le changement de nom d'un index ne change pas ses colonnes, mais sa nécessité et sa définition doivent être vérifiées sur la base réelle, y compris les contraintes et les plans de requête. Les trois index Prescript ne sont pas l'index unique `uniq_prescript_cart_operation_key` : ce dernier est indispensable à l'idempotence et doit être conservé.
+
+## Vérifications avant décision de schéma
+
+1. Relever sur le VPS, en lecture seule et sans exporter le contenu JSON, les définitions `SHOW CREATE TABLE` et index des quatre tables concernées ; vérifier les contraintes et noms réels.
+2. Compter les valeurs non nulles de `initial_configurator_state` et déterminer si des systèmes externes lisent encore cette colonne. Ne pas copier les configurations clients dans les logs.
+3. Comparer les mappings proposés sur une copie anonymisée représentative et vérifier que `doctrine:schema:validate` ne propose plus de suppression non voulue. Documenter les effets sur les données et les plans de requête.
+4. Si une migration est finalement nécessaire, préparer une migration explicite, une sauvegarde vérifiée et un plan de retour arrière. Ne jamais utiliser `schema:update --force` sur la base partagée.
+
+## Limite de la reproduction
+
+L'exécution de toutes les migrations sur une base vide jetable s'est arrêtée sur `Version20260827175000`, qui attend une table `messenger_messages` préexistante. La reproduction des sept différences a donc utilisé un schéma créé à partir des métadonnées et des ajustements SQL limités à cette base jetable ; elle ne constitue pas une validation de l'historique réel des 92 migrations du VPS.
