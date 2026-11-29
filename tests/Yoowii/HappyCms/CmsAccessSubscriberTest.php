@@ -28,11 +28,14 @@ final class CmsAccessSubscriberTest extends TestCase
         (new CmsAccessSubscriber($authorization))->checkAccess($event);
     }
 
+    /** @return iterable<array{string, ?string}> */
     public static function protectedRoutes(): iterable
     {
         yield ['sylius_happy_cms_admin_page_update', null];
         yield ['sylius_happy_cms_admin_page_builder', null];
         yield ['media.delete_file', null];
+        yield ['sylius_admin_ajax_resources', null];
+        yield ['sylius_easy_crud_admin_position_sort_tree', null];
         yield ['sylius_admin_live_component', 'happycms-builder-block-editor'];
     }
 
@@ -46,4 +49,26 @@ final class CmsAccessSubscriberTest extends TestCase
         (new CmsAccessSubscriber($authorization))->checkAccess($event);
         self::assertFalse($event->hasResponse());
     }
+    public function testCmsLiveActionRemainsDisabledForAuthorizedAdministrators(): void
+    {
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(true);
+        $request = Request::create('/');
+        $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor', '_live_action' => '_batch']);
+        $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+        $this->expectException(AccessDeniedHttpException::class);
+        (new CmsAccessSubscriber($authorization))->checkAccess($event);
+    }
+
+    public function testPreviewRequiresCmsRole(): void
+    {
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(false);
+        $request = Request::create('/fr_FR/page?happy_cms_preview=1');
+        $request->attributes->set('_route', 'some_page');
+        $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+        $this->expectException(AccessDeniedHttpException::class);
+        (new CmsAccessSubscriber($authorization))->checkAccess($event);
+    }
+
 }

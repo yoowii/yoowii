@@ -15,6 +15,6 @@ final readonly class PreviewRequestMatcher implements RequestMatcherInterface
 
     public function matches(Request $request): bool
     {
-        return in_array($this->environment, ['happy_poc', 'happy_integration'], true) && '1' === $request->query->get('happy_cms_preview');
+        return in_array($this->environment, ['happy_poc', 'happy_integration', 'preprod'], true) && '1' === $request->query->get('happy_cms_preview');
     }
 }

@@ -10,7 +10,7 @@ framework:
         mapping:
             paths: [ '%kernel.project_dir%/config/serialization' ]
 
-when@prod:
+when@prod: &framework_prod
     framework:
         # PHP-FPM receives requests only from the internal Docker nginx proxy.
         trusted_proxies: 'REMOTE_ADDR'
@@ -27,3 +27,5 @@ when@test: &framework_test
             storage_factory_id: session.storage.factory.mock_file
 
 when@test_cached: *framework_test
+
+when@preprod: *framework_prod
