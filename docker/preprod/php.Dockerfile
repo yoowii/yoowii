@@ -24,6 +24,8 @@ RUN apk add --no-cache poppler-utils ghostscript $PHPIZE_DEPS \
     && apk del $PHPIZE_DEPS
 COPY --from=vendor /srv/sylius /srv/sylius
 COPY --from=assets /srv/sylius/public/build /srv/sylius/public/build
+# Ship the freshly compiled YoowiiTheme assets, not only the versioned source files.
+COPY --from=assets /srv/sylius/public/themes/yoowii-theme /srv/sylius/public/themes/yoowii-theme
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 ENV APP_ENV=prod APP_DEBUG=0
 RUN mkdir -p var/cache var/log public/media && chown -R www-data:www-data var public/media

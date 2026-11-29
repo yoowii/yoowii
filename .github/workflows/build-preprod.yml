@@ -37,6 +37,23 @@ jobs:
           push: false
           tags: ghcr.io/yoowii/yoowii-php:sha-${{ github.sha }}
 
+      - name: Verify compiled theme inside PHP runtime image
+        shell: bash
+        env:
+          PHP_IMAGE: ghcr.io/yoowii/yoowii-php:sha-${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          scratch="$(mktemp -d)"
+          cid=""
+          cleanup() {
+            if [[ -n "$cid" ]]; then docker rm -f "$cid" >/dev/null 2>&1 || true; fi
+            rm -rf "$scratch"
+          }
+          trap cleanup EXIT
+          cid="$(docker create "$PHP_IMAGE")"
+          docker cp "$cid:/srv/sylius/public/themes/yoowii-theme" "$scratch/theme"
+          bash scripts/ci/assert-compiled-theme-assets.sh "$scratch/theme"
+
       - name: Smoke test Symfony prod bootstrap (isolated)
         shell: bash
         env:

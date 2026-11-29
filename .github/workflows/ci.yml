@@ -120,3 +120,6 @@ jobs:
                   corepack enable
                   yarn install
                   yarn build
+
+            - name: Verify compiled Yoowii theme assets
+              run: bash scripts/ci/assert-compiled-theme-assets.sh public/themes/yoowii-theme
