@@ -70,10 +70,4 @@ return [
     Sylius\RefundPlugin\SyliusRefundPlugin::class => ['all' => true],
     Sylius\AdyenPlugin\SyliusAdyenPlugin::class => ['all' => true],
     CylleneDigital\SyliusAdvancedTaxonPlugin\CylleneDigitalSyliusAdvancedTaxonPlugin::class => ['all' => true],
-    Symfony\Cmf\Bundle\RoutingBundle\CmfRoutingBundle::class => ['happy_poc' => true],
-    Presta\SitemapBundle\PrestaSitemapBundle::class => ['happy_poc' => true],
-    EmilePerron\TinymceBundle\TinymceBundle::class => ['happy_poc' => true],
-    Adeliom\SyliusEasyCrudPlugin\SyliusEasyCrudPlugin::class => ['happy_poc' => true],
-    Adeliom\SyliusHappyCMSPlugin\SyliusHappyCMSPlugin::class => ['happy_poc' => true],
-    Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true],
 ];
