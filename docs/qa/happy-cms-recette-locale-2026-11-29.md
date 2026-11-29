@@ -6,6 +6,8 @@
 
 Références après `git fetch origin --prune` : `origin/preprod` `3446a5d9dfdd6dbf24b188c6da1440eca7f335ae`, #69 `bd40972558978b8430d5bf608038623068d8e7da`. Fusion locale sans conflit `081f448936f6b024f51c04cf11056c92c89cf92f` dans `/tmp/yoowii-happy-preprod-recipe`, branche `test/happy-cms-preprod`. Avant les ajouts de recette, diff par rapport à preprod : **70 fichiers, +3 328 / −142**. Aucun changement aux branches de référence, push, fusion de PR ou déploiement.
 
+Commit local de recette : `305552e` (configuration d'icônes, test d'isolation et rapport). Ce rapport est également recopié dans le répertoire de travail initial à la demande, sans modifier ses autres fichiers.
+
 Base MySQL 8.4, Redis et Selenium jetables sur réseau Docker interne ; les données sont fictives. Aucune base ou volume partagé ni VPS. Aucune connexion fournisseur ni paiement réussi : le navigateur a tenté de charger les scripts Mollie et Adyen, mais le réseau interne a empêché la résolution DNS.
 
 | Fonctionnalité | Résultat | Gravité | Correctif ou suite | Test | Statut |
