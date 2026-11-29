@@ -1,4 +1,10 @@
 {
+    "agence-adeliom/sylius-easy-crud-plugin": {
+        "version": "v2.3.3"
+    },
+    "agence-adeliom/sylius-happy-cms-plugin": {
+        "version": "v2.3.5"
+    },
     "api-platform/symfony": {
         "version": "4.0",
         "recipe": {
@@ -54,6 +60,9 @@
             "config/packages/doctrine_migrations.yaml",
             "migrations/.gitignore"
         ]
+    },
+    "emileperron/tinymce-bundle": {
+        "version": "v3.4.0"
     },
     "flux-se/sylius-stripe-plugin": {
         "version": "2.0",
@@ -197,6 +206,9 @@
             "tests/bootstrap.php"
         ]
     },
+    "presta/sitemap-bundle": {
+        "version": "v4.3.1"
+    },
     "squizlabs/php_codesniffer": {
         "version": "3.11",
         "recipe": {
@@ -338,6 +350,9 @@
             "ref": "42a2dc11276d447efefa639b95f9c7a4edd7031a"
         }
     },
+    "symfony-cmf/routing-bundle": {
+        "version": "3.2.0"
+    },
     "symfony/console": {
         "version": "7.1",
         "recipe": {
@@ -418,6 +433,15 @@
         "files": [
             "config/packages/mailer.yaml"
         ]
+    },
+    "symfony/maker-bundle": {
+        "version": "1.68",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "1.0",
+            "ref": "fadbfe33303a76e25cb63401050439aa9b1a9c7f"
+        }
     },
     "symfony/messenger": {
         "version": "7.4",

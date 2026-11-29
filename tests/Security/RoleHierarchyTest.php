@@ -22,6 +22,7 @@ final class RoleHierarchyTest extends KernelTestCase
             'ROLE_API_ACCESS',
             'ROLE_ALLOWED_TO_SWITCH',
             'ROLE_PRINT_PRODUCTION',
+            'ROLE_HAPPY_CMS_CONTENT_BUILDER',
         ], $roleHierarchy->getReachableRoleNames(['ROLE_SUPER_ADMIN']));
     }
 }

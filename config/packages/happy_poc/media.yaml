@@ -1,0 +1,8 @@
+flysystem:
+    storages:
+        uploads.storage.local:
+            adapter: local
+            options:
+                directory: '%env(resolve:YOOWII_HAPPY_CMS_MEDIA_DIR)%'
+            visibility: public
+            directory_visibility: public

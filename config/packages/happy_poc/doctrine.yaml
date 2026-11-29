@@ -1,0 +1,9 @@
+doctrine:
+    orm:
+        mappings:
+            YoowiiHappyCms:
+                is_bundle: false
+                type: attribute
+                dir: '%kernel.project_dir%/src/Yoowii/HappyCms/Infrastructure/Entity'
+                prefix: 'App\Yoowii\HappyCms\Infrastructure\Entity'
+                alias: YoowiiHappyCms

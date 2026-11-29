@@ -1,0 +1,97 @@
+sylius_resource:
+    resources:
+
+
+        sylius_happy_cms.page:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Page\Page
+            controller: Adeliom\SyliusHappyCMSPlugin\Controller\Page\PageResourceController
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Page\PageRepository
+            form: App\Yoowii\HappyCms\UI\Admin\Page\PageAdmin
+          translation:
+            classes:
+              model: App\Yoowii\HappyCms\Infrastructure\Entity\Page\PageTranslation
+              controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+              form: App\Yoowii\HappyCms\UI\Admin\Page\PageAdmin
+
+
+        sylius_happy_cms.config:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Config\Config
+            controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Config\ConfigRepository
+            form: App\Yoowii\HappyCms\UI\Admin\Config\ConfigAdmin
+          translation:
+            classes:
+              model: App\Yoowii\HappyCms\Infrastructure\Entity\Config\ConfigTranslation
+              controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+              form: App\Yoowii\HappyCms\UI\Admin\Config\ConfigAdmin
+
+
+        sylius_happy_cms.media:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Media\Media
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Media\MediaRepository
+
+        sylius_happy_cms.media_folder:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Media\Folder
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Media\FolderRepository
+
+
+        sylius_happy_cms.menu:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Menu\Menu
+            controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Menu\MenuRepository
+            form: App\Yoowii\HappyCms\UI\Admin\Menu\MenuAdmin
+
+        sylius_happy_cms.menu_item:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Menu\MenuItem
+            controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Menu\MenuItemRepository
+            form: App\Yoowii\HappyCms\UI\Admin\Menu\MenuItemAdmin
+          translation:
+            classes:
+              model: App\Yoowii\HappyCms\Infrastructure\Entity\Menu\MenuItemTranslation
+              controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+              form: App\Yoowii\HappyCms\UI\Admin\Menu\MenuItemAdmin
+
+
+        sylius_happy_cms.shared_block:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\SharedBlock\SharedBlock
+            controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\SharedBlock\SharedBlockRepository
+            form: App\Yoowii\HappyCms\UI\Admin\SharedBlock\SharedBlockAdmin
+          translation:
+            classes:
+              model: App\Yoowii\HappyCms\Infrastructure\Entity\SharedBlock\SharedBlockTranslation
+              controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+              form: App\Yoowii\HappyCms\UI\Admin\SharedBlock\SharedBlockAdmin
+
+
+        sylius_happy_cms.route:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Cmf\Route
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Cmf\RouteRepository
+            controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+            form: App\Yoowii\HappyCms\UI\Admin\Cmf\RouteAdmin
+
+
+        sylius_happy_cms.redirect_route:
+          driver: doctrine/orm
+          classes:
+            model: App\Yoowii\HappyCms\Infrastructure\Entity\Cmf\RedirectRoute
+            repository: App\Yoowii\HappyCms\Infrastructure\Repository\Cmf\RedirectRouteRepository
+            controller: Adeliom\SyliusEasyCrudPlugin\Controller\SyliusCrudResourceController
+            form: App\Yoowii\HappyCms\UI\Admin\Cmf\RedirectRouteAdmin
