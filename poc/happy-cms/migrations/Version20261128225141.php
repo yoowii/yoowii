@@ -17,7 +17,7 @@ final class Version20261128225141 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $database = $this->connection->getDatabase();
-        $this->abortIf(getenv('APP_ENV') !== 'happy_poc', 'Happy CMS POC migration requires APP_ENV=happy_poc.');
+        $this->abortIf(!in_array(getenv('APP_ENV'), ['happy_poc', 'happy_integration'], true), 'Happy CMS migration requires an isolated integration environment.');
         $this->abortIf(!is_string($database) || 1 !== preg_match('/(?:^test_|_test$|_test_)/D', $database), 'Happy CMS POC migration requires a dedicated test database.');
         $this->addSql('CREATE TABLE sylius_happy_cms__config (id INT UNSIGNED AUTO_INCREMENT NOT NULL, config VARCHAR(255) NOT NULL, name VARCHAR(255) NOT NULL, description LONGTEXT DEFAULT NULL, type VARCHAR(255) NOT NULL, UNIQUE INDEX UNIQ_672948FDD48A2F7C (config), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE sylius_happy_cms__config_channels (config_id INT UNSIGNED NOT NULL, channel_id INT NOT NULL, INDEX IDX_FC119EE24DB0683 (config_id), INDEX IDX_FC119EE72F5A1AA (channel_id), PRIMARY KEY(config_id, channel_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');

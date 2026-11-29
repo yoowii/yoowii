@@ -14,6 +14,7 @@ final class PreviewRequestMatcherTest extends TestCase
     {
         $request = Request::create('/fr_FR/page?happy_cms_preview=1');
         self::assertTrue((new PreviewRequestMatcher('happy_poc'))->matches($request));
+        self::assertTrue((new PreviewRequestMatcher('happy_integration'))->matches($request));
         self::assertFalse((new PreviewRequestMatcher('prod'))->matches($request));
         self::assertFalse((new PreviewRequestMatcher('happy_poc'))->matches(Request::create('/fr_FR/page')));
     }

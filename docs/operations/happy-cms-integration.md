@@ -2,9 +2,9 @@
 
 ## Statut et périmètre
 
-Au 29 novembre 2026, le socle est un **POC isolé**, pas une intégration prête pour la préproduction. Les bundles, les routes, les mappings et la migration CMS ne sont chargés que sous `APP_ENV=happy_poc`. Ne pas utiliser cet environnement sur une instance accessible publiquement ou contenant des données réelles. La homepage Sylius existante reste le seul comportement actif et constitue le fallback ; aucun mécanisme d'activation de homepage CMS n'est livré.
+Au 29 novembre 2026, le socle est réservé aux essais isolés et n’est pas prêt pour la préproduction. Les bundles, les routes, les mappings et la migration CMS ne sont chargés que sous `APP_ENV=happy_poc` ou `APP_ENV=happy_integration`. Ne pas utiliser cet environnement sur une instance accessible publiquement ou contenant des données réelles. La homepage Sylius existante reste le seul comportement actif et constitue le fallback ; aucun mécanisme d'activation de homepage CMS n'est livré.
 
-Le commit POC `55aea916` est déjà présent en tête de `origin/chore/upgrade-sylius-2-3` et de `origin/fix/happy-cms-security`. Il apparaît donc déjà dans la PR Sylius #60. Une PR basée sur cette branche ne montrera que les commits postérieurs au POC. Ne pas réécrire les branches existantes : coordonner la séparation des lots avec les responsables de #60 avant toute revue ou fusion.
+Le commit POC `55aea916` est présent dans les branches distantes Sylius et sécurité. La branche locale `prepare/sylius-2-3-without-happy` ajoute sa réversion `307331b` ; son arbre est identique au commit Sylius `103d597`. La branche CMS fusionne cette réversion et la réapplique, sans réécrire les historiques. La séparation ne sera effective sur GitHub qu’après les pushs autorisés et la mise à jour de la base de la PR CMS.
 
 ## Architecture et dépendances
 
@@ -16,9 +16,9 @@ Les routes générées incluent l'admin et les routes du plugin ; la route build
 
 ## Migrations et données
 
-La migration `HappyCmsPocMigrations\Version20261128225141` est découverte uniquement en `happy_poc`. Elle exige un nom de base de test et refuse tout autre environnement ; sa descente est volontairement irréversible. Elle crée des tables `sylius_happy_cms__*` avec des références aux canaux Sylius. Ce n'est pas une migration de préproduction : l'ordre par rapport aux migrations Sylius et PayPal, les collisions et la migration d'une base existante restent à valider. Aucun démarrage ne doit exécuter automatiquement les migrations.
+La migration `HappyCmsPocMigrations\Version20261128225141` est découverte uniquement en `happy_poc` et `happy_integration`. Elle exige un nom de base de test et refuse tout autre environnement ; sa descente est volontairement irréversible. Elle crée des tables `sylius_happy_cms__*` avec des références aux canaux Sylius. Ce n'est pas une migration de préproduction : l'ordre par rapport aux migrations Sylius et PayPal, les collisions et la migration d'une base existante restent à valider. Aucun démarrage ne doit exécuter automatiquement les migrations.
 
-Le rapport du POC indique une exécution de la migration sur MySQL jetable et une validation de schéma sur une autre base ; ces résultats historiques ne constituent pas une nouvelle recette. Suivre `docs/poc/happy-cms-2-3/installation.md` uniquement sur une base explicitement isolée, après vérification de sa connexion. Ne jamais exécuter cette procédure sur une base partagée.
+Le 29 novembre 2026, un schéma Sylius a été créé en `dev` sur MySQL 8.4 jetable, sans port publié ni réseau externe ; la migration CMS a ensuite été exécutée en `happy_integration` sur `sylius_test`. Dix-huit tables CMS et la version de migration ont été constatées, et le mapping Doctrine a été validé sans contrôle de synchronisation du schéma. Ceci ne teste ni une migration complète depuis une base existante ni la procédure de préproduction. Suivre `docs/poc/happy-cms-2-3/installation.md` uniquement sur une base explicitement isolée, après vérification de sa connexion. Ne jamais exécuter cette procédure sur une base partagée.
 
 Avant tout déploiement futur : préparer et tester une migration adaptée, confirmer l'ordre des migrations et l'état de la base, réaliser une sauvegarde cohérente de la base et des médias, tester sa restauration sur une instance isolée et conserver l'ancien artefact applicatif. En cas de retour arrière, arrêter les écritures, restaurer ensemble base et médias depuis les sauvegardes validées et redéployer l'ancien artefact ; une migration `down` destructive n'est pas disponible. Ces opérations exigent une procédure adaptée à l'environnement et ne sont pas exécutées ici.
 
@@ -36,10 +36,27 @@ Homepage, hero, bannières, lames produits et catégories, services, réassuranc
 
 ## Vérifications du 29 novembre 2026
 
-- Les tests unitaires CMS existants passent dans l'image locale `yoowii-sylius23:local`, PHP 8.4.28, sans réseau, avec le `vendor` du POC monté en lecture seule : 3 tests, 5 assertions. Ils ne remplacent pas les tests HTTP et de sécurité.
-- Le lint du conteneur `dev` passe avec un DSN Redis fictif. Les tentatives `prod` et `happy_poc` rencontrent un contrôle de migration Sylius nécessitant une base ; elles ne sont pas validées. La route builder et la homepage Sylius ont été inspectées.
-- `composer install` sur l'hôte échoue : extension PHP GD absente et accès réseau indisponible. `composer audit --locked` échoue faute d'accès Packagist ; aucun résultat d'audit courant n'est disponible.
-- Non exécutés ici : installation Composer complète en PHP 8.4, audit en ligne, warmup prod, builds Docker et Encore, suite PHPUnit complète, PHPStan niveau 9, ECS, migrations MySQL isolées, tests HTTP anonymes et authentifiés, parcours CMS, non-régression commerce, vérification des uploads et rendu hostile. Les paiements sandbox restent différés. Aucun appel fournisseur ou paiement réel n'a été réalisé.
+- Composer install sous PHP 8.4.28, sans scripts : réussi. Audit en ligne : aucune vulnérabilité signalée, mais sortie en erreur pour six paquets abandonnés.
+- PHPUnit complet : 306 tests, 1 117 assertions, 12 dépréciations ; après ajout du test POST, les cinq tests ciblés CMS et rôle passent (10 assertions). PHPStan niveau 9 et ECS : réussis.
+- Build Encore de production : réussi avec les dépendances JavaScript du POC montées en lecture seule. Builds locaux des images PHP de développement, PHP et Nginx de préproduction : réussis ; Nginx signale un avertissement sur la valeur par défaut de son argument de build. Le Dockerfile PHP de préproduction copie `public/build` depuis l’étape assets, mais pas le thème recompilé dans `public/themes` ; vérifier ce point avant livraison des assets du thème.
+- Cache `dev` et `happy_integration` : warmup réussi ; une première tentative de warmup `prod` sur un cache existant a échoué ; `cache:clear` en `prod` a ensuite réussi et réchauffé un cache propre.
+- En `prod`, la route builder est absente. Dans `happy_integration`, le garde-fou est enregistré. La route builder est découverte en `happy_integration` et accepte GET/POST. Des requêtes anonymes locales sur le builder, avec et sans `publish=1`, ont reçu HTTP 302. Cela ne démontre ni les autorisations authentifiées ni l’absence de publication par toutes les voies.
+- Migrations : voir ci-dessus. Non exécutés : recette CMS authentifiée, droits détaillés, contrôle hostile des uploads, tests de non-régression HTTP complets catalogue/Print/panier/checkout, validation des migrations Sylius et PayPal sur une base existante, et paiements sandbox. Aucun appel fournisseur ou paiement réel n’a été réalisé.
+
+### Exemple de stockage isolé
+
+Dans un fichier Compose propre à l’environnement d’intégration, déclarer un volume nommé monté sur `/var/yoowii/happy-media` dans le conteneur PHP et définir `YOOWII_HAPPY_CMS_MEDIA_DIR=/var/yoowii/happy-media`. Préparer les permissions pour l’UID/GID réel du processus PHP avant utilisation. Le volume est public : les fichiers privés exigent un volume distinct hors de tout chemin servi. Ne pas monter un volume existant de préproduction pour ces tests.
+
+```yaml
+services:
+  php:
+    environment:
+      YOOWII_HAPPY_CMS_MEDIA_DIR: /var/yoowii/happy-media
+    volumes:
+      - happy_cms_media:/var/yoowii/happy-media
+volumes:
+  happy_cms_media: {}
+```
 
 ## Conditions avant préproduction
 
@@ -50,3 +67,21 @@ Homepage, hero, bannières, lames produits et catégories, services, réassuranc
 5. N'activer les contenus et un éventuel remplacement de homepage qu'après validation de sécurité, revue éditoriale et tests de fallback. Aucun changement de préproduction, migration ou déploiement n'est autorisé par ce document.
 
 La branche `fix/happy-cms-security` pourra reprendre les commits d'intégration par fusion non destructive une fois ceux-ci validés, puis porter les corrections et tests #61 à #65. La publication et la PR demandent une autorisation explicite distincte.
+
+## Descriptions de PR préparées
+
+### PR #60 — migration Sylius
+
+> Met à niveau Sylius vers 2.3.3 et adapte les dépendances, assets et outils de test associés. Le commit de réversion retire du diff le POC Happy CMS, qui sera proposé séparément. La base reste `chore/upgrade-php-8-4` tant que #59 n'est pas fusionnée. Les validations de la migration et les limites sont décrites dans `docs/operations/sylius-2-3-upgrade.md`. Le code CMS reste conservé dans son commit original et sa branche d'intégration.
+
+### PR Happy CMS — brouillon
+
+> **feat: intégrer le socle Happy CMS 2.3.5 dans Yoowii**
+>
+> Introduit le socle technique Happy CMS et un environnement d'intégration isolé, avec les entités, routes, configuration, migration de test, assets, garde-fou du builder et documentation. La homepage Sylius reste active. L'environnement CMS ne doit pas être exposé publiquement ni utilisé avec des données réelles.
+>
+> La publication et certaines fonctions éditoriales restent désactivées ou non utilisables en sécurité. Le garde-fou bloque `publish=1` sur le builder mais ne couvre pas nécessairement les autres voies. Les correctifs et tests de #61 à #65, puis la recette #66, restent ouverts ; ne pas afficher de WYSIWYG non fiable et ne pas exposer le builder avant leur validation.
+>
+> **Validation :** Composer et audit, tests PHPUnit, PHPStan 9, ECS, build Encore et test de migration sur MySQL jetable ; consulter les résultats et limites ci-dessus avant revue. Les parcours authentifiés, le contrôle des médias et la non-régression HTTP complète restent à réaliser. Cette PR ne déclenche ni migration partagée ni déploiement.
+>
+> Références : #58, #61, #62, #63, #64, #65, #66. Base envisagée : branche Sylius après publication de la réversion, puis `preprod` lorsque les lots précédents y seront intégrés.
