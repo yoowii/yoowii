@@ -1,0 +1,7 @@
+# Sécurité
+
+`PageBuilderController::builderAction` de Happy CMS 2.3.5 déclenche `publishContent` lorsque la requête comporte `publish=1` et des locales, y compris en GET, sans vérification CSRF dans cette branche de code. La route du builder autorise GET et POST. Un visiteur peut donc induire une requête de publication dans le contexte d'un administrateur connecté ; l'exploitabilité complète dépend notamment des cookies et de la configuration du navigateur. Le POC refuse cette action avant le contrôleur. Ce refus ne protège pas d'éventuelles autres voies de publication ni les autres actions du plugin.
+
+Avant tout usage réel : obtenir ou développer une publication POST protégée par jeton CSRF, vérifier les autorisations par rôle pour toutes les routes, tester les accès directs aux brouillons et les prévisualisations signées, auditer les écritures et suppressions et tester les scénarios adverses. Plusieurs templates natifs utilisent `raw` : vérifier la sanitisation côté serveur et les URL avant d'autoriser des auteurs ou d'afficher leur contenu. La configuration limite les médias déclarés à JPEG, PNG et WebP de 5 Mio ; les contrôles effectifs, le contenu des fichiers et le contrôle d'accès restent à tester.
+
+Ne pas stocker de fichier privé ou de pièce jointe de devis dans le stockage public des médias. Les en-têtes `noindex` et `no-store` ne rendent pas l'application privée. Aucun secret réel ni appel à un prestataire n'est nécessaire aux tests.

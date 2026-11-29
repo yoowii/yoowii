@@ -13,6 +13,17 @@
     classnames "2.5.1"
     preact "10.29.7"
 
+"@agence-adeliom/easy-media-manager@^0.2.0":
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/@agence-adeliom/easy-media-manager/-/easy-media-manager-0.2.0.tgz#c117932692892e95b9a0016f9ca4c351c63ce658"
+  integrity sha512-ePXumoWc1QLH5v3dF7OAQNQ5dAnWYt3J5hTDAum1/usS+lxyb1OtYtfhX8aBs5OCEGMdO/TNCAHF+XhQnyMjrQ==
+
+"@agence-adeliom/sylius-easy-crud-plugin@file:vendor/agence-adeliom/sylius-easy-crud-plugin/assets":
+  version "1.0.0"
+
+"@agence-adeliom/sylius-happy-cms-plugin@file:vendor/agence-adeliom/sylius-happy-cms-plugin/assets":
+  version "1.0.0"
+
 "@alloc/quick-lru@^5.2.0":
   version "5.3.0"
   resolved "https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.3.0.tgz"
@@ -1051,7 +1062,7 @@
     "@babel/preset-env" "^7.25.8"
     "@hotwired/stimulus" "^3.2.2"
     "@popperjs/core" "^2.11.8"
-    "@sylius/admin-bundle" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-admin-js-2.0.0-3c633335-9362-41c0-bf95-11f3a7e1020a-1795901798517/node_modules/@sylius-ui/assets"
+    "@sylius/admin-bundle" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-admin-js-2.0.0-d007141c-afe9-4a43-9e8e-c6cc973f23ea-1795906375439/node_modules/@sylius-ui/assets"
     "@symfony/stimulus-bridge" "^3.2.0"
     "@symfony/webpack-encore" "^6.0.0"
     "@tabler/core" "~1.4.0"
@@ -1070,7 +1081,7 @@
 "@sylius-ui/admin@file:vendor/sylius/sylius/src/Sylius/Bundle/AdminBundle":
   version "2.0.0"
   dependencies:
-    "@sylius-ui/admin-js" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-admin-2.0.0-ae3c34c4-8e2f-4199-a4fc-a033023a1c92-1795901798516/node_modules/@sylius-ui/admin/Resources/npm"
+    "@sylius-ui/admin-js" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-admin-2.0.0-a29c2fbb-67d5-4d12-adbb-09cae9d8dcb9-1795906375438/node_modules/@sylius-ui/admin/Resources/npm"
 
 "@sylius-ui/shop-js@file:vendor/sylius/sylius/src/Sylius/Bundle/ShopBundle/Resources/npm":
   version "2.0.0"
@@ -1080,7 +1091,7 @@
     "@babel/preset-env" "^7.25.8"
     "@hotwired/stimulus" "^3.2.2"
     "@popperjs/core" "^2.11.8"
-    "@sylius/shop-bundle" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-shop-js-2.0.0-4a4071e7-ce05-4dd0-bc59-88806fdbe6ee-1795901798757/node_modules/@sylius-ui/assets"
+    "@sylius/shop-bundle" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-shop-js-2.0.0-0a150585-ca02-4524-9714-7fcfc455e773-1795906375609/node_modules/@sylius-ui/assets"
     "@symfony/stimulus-bridge" "^3.2.0"
     "@symfony/webpack-encore" "^6.0.0"
     bootstrap "^5.3.8"
@@ -1093,7 +1104,7 @@
 "@sylius-ui/shop@file:vendor/sylius/sylius/src/Sylius/Bundle/ShopBundle":
   version "2.0.0"
   dependencies:
-    "@sylius-ui/shop-js" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-shop-2.0.0-fc9ea86d-a194-4051-a261-c9e5fd4e7825-1795901798757/node_modules/@sylius-ui/shop/Resources/npm"
+    "@sylius-ui/shop-js" "file:../tmp/.cache/yarn/v6/npm-@sylius-ui-shop-2.0.0-7b0431ee-b57a-4702-ba72-ed21becd5a30-1795906375607/node_modules/@sylius-ui/shop/Resources/npm"
 
 "@sylius/admin-bundle@file:vendor/sylius/sylius/src/Sylius/Bundle/AdminBundle/Resources/assets":
   version "2.0.0"

@@ -5,6 +5,7 @@ security:
             - ROLE_API_ACCESS
             - ROLE_ALLOWED_TO_SWITCH
             - ROLE_PRINT_PRODUCTION
+            - ROLE_HAPPY_CMS_CONTENT_BUILDER
 
     providers:
         sylius_admin_user_provider:
@@ -74,6 +75,12 @@ security:
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
             jwt: true
+
+        happy_cms_preview:
+            request_matcher: App\Yoowii\HappyCms\UI\Security\PreviewRequestMatcher
+            context: admin
+            provider: sylius_admin_user_provider
+            switch_user: { role: ROLE_ALLOWED_TO_SWITCH }
 
         shop:
             switch_user: { role: ROLE_ALLOWED_TO_SWITCH }
