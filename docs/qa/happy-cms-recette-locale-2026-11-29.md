@@ -110,3 +110,5 @@ La CI de #69 est indiquée réussie dans la demande ; le contrôle GitHub des st
 ## Préparation complémentaire — contrôle d'accès
 
 Un contrôle serveur supplémentaire couvre les routes administrateur Happy CMS identifiées, les routes `media.*` administratives et les composants Live dont le nom contient `happycms`. Il exige les rôles administration et builder. Des tests unitaires ciblés couvrent plusieurs routes et un utilisateur autorisé ; ils ne remplacent pas les tests HTTP authentifiés ni l'inventaire des points d'entrée partagés. La configuration VPS, la migration représentative et les médias persistants ne sont pas validés. **NO-GO activation et fusion** ; voir [la préparation opérationnelle](../operations/happy-cms-preprod-activation.md).
+
+Dans un conteneur Docker local sans réseau, `debug:event-dispatcher kernel.request` confirme l'enregistrement du nouveau contrôle et du garde-fou de publication en `happy_integration`. Ce contrôle ne vérifie pas les parcours HTTP ou la base.

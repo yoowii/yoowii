@@ -27,3 +27,7 @@ La migration `HappyCmsPocMigrations\\Version20261128225141` est volontairement l
 ## Validation restante
 
 Composer, PHPUnit complet, PHPStan 9, ECS, builds Encore/PHP/Nginx, caches `prod` et `preprod`, routes, bundles, Doctrine, migrations et assets doivent être validés sur l'arbre final. Tester pages, brouillons, blocs, traductions, aperçu et médias avec comptes distincts, puis homepage, catalogue, produit, Print simulé, panier et checkout hors ligne. Aucune preuve de migration représentative, de persistance des médias ou de protection effective du VPS n'est disponible dans cette branche. Voir le [rapport de recette](../qa/happy-cms-recette-locale-2026-11-29.md) et les issues #61 à #66.
+
+## Examen du dépôt de déploiement
+
+Le dépôt `yoowii/infra-deploy` a été consulté à `8259aa6` : son workflow de déploiement récupère `compose.preprod.yml` du commit applicatif demandé et appelle le script VPS `/usr/local/sbin/yoowii-deploy-preprod`. Le dépôt ne démontre pas la configuration effective de Plesk, des protections réseau ni des volumes du serveur. Il faut inspecter ces éléments avant de proposer une modification infrastructure ; aucune PR infrastructure n'est prête. L'audit de l'environnement ne doit pas afficher les secrets.
