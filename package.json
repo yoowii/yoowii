@@ -19,9 +19,6 @@
     "shepherd.js": "11.0"
   },
   "devDependencies": {
-    "@agence-adeliom/easy-media-manager": "^0.2.0",
-    "@agence-adeliom/sylius-easy-crud-plugin": "file:vendor/agence-adeliom/sylius-easy-crud-plugin/assets",
-    "@agence-adeliom/sylius-happy-cms-plugin": "file:vendor/agence-adeliom/sylius-happy-cms-plugin/assets",
     "@babel/plugin-transform-object-rest-spread": "^7.29.7",
     "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/sora": "^5.3.0",

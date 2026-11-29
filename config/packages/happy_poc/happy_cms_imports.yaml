@@ -1,3 +1,0 @@
-imports:
-    - { resource: '@SyliusEasyCrudPlugin/config/config.yaml' }
-    - { resource: '@SyliusHappyCMSPlugin/config/config.yaml' }
