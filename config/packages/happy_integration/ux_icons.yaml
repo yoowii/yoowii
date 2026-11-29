@@ -1,0 +1,6 @@
+# The integration environment must work on an isolated network without
+# fetching icons from Iconify. Missing icons do not block editorial testing.
+ux_icons:
+    iconify:
+        enabled: false
+    ignore_not_found: true
