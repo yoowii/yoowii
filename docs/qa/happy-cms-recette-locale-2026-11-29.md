@@ -124,3 +124,8 @@ La suite PHPUnit complète sur base MySQL synthétique a réussi en UTC : 326 te
 ## PR #70 — navigation Live du builder
 
 Le contrôle autorise désormais les actions de navigation du composant `happycms-builder-block-editor` sans mutation persistante (`get`, sélection/annulation, ouverture/fermeture du navigateur de blocs et du panneau IA) aux seuls comptes titulaires des deux rôles. Les actions de mutation, inconnues et groupées restent interdites. Les tests sont unitaires : aucune validation HTTP authentifiée ni comparaison de base n'a encore été faite sur ces chemins. La publication GET du plugin reste bloquée ; une publication sûre nécessite POST, CSRF et traitement XSS. L'import de médias par URL exige une défense SSRF et le recadrage doit être validé. **NO-GO activation et fusion**.
+
+
+## PR #70 — recadrage et fuseau
+
+Dans un réseau Docker interne, MySQL et comptes fictifs : la liste des pages et les médias répondent 200 au compte CMS, 403 à l'administrateur sans rôle CMS et 302 à l'anonyme. Le recadrage PNG avec jeton valide a créé un média et un fichier ; chaque tentative anonyme ou sans rôle, les jetons manquants/invalides et un SVG ont laissé le nombre de médias inchangé. Les erreurs CSRF natives renvoient HTTP 200 avec `success: false`. Cas unitaires supplémentaires : MIME déclaré trompeur, contenu non image et taille supérieure à 5 Mio. Les essais ne couvrent pas tous les formats, ni la persistance après recréation. Les trois tests de bail fournisseur réussissent désormais en Europe/Paris après normalisation des dates écrites. Les autres fonctionnalités Live, la publication, l'import par URL et la recette complète restent non validés. **NO-GO activation et fusion.**

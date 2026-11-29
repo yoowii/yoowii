@@ -26,6 +26,9 @@ final readonly class RealisaprintSubmissionReservation
             throw new \LogicException('A supplier submission requires a persisted print job.');
         }
         $connection = $this->entityManager->getConnection();
+        // MySQL DATETIME has no timezone. Keep writes in the configured
+        // application timezone used when reading existing lease timestamps.
+        $now = $now->setTimezone(new \DateTimeZone(date_default_timezone_get()));
         $attemptToken = null;
         $connection->transactional(function () use ($connection, $jobId, $job, $now, &$attemptToken): void {
             try {

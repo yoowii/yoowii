@@ -13,7 +13,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 /** Defense in depth for identified CMS endpoints; not a complete CMS security audit. */
 final readonly class CmsAccessSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private AuthorizationCheckerInterface $authorizationChecker)
+    public function __construct(private AuthorizationCheckerInterface $authorizationChecker, private CroppedImageValidator $croppedImageValidator)
     {
     }
 
@@ -44,6 +44,10 @@ final readonly class CmsAccessSubscriber implements EventSubscriberInterface
             throw new AccessDeniedHttpException('CMS access requires an authorized administrator.');
         }
 
+        if ('media.uploadCropped' === $route) {
+            $this->croppedImageValidator->validate($request);
+        }
+
         // Only audited, read-only builder actions are allowed; batch requests
         // and every action that can change persisted data remain fail-closed.
         $readOnlyBuilderAction = 'sylius_admin_live_component' === $route &&
@@ -52,7 +56,7 @@ final readonly class CmsAccessSubscriber implements EventSubscriberInterface
                 'get', 'changeBlock', 'cancel', 'toggleBlockBrowser',
                 'openBlockBrowser', 'closeBlockBrowser', 'openAIGenerator', 'closeAIGenerator',
             ], true);
-        if (in_array($route, ['media.uploadLink', 'media.uploadCropped'], true) ||
+        if ('media.uploadLink' === $route ||
             ($cmsLiveRoute && !$readOnlyBuilderAction)) {
             throw new AccessDeniedHttpException('This CMS action is disabled pending security review.');
         }
