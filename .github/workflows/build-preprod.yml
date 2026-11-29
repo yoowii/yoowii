@@ -112,18 +112,45 @@ jobs:
               echo "PASS: Symfony prod bootstrap and cache warmup"
             '
 
-      - name: Publish verified PHP image to GHCR
-        run: docker push ghcr.io/yoowii/yoowii-php:sha-${{ github.sha }}
+      - name: Build Nginx locally (not published)
+        run: |
+          docker buildx build --builder default --load \
+            --file docker/preprod/nginx.Dockerfile \
+            --build-arg YOOWII_PHP_IMAGE=ghcr.io/yoowii/yoowii-php:sha-${{ github.sha }} \
+            --tag ghcr.io/yoowii/yoowii-nginx:sha-${{ github.sha }} .
 
-      - name: Build and publish Nginx
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: docker/preprod/nginx.Dockerfile
-          push: true
-          build-args: |
-            YOOWII_PHP_IMAGE=ghcr.io/yoowii/yoowii-php:sha-${{ github.sha }}
-          tags: ghcr.io/yoowii/yoowii-nginx:sha-${{ github.sha }}
+      - name: Verify bundle assets in both images over HTTP
+        shell: bash
+        env:
+          PHP_IMAGE: ghcr.io/yoowii/yoowii-php:sha-${{ github.sha }}
+          NGINX_IMAGE: ghcr.io/yoowii/yoowii-nginx:sha-${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          network="yoowii-assets-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          php="yoowii-assets-php-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          nginx="yoowii-assets-nginx-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cleanup() {
+            docker rm -f "$php" "$nginx" >/dev/null 2>&1 || true
+            docker network rm "$network" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker network create --internal "$network"
+          docker run -d --name "$php" --network "$network" --network-alias php \
+            --entrypoint sh "$PHP_IMAGE" -c 'sleep 300'
+          docker run -d --name "$nginx" --network "$network" --network-alias assets "$NGINX_IMAGE"
+          for attempt in $(seq 1 10); do
+            if docker run --rm --network "$network" --entrypoint php "$PHP_IMAGE" \
+              scripts/ci/assert-happy-bundle-assets.php public http://assets; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Publish verified images to GHCR
+        run: |
+          docker push ghcr.io/yoowii/yoowii-php:sha-${{ github.sha }}
+          docker push ghcr.io/yoowii/yoowii-nginx:sha-${{ github.sha }}
 
       - name: Verify both published GHCR image manifests
         if: github.ref == 'refs/heads/preprod'

@@ -5,6 +5,18 @@ ENV APP_ENV=prod APP_DEBUG=0
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY . .
 RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --optimize-autoloader
+# Install bundle assets as real files so the separate Nginx image can serve
+# them without a vendor/ mount or Symfony bootstrapping in a CMS environment.
+RUN mkdir -p public/bundles \
+    && cp -a vendor/api-platform/symfony/Bundle/Resources/public public/bundles/apiplatform \
+    && cp -a vendor/babdev/pagerfanta-bundle/public public/bundles/babdevpagerfanta \
+    && cp -a vendor/willdurand/js-translation-bundle/Resources/public public/bundles/bazingajstranslation \
+    && cp -a vendor/sylius/sylius/src/Sylius/Bundle/CoreBundle/Resources/public public/bundles/syliuscore \
+    && cp -a vendor/sylius/sylius/src/Sylius/Bundle/UiBundle/Resources/public public/bundles/syliusui \
+    && cp -a vendor/emileperron/tinymce-bundle/public public/bundles/tinymce \
+    && cp -a vendor/agence-adeliom/sylius-easy-crud-plugin/Resources/public public/bundles/syliuseasycrudplugin \
+    && cp -a vendor/agence-adeliom/sylius-happy-cms-plugin/Resources/public public/bundles/syliushappycmsplugin \
+    && php scripts/ci/assert-happy-bundle-assets.php public
 
 FROM node:22-alpine AS assets
 WORKDIR /srv/sylius
