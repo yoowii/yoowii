@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Yoowii\HappyCms;
 
 use App\Yoowii\HappyCms\UI\Http\PublicationGuardSubscriber;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -13,7 +14,8 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 final class PublicationGuardSubscriberTest extends TestCase
 {
-    /** @dataProvider publicationRequests */
+    /** @param array<string, mixed> $parameters */
+    #[DataProvider('publicationRequests')]
     public function testPublicationIsDeniedBeforeTheControllerRuns(string $url, string $method, array $parameters): void
     {
         $request = Request::create($url, $method, $parameters);
