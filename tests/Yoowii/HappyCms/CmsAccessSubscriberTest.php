@@ -49,15 +49,44 @@ final class CmsAccessSubscriberTest extends TestCase
         (new CmsAccessSubscriber($authorization))->checkAccess($event);
         self::assertFalse($event->hasResponse());
     }
-    public function testCmsLiveActionRemainsDisabledForAuthorizedAdministrators(): void
+    #[DataProvider('blockedBuilderActions')]
+    public function testCmsLiveActionRemainsDisabledForAuthorizedAdministrators(string $action): void
     {
         $authorization = $this->createStub(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn(true);
         $request = Request::create('/');
-        $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor', '_live_action' => '_batch']);
+        $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor', '_live_action' => $action]);
         $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
         $this->expectException(AccessDeniedHttpException::class);
         (new CmsAccessSubscriber($authorization))->checkAccess($event);
+    }
+
+    /** @return iterable<array{string}> */
+    public static function blockedBuilderActions(): iterable
+    {
+        foreach (['_batch', 'addBlock', 'deleteBlock', 'generateAIContent', 'unknown'] as $action) {
+            yield [$action];
+        }
+    }
+
+    #[DataProvider('readOnlyBuilderActions')]
+    public function testAuthorizedAdministratorCanUseReadOnlyBuilderAction(string $action): void
+    {
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(true);
+        $request = Request::create('/');
+        $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor', '_live_action' => $action]);
+        $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+        (new CmsAccessSubscriber($authorization))->checkAccess($event);
+        self::assertFalse($event->hasResponse());
+    }
+
+    /** @return iterable<array{string}> */
+    public static function readOnlyBuilderActions(): iterable
+    {
+        foreach (['get', 'changeBlock', 'cancel', 'toggleBlockBrowser', 'openBlockBrowser', 'closeBlockBrowser', 'openAIGenerator', 'closeAIGenerator'] as $action) {
+            yield [$action];
+        }
     }
 
     public function testPreviewRequiresCmsRole(): void

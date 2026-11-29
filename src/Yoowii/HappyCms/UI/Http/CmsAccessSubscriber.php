@@ -31,24 +31,29 @@ final readonly class CmsAccessSubscriber implements EventSubscriberInterface
         }
 
         $component = $request->attributes->get('_live_component');
+        $cmsLiveRoute = in_array($route, ['sylius_admin_live_component', 'sylius_shop_live_component', 'sylius_shop_account_live_component'], true) &&
+            is_string($component) && str_contains(strtolower($component), 'happycms');
         $cmsRoute = $request->query->has('happy_cms_preview') ||
             str_starts_with($route, 'sylius_happy_cms_admin_') ||
             in_array($route, ['sylius_admin_ajax_resources', 'sylius_easy_crud.get_oembed', 'sylius_easy_crud_admin_position_sort', 'sylius_easy_crud_admin_position_sort_tree'], true) ||
             (str_starts_with($route, 'media.') && 'media.file_download' !== $route) ||
-            (in_array($route, ['sylius_admin_live_component', 'sylius_shop_live_component', 'sylius_shop_account_live_component'], true) &&
-                is_string($component) && str_contains(strtolower($component), 'happycms'));
+            $cmsLiveRoute;
 
         if ($cmsRoute && (!$this->authorizationChecker->isGranted('ROLE_ADMINISTRATION_ACCESS') ||
             !$this->authorizationChecker->isGranted('ROLE_HAPPY_CMS_CONTENT_BUILDER'))) {
             throw new AccessDeniedHttpException('CMS access requires an authorized administrator.');
         }
 
-        // These upstream actions have not yet been audited for publication or SSRF.
-        // Batch Live requests can hide action names in their payload, so block the
-        // entire CMS Live endpoint until each mutation has been reviewed.
+        // Only audited, read-only builder actions are allowed; batch requests
+        // and every action that can change persisted data remain fail-closed.
+        $readOnlyBuilderAction = 'sylius_admin_live_component' === $route &&
+            'happycms-builder-block-editor' === $component &&
+            in_array($request->attributes->get('_live_action', 'get'), [
+                'get', 'changeBlock', 'cancel', 'toggleBlockBrowser',
+                'openBlockBrowser', 'closeBlockBrowser', 'openAIGenerator', 'closeAIGenerator',
+            ], true);
         if (in_array($route, ['media.uploadLink', 'media.uploadCropped'], true) ||
-            (in_array($route, ['sylius_admin_live_component', 'sylius_shop_live_component', 'sylius_shop_account_live_component'], true) &&
-                is_string($component) && str_contains(strtolower($component), 'happycms'))) {
+            ($cmsLiveRoute && !$readOnlyBuilderAction)) {
             throw new AccessDeniedHttpException('This CMS action is disabled pending security review.');
         }
     }
