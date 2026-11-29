@@ -78,6 +78,10 @@ jobs:
             -e YOOWII_REDIS_DSN=redis://ci-redis:6379 \
             --entrypoint sh "$PHP_IMAGE" -ec '
               cd /srv/sylius
+              for extension in intl gd exif zip pdo_mysql redis ftp pcntl; do php -m | grep -Fxq "$extension" || exit 1; done
+              php -m | grep -Fxq "Zend OPcache"
+              command -v pdftotext >/dev/null
+              command -v gs >/dev/null
               if ! php bin/console about --no-interaction --no-ansi >/tmp/about.log 2>&1; then
                 echo "Symfony prod bootstrap failed:"
                 tail -n 80 /tmp/about.log

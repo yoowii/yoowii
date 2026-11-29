@@ -1,5 +1,5 @@
 # Build context: repository root
-FROM ghcr.io/sylius/sylius-php:8.3-alpine AS vendor
+FROM ghcr.io/sylius/sylius-php:8.4-alpine AS vendor
 WORKDIR /srv/sylius
 ENV APP_ENV=prod APP_DEBUG=0
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
@@ -14,10 +14,11 @@ RUN yarn --version \
     && yarn install --frozen-lockfile --non-interactive \
     && yarn build:prod
 
-FROM ghcr.io/sylius/sylius-php:8.3-alpine
+FROM ghcr.io/sylius/sylius-php:8.4-alpine
 USER root
 WORKDIR /srv/sylius
 RUN apk add --no-cache poppler-utils ghostscript $PHPIZE_DEPS \
+    && docker-php-ext-install pcntl ftp \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apk del $PHPIZE_DEPS
