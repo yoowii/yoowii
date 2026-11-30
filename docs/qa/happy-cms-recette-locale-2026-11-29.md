@@ -153,3 +153,9 @@ Le même contrôle refuse maintenant aussi les modifications Live des champs pub
 La liste blanche des actions Live est retirée pour les titulaires des rôles administration et CMS ; la vérification d'accès et les contrôles natifs Symfony UX Live restent actifs. Un test HTTP authentifié sur MySQL synthétique vérifie l'ajout, l'édition de brouillon, le déplacement, la suppression, la restauration, deux ajouts groupés et la copie vers une autre locale. Il compare les données publiées, refuse une action GET et une requête sans en-tête Live, et vérifie les refus d'un administrateur sans rôle CMS et d'un anonyme. Ce test est lancé explicitement en CI sur une base CMS dédiée et exige `YOOWII_CMS_INTEGRATION_TESTS=1`.
 
 La publication reste bloquée : le mécanisme POST avec CSRF n'est pas encore implémenté et le garde GET reste actif. La prévisualisation et la protection HTML contre XSS ne sont pas validées ; ce lot ne constitue pas un feu vert à l'activation du CMS. L'import par URL reste bloqué. La PR demeure Draft.
+
+## Préparation de la publication POST
+
+`PublishDrafts` reproduit la méthode privée du contrôleur Happy CMS 2.3.5 : pour les locales sélectionnées, les données et propriétés de prévisualisation sont copiées vers les champs publiés ; les blocs marqués supprimés sont retirés définitivement et l'événement natif `ContentPublishedEvent` est émis après `flush`. Les blocs restaurés sont conservés et les autres locales restent inchangées. Les tests unitaires couvrent notamment une nouvelle publication et un brouillon nul.
+
+Ce service n'est pas encore relié à une route ni aux boutons et ne contrôle pas lui-même les droits, le canal ou le CSRF. **La publication reste bloquée** par `PublicationGuardSubscriber` : cette préparation ne démontre aucun parcours HTTP fonctionnel et ne constitue pas un feu vert d'activation. La sanitation HTML et les URL potentiellement dangereuses restent aussi à traiter avant toute exposition des contenus publiés.
