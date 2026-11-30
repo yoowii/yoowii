@@ -19,3 +19,7 @@ services:
       class: Adeliom\SyliusHappyCMSPlugin\Menu\AdminMenuListener
       tags:
         - { name: kernel.event_listener, event: sylius.menu.admin.main, method: addAdminMenuItems }
+
+    App\Yoowii\HappyCms\Infrastructure\Doctrine\LiveDraftSubscriber:
+        tags:
+            - { name: doctrine.event_listener, event: onFlush }

@@ -139,3 +139,9 @@ Dans un conteneur Docker, sur une base MySQL 8.4 synthétique jetable et un rés
 **Fonctionnalité complète non atteinte : NO-GO activation et fusion.** Les actions Live restent filtrées, la publication par GET est bloquée sans remplacement POST/CSRF, l'import par URL est bloqué ; les modèles amont rendent du HTML brut, et l'action IA écrit directement les données publiées. Les parcours complets, la protection XSS et SSRF et les refus HTTP avec vérification de la base restent à réaliser. Ces résultats ne démontrent pas la résolution de #62 sur tous les chemins ni la non-régression complète de la boutique.
 
 Les builds locaux PHP et Encore ont réussi, ainsi que le build Nginx construit à partir de cette image PHP. Le Dockerfile Nginx émet toujours l'avertissement `InvalidDefaultArgInFrom`. Ces builds n'ont pas été publiés ni déployés.
+
+## Protection des blocs créés par Live — 30 novembre
+
+Un écouteur Doctrine maintient les blocs créés pendant une requête Live Happy CMS à l'état de brouillon, même si le composant natif initialise des données publiées lors de l'ajout, de la copie ou de la génération IA. Une insertion réelle sur MySQL isolé confirme le brouillon en base et l'absence de données et d'état publiés. Le test utilise une transaction annulée et exige explicitement une base dont le nom finit par `_test`. Il ne teste pas une requête HTTP Live authentifiée, ni les mutations sur un bloc existant.
+
+La liste des actions Live autorisées n'a pas encore été élargie ; cette protection ne constitue pas une validation complète du builder. Publication POST/CSRF, HTML, import URL et parcours HTTP demeurent à réaliser. La PR doit rester en brouillon et l'activation reste interdite à ce stade.
