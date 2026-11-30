@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Yoowii\HappyCms;
 
 use App\Kernel;
+use App\Yoowii\HappyCms\Application\Publication\PublishDrafts;
+use App\Yoowii\HappyCms\Infrastructure\Entity\Page\Page;
 use App\Yoowii\HappyCms\Infrastructure\Entity\Page\PageContentBlock;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -12,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class LiveDraftPersistenceIntegrationTest extends TestCase
 {
@@ -104,6 +107,55 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
         } finally {
             $connection->rollBack();
             $requests->pop();
+            $kernel->shutdown();
+        }
+    }
+
+    public function testDraftPublisherPersistsOnlySelectedLocales(): void
+    {
+        if ('1' !== getenv('YOOWII_CMS_INTEGRATION_TESTS')) {
+            self::markTestSkipped('Requires an isolated CMS test database.');
+        }
+        $kernel = new Kernel('happy_integration', false);
+        $kernel->boot();
+        $container = $kernel->getContainer();
+        /** @var ManagerRegistry $registry */
+        $registry = $container->get('doctrine');
+        /** @var EntityManagerInterface $manager */
+        $manager = $registry->getManager();
+        $connection = $manager->getConnection();
+        $name = $connection->fetchOne('SELECT DATABASE()');
+        if (!is_string($name) || !str_ends_with($name, '_test')) {
+            $kernel->shutdown();
+            self::fail('CMS integration tests require a database ending in _test.');
+        }
+        /** @var EventDispatcherInterface $events */
+        $events = $container->get('event_dispatcher');
+        $connection->beginTransaction();
+        try {
+            $page = new Page();
+            $block = new PageContentBlock();
+            $block->setType('test');
+            $block->setLocale('fr_FR');
+            $block->setDraftData(['content' => 'new']);
+            $block->setPublishedData(['content' => 'old']);
+            $block->setPreviewPublishState('published');
+            $page->addContentBlock($block);
+            $manager->persist($page);
+            $manager->flush();
+            (new PublishDrafts($manager, $events))->publish($page, ['fr_FR']);
+            $row = $connection->fetchAssociative('SELECT draft_data, published_data, publishState FROM sylius_happy_cms__page_content_block WHERE id = ?', [$block->getId()]);
+            self::assertIsArray($row);
+            self::assertIsString($row['published_data']);
+            self::assertSame(['content' => 'new'], json_decode($row['published_data'], true, 512, JSON_THROW_ON_ERROR));
+            self::assertSame('published', $row['publishState']);
+            $block->setDraftData(['content' => 'next draft']);
+            $manager->flush();
+            $published = $connection->fetchOne('SELECT published_data FROM sylius_happy_cms__page_content_block WHERE id = ?', [$block->getId()]);
+            self::assertIsString($published);
+            self::assertSame(['content' => 'new'], json_decode($published, true, 512, JSON_THROW_ON_ERROR));
+        } finally {
+            $connection->rollBack();
             $kernel->shutdown();
         }
     }
