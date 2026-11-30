@@ -7,6 +7,7 @@ namespace App\Yoowii\HappyCms\Infrastructure\Doctrine;
 use Adeliom\SyliusHappyCMSPlugin\Entity\ContentBlock\ContentBlockInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /** Prevent Live-created blocks from receiving published data before publication. */
 final readonly class LiveDraftSubscriber
@@ -33,6 +34,24 @@ final readonly class LiveDraftSubscriber
             $entity->setPublishedData(null);
             $entity->setPublishState(null);
             $unitOfWork->recomputeSingleEntityChangeSet($manager->getClassMetadata($entity::class), $entity);
+        }
+
+        foreach ($unitOfWork->getScheduledEntityUpdates() as $entity) {
+            if (!$entity instanceof ContentBlockInterface) {
+                continue;
+            }
+            $changes = $unitOfWork->getEntityChangeSet($entity);
+            foreach (['publishedData', 'publishState', 'publishDate', 'unpublishDate', 'position'] as $field) {
+                if (array_key_exists($field, $changes)) {
+                    throw new AccessDeniedHttpException('Published content must be changed through publication.');
+                }
+            }
+        }
+
+        foreach ($unitOfWork->getScheduledEntityDeletions() as $entity) {
+            if ($entity instanceof ContentBlockInterface) {
+                throw new AccessDeniedHttpException('Published content must be removed through publication.');
+            }
         }
     }
 }

@@ -13,6 +13,7 @@ use Doctrine\ORM\UnitOfWork;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class LiveDraftSubscriberTest extends TestCase
 {
@@ -39,6 +40,23 @@ final class LiveDraftSubscriberTest extends TestCase
         self::assertNull($block->getPublishedData());
         self::assertNull($block->getPublishState());
         self::assertSame(['content' => 'Draft'], $block->getDraftData());
+    }
+
+    public function testLiveCannotModifyPublishedData(): void
+    {
+        $block = new PageContentBlock();
+        $unitOfWork = $this->createMock(UnitOfWork::class);
+        $unitOfWork->method('getScheduledEntityUpdates')->willReturn([$block]);
+        $unitOfWork->method('getEntityChangeSet')->with($block)->willReturn(['publishedData' => [['before'], ['after']]]);
+        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager->method('getUnitOfWork')->willReturn($unitOfWork);
+        $request = Request::create('/', 'POST');
+        $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor']);
+        $stack = new RequestStack();
+        $stack->push($request);
+
+        $this->expectException(AccessDeniedHttpException::class);
+        (new LiveDraftSubscriber($stack))->onFlush(new OnFlushEventArgs($manager));
     }
 
     public function testUnrelatedRequestsDoNotChangeBlocks(): void
