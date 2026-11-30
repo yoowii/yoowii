@@ -129,3 +129,13 @@ Le contrôle autorise désormais les actions de navigation du composant `happycm
 ## PR #70 — recadrage et fuseau
 
 Dans un réseau Docker interne, MySQL et comptes fictifs : la liste des pages et les médias répondent 200 au compte CMS, 403 à l'administrateur sans rôle CMS et 302 à l'anonyme. Le recadrage PNG avec jeton valide a créé un média et un fichier ; chaque tentative anonyme ou sans rôle, les jetons manquants/invalides et un SVG ont laissé le nombre de médias inchangé. Les erreurs CSRF natives renvoient HTTP 200 avec `success: false`. Cas unitaires supplémentaires : MIME déclaré trompeur, contenu non image et taille supérieure à 5 Mio. Les essais ne couvrent pas tous les formats, ni la persistance après recréation. Les trois tests de bail fournisseur réussissent désormais en Europe/Paris après normalisation des dates écrites. Les autres fonctionnalités Live, la publication, l'import par URL et la recette complète restent non validés. **NO-GO activation et fusion.**
+
+## PR #70 — contrôle des fichiers assemblés
+
+Sur la branche `7cd8add`, un abonné à l'événement natif `em.before.file.created` contrôle la taille (5 Mio), le MIME détecté et la signature image JPEG/PNG/WebP du fichier final, y compris après assemblage des fragments. Les données de recadrage continuent d'être contrôlées séparément ; l'import par URL reste interdit. Ce contrôle n'est pas une preuve de sécurité complète des fichiers ni une validation HTTP du transfert fragmenté.
+
+Dans un conteneur Docker, sur une base MySQL 8.4 synthétique jetable et un réseau interne, PHPUnit en `Europe/Paris` : 349 tests, 1 189 assertions, 12 dépréciations, dont les tests de bail fournisseur ; PHPStan niveau 9 et ECS réussissent. Trois tests unitaires vérifient une image acceptée, un SVG et un fichier surdimensionné refusés ; l'enregistrement de l'abonné sur l'événement du plugin a été vérifié. La recette HTTP des uploads fragmentés et des contenus hostiles reste à faire.
+
+**Fonctionnalité complète non atteinte : NO-GO activation et fusion.** Les actions Live restent filtrées, la publication par GET est bloquée sans remplacement POST/CSRF, l'import par URL est bloqué ; les modèles amont rendent du HTML brut, et l'action IA écrit directement les données publiées. Les parcours complets, la protection XSS et SSRF et les refus HTTP avec vérification de la base restent à réaliser. Ces résultats ne démontrent pas la résolution de #62 sur tous les chemins ni la non-régression complète de la boutique.
+
+Les builds locaux PHP et Encore ont réussi, ainsi que le build Nginx construit à partir de cette image PHP. Le Dockerfile Nginx émet toujours l'avertissement `InvalidDefaultArgInFrom`. Ces builds n'ont pas été publiés ni déployés.
