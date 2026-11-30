@@ -161,3 +161,9 @@ La publication reste bloquée : le mécanisme POST avec CSRF n'est pas encore im
 Ce service n'est pas encore relié à une route ni aux boutons et ne contrôle pas lui-même les droits, le canal ou le CSRF. **La publication reste bloquée** par `PublicationGuardSubscriber` : cette préparation ne démontre aucun parcours HTTP fonctionnel et ne constitue pas un feu vert d'activation. La sanitation HTML et les URL potentiellement dangereuses restent aussi à traiter avant toute exposition des contenus publiés.
 
 Un test MySQL d'intégration vérifie également que le service copie un brouillon vers `published_data` et que la modification ultérieure du brouillon ne change pas la version publiée. Il s'agit d'un appel direct au service, non d'une requête HTTP ni d'un essai des boutons ; le critère de publication depuis le builder reste non satisfait.
+
+## Sanitation ciblée du rendu des blocs
+
+Le composant officiel `symfony/html-sanitizer` est appliqué sur l'événement natif `happy_cms_block.render_block` pour les champs HTML des blocs natifs connus, en aperçu comme en rendu publié. Les éléments sûrs, classes et URL relatives sont conservés ; scripts, attributs d'événement, styles en ligne et médias `data:` sont retirés. Les liens CTA sont limités aux URL relatives et aux schémas HTTP(S), mailto et tel. Les tests couvrent notamment script, attributs d'événement, SVG, lien `javascript:` encodé, image relative, rendu Twig CTA et contenu d'accordéon.
+
+Cette protection est ciblée : les blocs personnalisés, le HTML des réponses oEmbed et les autres sorties CMS ne sont pas couverts par ce contrôle. Elle retire les styles en ligne et peut donc modifier l'apparence d'un contenu riche ; sa compatibilité doit être recettée. Elle ne constitue pas un audit XSS complet. La publication POST et son interface restent absentes et le garde GET reste actif : **NO-GO activation**.

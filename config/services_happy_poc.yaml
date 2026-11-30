@@ -23,3 +23,7 @@ services:
     App\Yoowii\HappyCms\Infrastructure\Doctrine\LiveDraftSubscriber:
         tags:
             - { name: doctrine.event_listener, event: onFlush }
+
+    App\Yoowii\HappyCms\UI\Security\BlockRenderSanitizer:
+        tags:
+            - { name: kernel.event_listener, event: happy_cms_block.render_block, method: sanitize, priority: -1024 }
