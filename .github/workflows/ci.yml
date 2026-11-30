@@ -118,8 +118,8 @@ jobs:
             - name: Build frontend assets
               run: |
                   corepack enable
-                  yarn install
-                  yarn build
+                  yarn install --frozen-lockfile
+                  yarn build:prod
 
             - name: Verify compiled Yoowii theme assets
               run: bash scripts/ci/assert-compiled-theme-assets.sh public/themes/yoowii-theme
