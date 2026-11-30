@@ -116,6 +116,13 @@ final class BuilderLiveHttpIntegrationTest extends TestCase
             self::assertStringContainsString('Draft content', $row['draft_data']);
             self::assertNull($row['published_data']);
             self::assertNull($row['publishState']);
+            $publishUrl = '/admin/happy-cms-builder/sylius_happy_cms.page/' . $id;
+            $client->request('GET', $publishUrl . '?publish=1&locales%5B%5D=fr_FR');
+            self::assertSame(403, $client->getResponse()->getStatusCode());
+            self::assertSame($row, $db->fetchAssociative('SELECT draft_data, published_data, publishState FROM sylius_happy_cms__page_content_block WHERE id = ?', [$secondId]));
+            $client->request('POST', $publishUrl, ['publish' => '1', 'locales' => ['fr_FR']]);
+            self::assertSame(403, $client->getResponse()->getStatusCode());
+            self::assertSame($row, $db->fetchAssociative('SELECT draft_data, published_data, publishState FROM sylius_happy_cms__page_content_block WHERE id = ?', [$secondId]));
             $props = $this->live($client, $url, 'deleteBlock', ['props' => $props]);
             self::assertSame(1, $this->integer($db->fetchOne('SELECT deleted FROM sylius_happy_cms__page_content_block WHERE id = ?', [$secondId])));
             $props = $this->live($client, $url, 'changeBlock', ['props' => $props, 'args' => ['blockId' => $secondId]]);
@@ -133,6 +140,9 @@ final class BuilderLiveHttpIntegrationTest extends TestCase
             $other = new KernelBrowser($kernel);
             $other->disableReboot();
             $this->login($other, 'admin-test');
+            $other->submit($form);
+            self::assertSame(403, $other->getResponse()->getStatusCode());
+            self::assertSame($row, $db->fetchAssociative('SELECT draft_data, published_data, publishState FROM sylius_happy_cms__page_content_block WHERE id = ?', [$secondId]));
             $payload = ['data' => json_encode(['props' => $props, 'args' => ['blockType' => $type]], JSON_THROW_ON_ERROR)];
             $headers = ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
             $before = $this->integer($db->fetchOne('SELECT COUNT(*) FROM sylius_happy_cms__page_content_block WHERE page_id = ?', [$id]));
