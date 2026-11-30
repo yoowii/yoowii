@@ -147,3 +147,9 @@ Un écouteur Doctrine maintient les blocs créés pendant une requête Live Happ
 La liste des actions Live autorisées n'a pas encore été élargie ; cette protection ne constitue pas une validation complète du builder. Publication POST/CSRF, HTML, import URL et parcours HTTP demeurent à réaliser. La PR doit rester en brouillon et l'activation reste interdite à ce stade.
 
 Le même contrôle refuse maintenant aussi les modifications Live des champs publiés d'un bloc existant et sa suppression physique ; les modifications de brouillon restent distinctes. Un test MySQL vérifie qu'une tentative de remplacement laisse les données publiées inchangées en base. Les actions Live restent filtrées : ce test isolé ne constitue pas encore une autorisation du builder ni un test HTTP des rôles.
+
+## Mutations Live — test HTTP automatisé
+
+La liste blanche des actions Live est retirée pour les titulaires des rôles administration et CMS ; la vérification d'accès et les contrôles natifs Symfony UX Live restent actifs. Un test HTTP authentifié sur MySQL synthétique vérifie l'ajout, l'édition de brouillon, le déplacement, la suppression, la restauration, deux ajouts groupés et la copie vers une autre locale. Il compare les données publiées, refuse une action GET et une requête sans en-tête Live, et vérifie les refus d'un administrateur sans rôle CMS et d'un anonyme. Ce test est lancé explicitement en CI sur une base CMS dédiée et exige `YOOWII_CMS_INTEGRATION_TESTS=1`.
+
+La publication reste bloquée : le mécanisme POST avec CSRF n'est pas encore implémenté et le garde GET reste actif. La prévisualisation et la protection HTML contre XSS ne sont pas validées ; ce lot ne constitue pas un feu vert à l'activation du CMS. L'import par URL reste bloqué. La PR demeure Draft.

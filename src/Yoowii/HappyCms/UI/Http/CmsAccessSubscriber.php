@@ -48,16 +48,7 @@ final readonly class CmsAccessSubscriber implements EventSubscriberInterface
             $this->croppedImageValidator->validate($request);
         }
 
-        // Only audited, read-only builder actions are allowed; batch requests
-        // and every action that can change persisted data remain fail-closed.
-        $readOnlyBuilderAction = 'sylius_admin_live_component' === $route &&
-            'happycms-builder-block-editor' === $component &&
-            in_array($request->attributes->get('_live_action', 'get'), [
-                'get', 'changeBlock', 'cancel', 'toggleBlockBrowser',
-                'openBlockBrowser', 'closeBlockBrowser', 'openAIGenerator', 'closeAIGenerator',
-            ], true);
-        if ('media.uploadLink' === $route ||
-            ($cmsLiveRoute && !$readOnlyBuilderAction)) {
+        if ('media.uploadLink' === $route) {
             throw new AccessDeniedHttpException('This CMS action is disabled pending security review.');
         }
     }

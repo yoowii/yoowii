@@ -51,20 +51,20 @@ final class CmsAccessSubscriberTest extends TestCase
         (new CmsAccessSubscriber($authorization, new CroppedImageValidator()))->checkAccess($event);
         self::assertFalse($event->hasResponse());
     }
-    #[DataProvider('blockedBuilderActions')]
-    public function testCmsLiveActionRemainsDisabledForAuthorizedAdministrators(string $action): void
+    #[DataProvider('builderActions')]
+    public function testAuthorizedAdministratorCanUseBuilderActions(string $action): void
     {
         $authorization = $this->createStub(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn(true);
         $request = Request::create('/');
         $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor', '_live_action' => $action]);
         $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
-        $this->expectException(AccessDeniedHttpException::class);
         (new CmsAccessSubscriber($authorization, new CroppedImageValidator()))->checkAccess($event);
+        self::assertFalse($event->hasResponse());
     }
 
     /** @return iterable<array{string}> */
-    public static function blockedBuilderActions(): iterable
+    public static function builderActions(): iterable
     {
         foreach (['_batch', 'addBlock', 'deleteBlock', 'generateAIContent', 'unknown'] as $action) {
             yield [$action];
