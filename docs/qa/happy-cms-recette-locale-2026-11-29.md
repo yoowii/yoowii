@@ -215,3 +215,7 @@ La prévisualisation EasyCrud utilisait séparément le filtre fournisseur `oemb
 ## Builds isolés en CI
 
 La partition locale dispose d'environ 4 Gio et reste saturée en pourcentage. Le workflow CI construit désormais les images PHP/Encore puis Nginx sur un runner GitHub, sans publication d'image ni déploiement. Leur réussite doit être vérifiée sur le commit de tête ; la présence du job ne constitue pas un résultat de build. Les données, volumes et caches des autres projets restent conservés.
+
+## Transport réseau partagé — travail en cours
+
+Le téléchargement d'images utilise désormais `SafeRemoteFetcher`, qui centralise les limites de taille et de durée et le client de protection réseau existant. Un adaptateur PSR-18 pour le crawler Embed est préparé ; il n'est pas encore raccordé au gestionnaire de médias. Les tests simulés couvrent le transport d'une réponse JSON, le refus d'une redirection privée et d'une IP connectée privée, ainsi que les tests existants du téléchargement d'image. Ils ne valident pas une découverte oEmbed complète, un rebinding DNS réel ou une persistance oEmbed. L'import oEmbed reste bloqué et le statut reste **NO-GO**.
