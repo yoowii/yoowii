@@ -207,3 +207,7 @@ L'import oEmbed non image reste bloqué. Le listener `RemoteImageImportSubscribe
 ## Liens du fil d'Ariane SEO
 
 La surcharge `front/seo/block-breadcrumb.html.twig` utilise le même contrôle d'URL que les CTA avant de créer un lien. Les destinations HTTP(S) et relatives valides restent cliquables ; une cible dont le protocole est dangereux, y compris encodé en entité HTML, devient du texte. Le test vérifie les liens normaux, les valeurs hostiles et la résolution du modèle par le noyau CMS (2 tests, 8 assertions). Les autres sorties de liens et les blocs personnalisés ne sont pas déclarés couverts pour autant.
+
+## Prévisualisation oEmbed EasyCrud
+
+La prévisualisation EasyCrud utilisait séparément le filtre fournisseur `oembed_html` avec `raw` et insérait directement les dimensions dans un style. La surcharge assainit maintenant ce HTML avec `yoowii_safe_oembed` et convertit les dimensions en nombres. Le test vérifie l'iframe mise en bac à sable et le retrait des scripts, attributs d'événement et fragments CSS hostiles ; le noyau CMS charge effectivement la surcharge (2 tests, 9 assertions après régénération du cache). Les fournisseurs qui exigent des scripts dans la page parente peuvent être affectés. Cette correction ne valide pas les destinations d'iframe, les requêtes de découverte ni l'import oEmbed non image, qui restent à traiter.
