@@ -1,0 +1,55 @@
+# Local-only CMS sandbox. Always use project name yoowii-happy-local.
+services:
+  php:
+    image: ${YOOWII_HAPPY_LOCAL_PHP_IMAGE:-yoowii-pr70-oembed-php:local}
+    working_dir: /srv/sylius
+    user: "${YOOWII_HAPPY_LOCAL_UID:-1000}:${YOOWII_HAPPY_LOCAL_GID:-1000}"
+    environment:
+      APP_ENV: preprod
+      APP_DEBUG: '1'
+      APP_SECRET: local-happy-cms-only-change-me
+      DATABASE_URL: 'mysql://root@mysql/yoowii_happy_local?serverVersion=8.4&charset=utf8mb4'
+      SYLIUS_ADMIN_ROUTING_PATH_NAME: admin
+      YOOWII_HAPPY_CMS_MEDIA_DIR: /srv/sylius/var/happy-cms-local-media
+      YOOWII_REDIS_DSN: redis://redis:6379
+      MESSENGER_TRANSPORT_DSN: doctrine://default
+      SYLIUS_MESSENGER_TRANSPORT_MAIN_DSN: doctrine://default
+      SYLIUS_MESSENGER_TRANSPORT_MAIN_FAILED_DSN: 'doctrine://default?queue_name=main_failed'
+      SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_DSN: doctrine://default
+      SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_FAILED_DSN: 'doctrine://default?queue_name=catalog_promotion_removal_failed'
+      SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_FAILED_DSN: sync://
+      PHP_DATE_TIMEZONE: Europe/Paris
+    volumes:
+      - .:/srv/sylius
+      - happy_media:/srv/sylius/var/happy-cms-local-media
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: '1'
+      MYSQL_DATABASE: yoowii_happy_local
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --silent']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+  nginx:
+    image: ghcr.io/sylius/sylius-nginx:latest
+    ports:
+      - '127.0.0.1:18086:80'
+    volumes:
+      - ./public:/srv/sylius/public:ro
+    depends_on:
+      - php
+volumes:
+  mysql_data:
+  happy_media:
