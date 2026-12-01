@@ -70,7 +70,7 @@ final readonly class BlockRenderSanitizer
         return $data;
     }
 
-    private function safeLink(string $value): string
+    public function safeLink(string $value): string
     {
         $decoded = html_entity_decode(trim($value), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
         if ('' === $decoded || preg_match('/[\\x00-\\x20\\x7f\\\\\\\\]/', $decoded)) {

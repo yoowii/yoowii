@@ -136,4 +136,4 @@ jobs:
                   mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE yoowii_cms_test'
                   mkdir -p "$YOOWII_HAPPY_CMS_MEDIA_DIR"
                   php bin/console doctrine:schema:create --env=happy_integration --no-interaction
-                  vendor/bin/phpunit tests/Yoowii/HappyCms/BuilderLiveHttpIntegrationTest.php tests/Yoowii/HappyCms/LiveDraftPersistenceIntegrationTest.php tests/Yoowii/HappyCms/OembedSanitizerTest.php tests/Yoowii/HappyCms/RemoteImageImportHttpIntegrationTest.php tests/Yoowii/HappyCms/RichTextDisplayTest.php tests/Yoowii/HappyCms/MediaConfigScriptTest.php
+                  vendor/bin/phpunit tests/Yoowii/HappyCms/BuilderLiveHttpIntegrationTest.php tests/Yoowii/HappyCms/LiveDraftPersistenceIntegrationTest.php tests/Yoowii/HappyCms/OembedSanitizerTest.php tests/Yoowii/HappyCms/RemoteImageImportHttpIntegrationTest.php tests/Yoowii/HappyCms/RichTextDisplayTest.php tests/Yoowii/HappyCms/MediaConfigScriptTest.php tests/Yoowii/HappyCms/BreadcrumbLinkSecurityTest.php

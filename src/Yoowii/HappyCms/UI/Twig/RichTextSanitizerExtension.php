@@ -17,6 +17,9 @@ final class RichTextSanitizerExtension extends AbstractExtension
 
     public function getFilters(): array
     {
-        return [new TwigFilter('yoowii_safe_rich_text', [$this->sanitizer, 'sanitizeHtml'], ['is_safe' => ['html']])];
+        return [
+            new TwigFilter('yoowii_safe_rich_text', [$this->sanitizer, 'sanitizeHtml'], ['is_safe' => ['html']]),
+            new TwigFilter('yoowii_safe_link', [$this->sanitizer, 'safeLink']),
+        ];
     }
 }
