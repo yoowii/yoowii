@@ -22,7 +22,7 @@ final class UploadedImageSubscriber implements EventSubscriberInterface
     {
         $file = $event->getData();
         if (!$file instanceof File) {
-            // The cropped data URI is checked by CroppedImageValidator; URL imports remain disabled.
+            // The cropped data URI is checked by CroppedImageValidator.
             return;
         }
 

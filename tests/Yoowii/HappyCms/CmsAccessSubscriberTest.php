@@ -103,6 +103,17 @@ final class CmsAccessSubscriberTest extends TestCase
         self::assertFalse($event->hasResponse());
     }
 
+    public function testUrlImportFailsClosedWhenSecureListenerIsMissing(): void
+    {
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(true);
+        $request = Request::create('/');
+        $request->attributes->set('_route', 'media.uploadLink');
+        $event = new RequestEvent($this->createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+        $this->expectException(AccessDeniedHttpException::class);
+        (new CmsAccessSubscriber($authorization, new CroppedImageValidator()))->checkAccess($event);
+    }
+
     public function testPreviewRequiresCmsRole(): void
     {
         $authorization = $this->createStub(AuthorizationCheckerInterface::class);

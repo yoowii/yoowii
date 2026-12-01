@@ -3,6 +3,7 @@ imports:
     - { resource: '../happy_poc/doctrine.yaml' }
     - { resource: '../happy_poc/happy_cms_imports.yaml' }
     - { resource: '../happy_poc/media.yaml' }
+    - { resource: '../happy_poc/messenger.yaml' }
     - { resource: '../happy_poc/resources.yaml' }
     - { resource: '../happy_poc/sylius_happy_cms.yaml' }
     - { resource: '../happy_integration/ux_icons.yaml' }

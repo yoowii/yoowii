@@ -5,7 +5,9 @@ services:
 
     App\Yoowii\HappyCms\:
         resource: '../src/Yoowii/HappyCms/'
-        exclude: '../src/Yoowii/HappyCms/Infrastructure/Entity/'
+        exclude:
+            - '../src/Yoowii/HappyCms/Infrastructure/Entity/'
+            - '../src/Yoowii/HappyCms/Application/Media/FetchRemoteImage.php'
 
     App\Yoowii\HappyCms\UI\Security\PreviewRequestMatcher:
         arguments:
@@ -27,3 +29,5 @@ services:
     App\Yoowii\HappyCms\UI\Security\BlockRenderSanitizer:
         tags:
             - { name: kernel.event_listener, event: happy_cms_block.render_block, method: sanitize, priority: -1024 }
+
+    App\Yoowii\HappyCms\Application\Media\RemoteImageDownloader: '@App\Yoowii\HappyCms\Infrastructure\Media\HttpRemoteImageDownloader'

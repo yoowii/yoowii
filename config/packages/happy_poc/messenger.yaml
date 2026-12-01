@@ -1,0 +1,4 @@
+framework:
+    messenger:
+        routing:
+            'App\Yoowii\HappyCms\Application\Media\FetchRemoteImage': sync

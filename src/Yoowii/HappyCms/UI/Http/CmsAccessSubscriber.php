@@ -44,12 +44,12 @@ final readonly class CmsAccessSubscriber implements EventSubscriberInterface
             throw new AccessDeniedHttpException('CMS access requires an authorized administrator.');
         }
 
-        if ('media.uploadCropped' === $route) {
-            $this->croppedImageValidator->validate($request);
+        if ('media.uploadLink' === $route && true !== $request->attributes->get('_yoowii_remote_image_protected')) {
+            throw new AccessDeniedHttpException('Secure media import is unavailable.');
         }
 
-        if ('media.uploadLink' === $route) {
-            throw new AccessDeniedHttpException('This CMS action is disabled pending security review.');
+        if ('media.uploadCropped' === $route) {
+            $this->croppedImageValidator->validate($request);
         }
     }
 }
