@@ -19,7 +19,7 @@ final readonly class HttpRemoteImageDownloader implements RemoteImageDownloader
 
     public function download(string $url): string
     {
-        $result = $this->fetcher->fetch($url, 'image/jpeg, image/png, image/webp');
+        $result = $this->fetcher->fetch($url, 'text/html, application/xhtml+xml, image/jpeg, image/png, image/webp, */*;q=0.8');
         if (200 !== $result['status']) {
             throw new \RuntimeException('Remote image download failed.');
         }
