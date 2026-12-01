@@ -124,6 +124,9 @@ jobs:
             - name: Verify compiled Yoowii theme assets
               run: bash scripts/ci/assert-compiled-theme-assets.sh public/themes/yoowii-theme
 
+            - name: Verify Happy CMS publication buttons in Chromium
+              run: bash scripts/ci/test-happy-publication-buttons.sh
+
             - name: Authenticated Happy CMS HTTP and persistence tests
               env:
                   DATABASE_URL: mysql://root@127.0.0.1:3306/yoowii_cms_test?serverVersion=8.4&charset=utf8mb4
