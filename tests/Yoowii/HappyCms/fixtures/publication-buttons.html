@@ -24,6 +24,7 @@
     document.getElementById('confirmPublishBtn').click();
     const noLocaleBlocked = calls.length === 1 && alerts === 1;
     document.querySelector('.locale-checkbox[value="fr_FR"]').checked = true;
+    document.getElementById('yoowii-cms-publication').dataset.locale = 'de_DE';
     const buttons = Array.from(document.querySelectorAll('button'));
     const unpublish = buttons.find((button) => button.textContent === 'Dépublier');
     if (unpublish) unpublish.click();

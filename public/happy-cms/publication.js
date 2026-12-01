@@ -47,7 +47,13 @@
     button.className = 'btn btn-sm btn-outline-secondary';
     button.textContent = config.dataset.unpublishLabel;
     button.addEventListener('click', () => {
-      if (window.confirm(config.dataset.unpublishConfirm)) submit('unpublish', [config.dataset.locale]);
+      if (allowed.length === 0) {
+        const builder = document.querySelector('[data-builder-configuration]');
+        window.alert(builder ? builder.dataset.selectLocaleMessage : 'Sélectionnez une langue.');
+        return;
+      }
+      const locale = allowed.includes(config.dataset.locale) ? config.dataset.locale : allowed[0];
+      if (window.confirm(config.dataset.unpublishConfirm)) submit('unpublish', [locale]);
     });
     trigger.insertAdjacentElement('afterend', button);
   });
