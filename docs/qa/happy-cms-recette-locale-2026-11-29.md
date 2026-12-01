@@ -193,3 +193,13 @@ PHPUnit complet : 380 tests, 1 268 assertions, 13 dépréciations et 6 tests ign
 ## Champs TinyMCE dans les vues et grilles d'administration
 
 Les modèles fournisseur `field/tinymce/show.html.twig` et `grid.html.twig` rendaient `data` avec `raw`. Les surcharges utilisent désormais la même politique d'assainissement que les champs riches des blocs natifs. Les tests conservent paragraphes et texte fort et rejettent scripts, attributs d'événement et URL `javascript:` ; le noyau CMS de test résout effectivement les deux surcharges (3 tests, 17 assertions). Cette vérification ne couvre pas les blocs personnalisés, les autres modèles `raw`, tous les contextes d'URL ou de script, ni un contrôle visuel des contenus enrichis. La politique retire les styles en ligne : faire une recette de compatibilité avant activation.
+
+## JSON de configuration du gestionnaire médias
+
+Le modèle fournisseur `media/easy_media/config.html.twig` plaçait du JSON brut dans une balise `script`. La surcharge active les options JSON d'échappement HTML : une valeur contenant `</script>` ne peut plus terminer la balise, et les données, routes et options restent identiques après décodage. Le test utilise une valeur hostile et vérifie aussi la résolution de la surcharge par le noyau CMS (2 tests, 11 assertions dans l'environnement isolé). Cette correction ne couvre pas les autres contextes JavaScript ou les blocs personnalisés.
+
+## Capacité locale et obstacle oEmbed
+
+L'inventaire local relève 8,0 Gio disponibles sur la partition racine à 99 %, 40 % des inodes utilisés. Docker indique 138,2 Go d'images, 8,512 Go de conteneurs, 61,15 Go de volumes et 95,41 Go de cache de construction ; ces totaux comprennent des données et caches d'autres projets et des couches partagées. Aucun volume, base ou fichier privé n'a été supprimé ; les valeurs récupérables affichées par Docker ne sont pas une preuve qu'une suppression est autorisée. Surveiller la capacité avant chaque build.
+
+L'import oEmbed non image reste bloqué. Le listener `RemoteImageImportSubscriber::fetch` remet uniquement un fichier image validé au fournisseur ; `MediaManager::doCreateMedia` ouvre une URL avec `exif_imagetype` avant de sélectionner `createFromOembed`, et ce dernier construit lui-même `Embed`. Lever le contrôle et rendre l'URL brute réactiverait donc une ouverture réseau préalable hors du client Yoowii. Un raccordement sûr doit intercepter aussi la découverte oEmbed et toutes ses requêtes secondaires, puis créer les métadonnées compatibles avec le stockage natif ; la sécurité d'un seul téléchargement d'image ne suffit pas. Aucun fournisseur réel ni rebinding DNS n'a été testé ici. **NO-GO activation globale.**
