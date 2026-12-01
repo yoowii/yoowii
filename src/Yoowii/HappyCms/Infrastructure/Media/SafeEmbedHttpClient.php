@@ -21,6 +21,7 @@ final readonly class SafeEmbedHttpClient implements ClientInterface
         if ('GET' !== $request->getMethod()) {
             throw new RemoteFetchException('Unsupported remote request method.');
         }
+
         try {
             $result = $this->fetcher->fetch((string) $request->getUri(), $request->getHeaderLine('Accept') ?: '*/*');
         } catch (\Throwable) {

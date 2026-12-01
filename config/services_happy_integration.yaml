@@ -5,3 +5,7 @@ services:
     App\Yoowii\HappyCms\Infrastructure\Media\HttpRemoteImageDownloader:
         public: true
         autowire: true
+
+    App\Yoowii\HappyCms\Infrastructure\Media\SafeRemoteFetcher:
+        public: true
+        autowire: true

@@ -77,6 +77,7 @@ final class HttpRemoteImageDownloaderTest extends TestCase
             new MockResponse($png),
         ]);
         $path = (new HttpRemoteImageDownloader($client))->download('https://93.184.216.34/image');
+
         try {
             self::assertSame($png, file_get_contents($path));
             self::assertSame(2, $client->getRequestsCount());
@@ -106,5 +107,33 @@ final class HttpRemoteImageDownloaderTest extends TestCase
                 self::assertSame(1, $client->getRequestsCount());
             }
         }
+    }
+
+    public function testDownloadsJpegAndWebp(): void
+    {
+        if (!function_exists('imagecreatetruecolor') || !function_exists('imagewebp')) {
+            self::markTestSkipped('GD with WebP support is required.');
+        }
+        $image = imagecreatetruecolor(1, 1);
+        self::assertNotFalse($image);
+        foreach (['jpeg', 'webp'] as $format) {
+            ob_start();
+            if ('jpeg' === $format) {
+                imagejpeg($image);
+            } else {
+                imagewebp($image);
+            }
+            $bytes = ob_get_clean();
+            self::assertIsString($bytes);
+            $client = new MockHttpClient(new MockResponse($bytes));
+            $path = (new HttpRemoteImageDownloader($client))->download('https://93.184.216.34/image');
+
+            try {
+                self::assertSame($bytes, file_get_contents($path));
+            } finally {
+                unlink($path);
+            }
+        }
+        imagedestroy($image);
     }
 }

@@ -219,3 +219,9 @@ La partition locale dispose d'environ 4 Gio et reste saturée en pourcentage. Le
 ## Transport réseau partagé — travail en cours
 
 Le téléchargement d'images utilise désormais `SafeRemoteFetcher`, qui centralise les limites de taille et de durée et le client de protection réseau existant. Un adaptateur PSR-18 pour le crawler Embed est préparé ; il n'est pas encore raccordé au gestionnaire de médias. Les tests simulés couvrent le transport d'une réponse JSON, le refus d'une redirection privée et d'une IP connectée privée, ainsi que les tests existants du téléchargement d'image. Ils ne valident pas une découverte oEmbed complète, un rebinding DNS réel ou une persistance oEmbed. L'import oEmbed reste bloqué et le statut reste **NO-GO**.
+
+## Import oEmbed raccordé — validation ciblée
+
+Dans le dépôt principal, la découverte oEmbed utilise Embed via le transport PSR-18 borné et protégé contre les destinations privées ; les images reconnues conservent le gestionnaire natif. Le gestionnaire adapté persiste les métadonnées et assainit le HTML avant sa restitution à l'aperçu média. Le test HTTP sur MySQL jetable, avec réseau simulé, importe un PNG puis une vidéo oEmbed, vérifie la persistance et les données de l'aperçu, et confirme le refus d'une découverte secondaire privée sans nouvelle ligne. Les tests simulés couvrent aussi les redirections et IP connectées privées. Ils ne démontrent pas un rebinding DNS réel, un fournisseur réel, ni un parcours navigateur complet. Le stockage de démonstration local est décrit dans `docs/operations/happy-cms-local.md`. La recette globale et l'activation restent **NO-GO**.
+
+Validation ciblée : 21 tests réseau et HTTP, 106 assertions et 10 dépréciations, incluant JPEG, PNG et WebP ; le test HTTP authentifié utilise MySQL isolé. Les métadonnées d'aperçu comprennent une iframe assainie ; aucune interaction Chromium ou lecture de vidéo réelle n'a été effectuée dans ce lot.

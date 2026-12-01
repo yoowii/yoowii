@@ -6,6 +6,7 @@ namespace App\Tests\Yoowii\HappyCms;
 
 use Adeliom\SyliusHappyCMSPlugin\Event\Media\MediaBeforeFileCreated;
 use App\Yoowii\HappyCms\Application\Media\FetchRemoteImage;
+use App\Yoowii\HappyCms\Infrastructure\Media\PendingOembed;
 use App\Yoowii\HappyCms\UI\Http\RemoteImageImportSubscriber;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\File;
@@ -32,7 +33,7 @@ final class RemoteImageImportSubscriberTest extends TestCase
 
             return (new Envelope($message))->with(new HandledStamp($path, 'test'));
         });
-        $subscriber = new RemoteImageImportSubscriber($stack, $bus);
+        $subscriber = new RemoteImageImportSubscriber($stack, $bus, new PendingOembed());
         $event = new MediaBeforeFileCreated('https://93.184.216.34/a.png');
         $subscriber->fetch($event);
         self::assertInstanceOf(File::class, $event->getData());
@@ -50,7 +51,7 @@ final class RemoteImageImportSubscriberTest extends TestCase
         $bus = $this->createMock(MessageBusInterface::class);
         $bus->expects(self::never())->method('dispatch');
         $event = new MediaBeforeFileCreated('data:image/png;base64,abc');
-        (new RemoteImageImportSubscriber($stack, $bus))->fetch($event);
+        (new RemoteImageImportSubscriber($stack, $bus, new PendingOembed()))->fetch($event);
         self::assertSame('data:image/png;base64,abc', $event->getData());
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Yoowii\HappyCms\Infrastructure\Media;
 
 use App\Yoowii\HappyCms\Application\Media\RemoteImageDownloader;
+use App\Yoowii\HappyCms\Application\Media\UnsupportedRemoteImage;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class HttpRemoteImageDownloader implements RemoteImageDownloader
@@ -27,6 +28,7 @@ final readonly class HttpRemoteImageDownloader implements RemoteImageDownloader
             throw new \RuntimeException('Unable to prepare image download.');
         }
         $complete = false;
+
         try {
             if (strlen($result['body']) !== file_put_contents($path, $result['body'])) {
                 throw new \RuntimeException('Unable to store image.');
@@ -34,7 +36,7 @@ final readonly class HttpRemoteImageDownloader implements RemoteImageDownloader
             $info = @getimagesize($path);
             $mime = (new \finfo(\FILEINFO_MIME_TYPE))->file($path);
             if ('' === $result['body'] || !is_array($info) || !in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) || $info['mime'] !== $mime) {
-                throw new \RuntimeException('Unsupported remote image.');
+                throw new UnsupportedRemoteImage('Unsupported remote image.');
             }
             $complete = true;
 
