@@ -137,3 +137,15 @@ jobs:
                   mkdir -p "$YOOWII_HAPPY_CMS_MEDIA_DIR"
                   php bin/console doctrine:schema:create --env=happy_integration --no-interaction
                   vendor/bin/phpunit tests/Yoowii/HappyCms/BuilderLiveHttpIntegrationTest.php tests/Yoowii/HappyCms/LiveDraftPersistenceIntegrationTest.php tests/Yoowii/HappyCms/OembedSanitizerTest.php tests/Yoowii/HappyCms/RemoteImageImportHttpIntegrationTest.php tests/Yoowii/HappyCms/RichTextDisplayTest.php tests/Yoowii/HappyCms/MediaConfigScriptTest.php tests/Yoowii/HappyCms/BreadcrumbLinkSecurityTest.php tests/Yoowii/HappyCms/EasyCrudOembedDisplayTest.php
+
+    container-build:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Build PHP image and Encore assets
+              run: docker build --file docker/preprod/php.Dockerfile --tag yoowii-ci-php:local .
+
+            - name: Build Nginx image
+              run: docker build --file docker/preprod/nginx.Dockerfile --build-arg YOOWII_PHP_IMAGE=yoowii-ci-php:local --tag yoowii-ci-nginx:local .

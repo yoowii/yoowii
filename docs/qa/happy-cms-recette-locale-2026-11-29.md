@@ -211,3 +211,7 @@ La surcharge `front/seo/block-breadcrumb.html.twig` utilise le même contrôle d
 ## Prévisualisation oEmbed EasyCrud
 
 La prévisualisation EasyCrud utilisait séparément le filtre fournisseur `oembed_html` avec `raw` et insérait directement les dimensions dans un style. La surcharge assainit maintenant ce HTML avec `yoowii_safe_oembed` et convertit les dimensions en nombres. Le test vérifie l'iframe mise en bac à sable et le retrait des scripts, attributs d'événement et fragments CSS hostiles ; le noyau CMS charge effectivement la surcharge (2 tests, 9 assertions après régénération du cache). Les fournisseurs qui exigent des scripts dans la page parente peuvent être affectés. Cette correction ne valide pas les destinations d'iframe, les requêtes de découverte ni l'import oEmbed non image, qui restent à traiter.
+
+## Builds isolés en CI
+
+La partition locale dispose d'environ 4 Gio et reste saturée en pourcentage. Le workflow CI construit désormais les images PHP/Encore puis Nginx sur un runner GitHub, sans publication d'image ni déploiement. Leur réussite doit être vérifiée sur le commit de tête ; la présence du job ne constitue pas un résultat de build. Les données, volumes et caches des autres projets restent conservés.
