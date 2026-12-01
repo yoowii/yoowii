@@ -45,6 +45,11 @@ final readonly class BlockRenderSanitizer
         $event->setData($this->sanitizeFields($event->getData(), $htmlTitle));
     }
 
+    public function sanitizeHtml(string $html): string
+    {
+        return $this->sanitizer->sanitize($html);
+    }
+
     /**
      * @param array<array-key, mixed> $data
      *
@@ -56,7 +61,7 @@ final readonly class BlockRenderSanitizer
             if (is_array($value)) {
                 $data[$key] = $this->sanitizeFields($value, $htmlTitle);
             } elseif (is_string($value) && (in_array($key, ['content', 'wysiwyg', 'item_content'], true) || ('title' === $key && $htmlTitle))) {
-                $data[$key] = $this->sanitizer->sanitize($value);
+                $data[$key] = $this->sanitizeHtml($value);
             } elseif (is_string($value) && 'link' === $key) {
                 $data[$key] = $this->safeLink($value);
             }
