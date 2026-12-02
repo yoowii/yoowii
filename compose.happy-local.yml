@@ -8,10 +8,16 @@ services:
       APP_ENV: preprod
       APP_DEBUG: '1'
       APP_SECRET: local-happy-cms-only-change-me
-      DATABASE_URL: 'mysql://root@mysql/yoowii_happy_local?serverVersion=8.4&charset=utf8mb4'
+      DATABASE_URL: 'mysql://root@mysql/yoowii_historical_clone?serverVersion=8.4&charset=utf8mb4'
       SYLIUS_ADMIN_ROUTING_PATH_NAME: admin
       YOOWII_HAPPY_CMS_MEDIA_DIR: /srv/sylius/var/happy-cms-local-media
       YOOWII_REDIS_DSN: redis://redis:6379
+      YOOWII_REALISAPRINT_ENABLED: '1'
+      YOOWII_REALISAPRINT_BASE_URL: 'http://realisaprint-read-gateway/api'
+      YOOWII_REALISAPRINT_FTP_ENABLED: '0'
+      YOOWII_REALISAPRINT_QUOTE_ENABLED: '1'
+      YOOWII_REALISAPRINT_PRESCRIPT_QUICK_PUBLICATION_ENABLED: '0'
+      MAILER_DSN: 'null://null'
       MESSENGER_TRANSPORT_DSN: doctrine://default
       SYLIUS_MESSENGER_TRANSPORT_MAIN_DSN: doctrine://default
       SYLIUS_MESSENGER_TRANSPORT_MAIN_FAILED_DSN: 'doctrine://default?queue_name=main_failed'
@@ -23,16 +29,27 @@ services:
     volumes:
       - .:/srv/sylius
       - happy_media:/srv/sylius/var/happy-cms-local-media
+      - historical_public_media:/srv/sylius/public/media
+      - historical_print:/srv/sylius/var/private/print
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_started
+      realisaprint-read-gateway:
+        condition: service_started
+  realisaprint-read-gateway:
+    image: nginx:alpine
+    volumes:
+      - ./docker/happy-local/realisaprint-read-gateway.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - default
+      - supplier_egress
   mysql:
     image: mysql:8.4
     environment:
       MYSQL_ALLOW_EMPTY_PASSWORD: '1'
-      MYSQL_DATABASE: yoowii_happy_local
+      MYSQL_DATABASE: yoowii_historical_clone
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -43,13 +60,36 @@ services:
   redis:
     image: redis:7.4-alpine
   nginx:
+    networks:
+      - default
+      - ingress
     image: ghcr.io/sylius/sylius-nginx:latest
     ports:
       - '127.0.0.1:18086:80'
     volumes:
       - ./public:/srv/sylius/public:ro
+      - historical_public_media:/srv/sylius/public/media:ro
     depends_on:
       - php
 volumes:
   mysql_data:
+    external: true
+    name: yoowii-historical-clone-db-20261201
+  historical_public_media:
+    external: true
+    name: yoowii-historical-clone-media-20261201
+  historical_print:
+    external: true
+    name: yoowii-historical-clone-print-20261201
   happy_media:
+    external: true
+    name: yoowii-happy-local_happy_media
+
+networks:
+  default:
+    name: yoowii-happy-local-contained
+    internal: true
+  ingress:
+    name: yoowii-happy-local-ingress
+  supplier_egress:
+    name: yoowii-happy-local-supplier-egress
