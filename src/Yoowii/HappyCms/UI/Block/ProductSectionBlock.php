@@ -47,7 +47,16 @@ final class ProductSectionBlock extends AbstractBlock
             ->add('taxon', ChoiceType::class, ['label' => 'Taxon', 'required' => false, 'placeholder' => 'Choisir un taxon', 'choices' => $taxonChoices, 'attr' => ['class' => 'yoowii-product-choice']])
             ->add('descendants', CheckboxType::class, ['label' => 'Inclure les sous-catégories', 'required' => false])
             ->add('limit', IntegerType::class, ['label' => 'Nombre maximum', 'required' => false, 'empty_data' => '4', 'constraints' => [new Range(min: 1, max: 24)]])
-            ->add('layout', ChoiceType::class, ['label' => 'Présentation', 'choices' => ['Grille' => 'grid', 'Carrousel' => 'carousel']])
+            ->add('layout', ChoiceType::class, ['label' => 'Présentation', 'choices' => ['Grille' => 'grid', 'Carrousel' => 'carousel'], 'attr' => ['class' => 'yoowii-product-layout']])
+            ->add('isAutoPlay', CheckboxType::class, ['label' => 'Lecture automatique', 'required' => false, 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('autoPlayDelay', IntegerType::class, ['label' => 'Délai de lecture automatique (ms)', 'required' => false, 'empty_data' => '5000', 'constraints' => [new Range(min: 1000, max: 60000)], 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('isLoop', CheckboxType::class, ['label' => 'Reprendre au début', 'required' => false, 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('showArrows', CheckboxType::class, ['label' => 'Afficher les flèches', 'required' => false, 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('showPagination', CheckboxType::class, ['label' => 'Afficher la pagination', 'required' => false, 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('pauseOnHover', CheckboxType::class, ['label' => 'Pause au survol', 'required' => false, 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('slidesPerViewDesktop', IntegerType::class, ['label' => 'Produits visibles sur ordinateur', 'required' => false, 'empty_data' => '4', 'constraints' => [new Range(min: 1, max: 6)], 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('slidesPerViewTablet', IntegerType::class, ['label' => 'Produits visibles sur tablette', 'required' => false, 'empty_data' => '2', 'constraints' => [new Range(min: 1, max: 6)], 'row_attr' => ['class' => 'yoowii-carousel-option']])
+            ->add('slidesPerViewMobile', IntegerType::class, ['label' => 'Produits visibles sur mobile', 'required' => false, 'empty_data' => '1', 'constraints' => [new Range(min: 1, max: 3)], 'row_attr' => ['class' => 'yoowii-carousel-option']])
             ->add('show_price', CheckboxType::class, ['label' => 'Afficher le prix', 'required' => false])
             ->add('link_text', TextType::class, ['label' => 'Texte du lien', 'required' => false])
             ->add('link_url', TextType::class, ['label' => 'URL du lien', 'required' => false]);
@@ -55,7 +64,10 @@ final class ProductSectionBlock extends AbstractBlock
         // Keep removed product codes editable so an editor can remove a stale selection.
         $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) use ($productChoices): void {
             $data = $event->getData();
-            $codes = is_array($data) ? ($data['products'] ?? []) : [];
+            $defaults = ['isAutoPlay' => false, 'autoPlayDelay' => 5000, 'isLoop' => true, 'showArrows' => true, 'showPagination' => true, 'pauseOnHover' => true, 'slidesPerViewDesktop' => 4, 'slidesPerViewTablet' => 2, 'slidesPerViewMobile' => 1];
+            $data = is_array($data) ? $data + $defaults : $defaults;
+            $event->setData($data);
+            $codes = $data['products'] ?? [];
             if (!is_array($codes)) {
                 return;
             }

@@ -1,5 +1,12 @@
 (() => {
     function enhance(root) {
+        root.querySelectorAll('select.yoowii-product-layout:not([data-yoowii-layout])').forEach(select => {
+            select.dataset.yoowiiLayout = '1';
+            const form = select.closest('form');
+            const update = () => form?.querySelectorAll('.yoowii-carousel-option').forEach(row => { row.hidden = select.value !== 'carousel'; row.style.display = row.hidden ? 'none' : ''; });
+            select.addEventListener('change', update);
+            update();
+        });
         root.querySelectorAll('select.yoowii-product-choice:not([data-yoowii-search])').forEach(select => {
             select.dataset.yoowiiSearch = '1';
             const search = document.createElement('input');

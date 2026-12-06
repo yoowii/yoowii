@@ -53,6 +53,19 @@ final class ProductSectionTemplateTest extends TestCase
         self::assertStringNotContainsString('<script>', $html);
         self::assertSame(2, substr_count($html, '<article>'));
         self::assertStringContainsString('data-product-section-next', $html);
+        self::assertStringContainsString('data-product-section-pagination', $html);
+        self::assertStringContainsString('data-autoplay="false"', $html);
+        self::assertStringContainsString('data-loop="true"', $html);
         self::assertStringContainsString('href="/produits"', $html);
+        $grid = $twig->render('product_section.html.twig', ['settings' => ['layout' => 'grid']]);
+        self::assertStringContainsString('yoowii-product-section__grid', $grid);
+        self::assertStringNotContainsString('data-product-carousel', $grid);
+        $custom = $twig->render('product_section.html.twig', ['settings' => ['layout' => 'carousel', 'isAutoPlay' => true, 'isLoop' => false, 'showArrows' => false, 'showPagination' => false, 'autoPlayDelay' => 7000, 'slidesPerViewDesktop' => 3]]);
+        self::assertStringContainsString('data-autoplay="true"', $custom);
+        self::assertStringContainsString('data-loop="false"', $custom);
+        self::assertStringContainsString('data-delay="7000"', $custom);
+        self::assertStringContainsString('--slides-desktop:3', $custom);
+        self::assertStringNotContainsString('data-product-section-next', $custom);
+        self::assertStringNotContainsString('data-product-section-pagination', $custom);
     }
 }

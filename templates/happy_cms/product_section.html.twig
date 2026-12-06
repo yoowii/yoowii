@@ -5,10 +5,25 @@
     {% if settings.title|default('') %}<h2 class="heading-4">{{ settings.title }}</h2>{% endif %}
     {% if settings.subtitle|default('') %}<p>{{ settings.subtitle }}</p>{% endif %}
     {% if products is not empty %}
-        <div class="yoowii-product-section__viewport {{ carousel ? 'yoowii-product-section__carousel' : 'yoowii-product-section__grid' }}" {% if carousel %}tabindex="0" role="region" aria-label="Produits, faire défiler horizontalement"{% endif %}>
-            {% for product in products %}<div class="yoowii-product-section__item">{{ yoowii_section_card(product, settings.show_price|default(false)) }}</div>{% endfor %}
-        </div>
-        {% if carousel %}<div class="yoowii-product-section__controls"><button type="button" data-product-section-prev aria-label="Produits précédents">←</button><button type="button" data-product-section-next aria-label="Produits suivants">→</button></div>{% endif %}
+        {% if carousel %}
+            {% set desktop = max(1, min(6, settings.slidesPerViewDesktop|default(4) + 0)) %}
+            {% set tablet = max(1, min(6, settings.slidesPerViewTablet|default(2) + 0)) %}
+            {% set mobile = max(1, min(3, settings.slidesPerViewMobile|default(1) + 0)) %}
+            <div class="yoowii-carousel" data-product-carousel data-autoplay="{{ (settings.isAutoPlay ?? false) ? 'true' : 'false' }}" data-delay="{{ max(1000, min(60000, settings.autoPlayDelay|default(5000) + 0)) }}" data-loop="{{ (settings.isLoop ?? true) ? 'true' : 'false' }}" data-pause-on-hover="{{ (settings.pauseOnHover ?? true) ? 'true' : 'false' }}" style="--slides-desktop:{{ desktop }};--slides-tablet:{{ tablet }};--slides-mobile:{{ mobile }};--width-desktop:calc({{ 100 / desktop }}% - {{ 1.5 * (desktop - 1) / desktop }}rem);--width-tablet:calc({{ 100 / tablet }}% - {{ 1.5 * (tablet - 1) / tablet }}rem);--width-mobile:calc({{ 100 / mobile }}% - {{ 1.5 * (mobile - 1) / mobile }}rem)">
+                <div class="yoowii-carousel__frame">
+                    <div class="yoowii-product-section__viewport yoowii-product-section__carousel" tabindex="0" role="region" aria-label="Produits, utiliser les flèches pour naviguer">
+                        {% for product in products %}<div class="yoowii-product-section__item">{{ yoowii_section_card(product, settings.show_price|default(false)) }}</div>{% endfor %}
+                    </div>
+                    {% if settings.showArrows ?? true %}
+                        <button class="yoowii-carousel__arrow yoowii-carousel__arrow--prev" type="button" data-product-section-prev aria-label="Produits précédents"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+                        <button class="yoowii-carousel__arrow yoowii-carousel__arrow--next" type="button" data-product-section-next aria-label="Produits suivants"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+                    {% endif %}
+                </div>
+                {% if settings.showPagination ?? true %}<div class="yoowii-carousel__pagination" data-product-section-pagination role="group" aria-label="Pages de produits"></div>{% endif %}
+            </div>
+        {% else %}
+            <div class="yoowii-product-section__viewport yoowii-product-section__grid">{% for product in products %}<div class="yoowii-product-section__item">{{ yoowii_section_card(product, settings.show_price|default(false)) }}</div>{% endfor %}</div>
+        {% endif %}
     {% elseif preview|default(false) %}<p>Aucun produit disponible pour cette sélection.</p>{% endif %}
     {% if link and settings.link_text|default('') %}<a href="{{ link }}">{{ settings.link_text }}</a>{% endif %}
 </section>
