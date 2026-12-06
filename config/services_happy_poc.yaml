@@ -16,6 +16,10 @@ services:
         arguments:
             $environment: '%kernel.environment%'
 
+    App\Yoowii\HappyCms\Application\ProductSection\ProductSectionResolver:
+        arguments:
+            $products: '@sylius.repository.product'
+
     Adeliom\SyliusHappyCMSPlugin\Repository\Config\ConfigRepositoryInterface: '@sylius_happy_cms.repository.config'
 
 

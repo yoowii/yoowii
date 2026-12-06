@@ -1,0 +1,14 @@
+{% set products = yoowii_section_products(settings) %}
+{% set carousel = settings.layout|default('grid') == 'carousel' %}
+{% set link = yoowii_section_safe_link(settings.link_url|default('')) %}
+<section class="yoowii-product-section container" aria-label="{{ settings.title|default('Produits') }}">
+    {% if settings.title|default('') %}<h2 class="heading-4">{{ settings.title }}</h2>{% endif %}
+    {% if settings.subtitle|default('') %}<p>{{ settings.subtitle }}</p>{% endif %}
+    {% if products is not empty %}
+        <div class="yoowii-product-section__viewport {{ carousel ? 'yoowii-product-section__carousel' : 'yoowii-product-section__grid' }}" {% if carousel %}tabindex="0" role="region" aria-label="Produits, faire défiler horizontalement"{% endif %}>
+            {% for product in products %}<div class="yoowii-product-section__item">{{ yoowii_section_card(product, settings.show_price|default(false)) }}</div>{% endfor %}
+        </div>
+        {% if carousel %}<div class="yoowii-product-section__controls"><button type="button" data-product-section-prev aria-label="Produits précédents">←</button><button type="button" data-product-section-next aria-label="Produits suivants">→</button></div>{% endif %}
+    {% elseif preview|default(false) %}<p>Aucun produit disponible pour cette sélection.</p>{% endif %}
+    {% if link and settings.link_text|default('') %}<a href="{{ link }}">{{ settings.link_text }}</a>{% endif %}
+</section>
