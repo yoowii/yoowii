@@ -38,7 +38,7 @@ final class ProductSectionBlock extends AbstractBlock
         $builder
             ->add('title', TextType::class, ['label' => 'Titre', 'required' => false])
             ->add('subtitle', TextType::class, ['label' => 'Sous-titre', 'required' => false])
-            ->add('source', ChoiceType::class, ['label' => 'Source', 'choices' => ['Sélection manuelle' => 'manual', 'Taxon' => 'taxon', 'Nouveautés' => 'latest']])
+            ->add('source', ChoiceType::class, ['label' => 'Source', 'choices' => ['Sélection manuelle' => 'manual', 'Taxon' => 'taxon', 'Nouveautés' => 'latest', 'Meilleures ventes' => 'best_sellers', 'Derniers produits commandés' => 'recently_ordered']])
             ->add('products', SortableCollectionType::class, [
                 'label' => 'Produits (ajouter, rechercher puis ordonner)', 'required' => false,
                 'entry_type' => ChoiceType::class, 'entry_options' => ['choices' => $productChoices, 'placeholder' => 'Choisir un produit', 'attr' => ['class' => 'yoowii-product-choice']],

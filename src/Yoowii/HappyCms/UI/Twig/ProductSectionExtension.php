@@ -7,6 +7,7 @@ namespace App\Yoowii\HappyCms\UI\Twig;
 use App\Entity\Product\Product;
 use App\Entity\Taxonomy\Taxon;
 use App\Yoowii\Commerce\Domain\FulfillmentType;
+use App\Yoowii\HappyCms\Application\ProductSection\DynamicProductSection;
 use App\Yoowii\HappyCms\Application\ProductSection\ProductSectionResolver;
 use App\Yoowii\HappyCms\UI\Security\BlockRenderSanitizer;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,6 +25,7 @@ final class ProductSectionExtension extends AbstractExtension
 {
     public function __construct(
         private readonly ProductSectionResolver $resolver,
+        private readonly DynamicProductSection $dynamic,
         private readonly ChannelContextInterface $channelContext,
         private readonly LocaleContextInterface $localeContext,
         private readonly EntityManagerInterface $entityManager,
@@ -55,6 +57,10 @@ final class ProductSectionExtension extends AbstractExtension
         $limit = max(1, min(24, is_numeric($rawLimit) ? (int) $rawLimit : 4));
         $period = $settings['period'] ?? null;
         $days = is_string($period) && in_array($period, ['7', '30', '90'], true) ? (int) $period : null;
+        $source = $settings['source'] ?? 'manual';
+        if (is_string($source) && in_array($source, ['best_sellers', 'recently_ordered'], true)) {
+            return $this->dynamic->products($source, $channel, $locale, $limit, $days);
+        }
         if ('latest' === ($settings['source'] ?? 'manual')) {
             return $this->resolver->latest($this->entityManager, $channel, $locale, $limit, $days);
         }
