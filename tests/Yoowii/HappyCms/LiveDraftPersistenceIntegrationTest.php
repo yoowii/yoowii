@@ -8,6 +8,7 @@ use App\Kernel;
 use App\Yoowii\HappyCms\Application\Publication\PublishDrafts;
 use App\Yoowii\HappyCms\Infrastructure\Entity\Page\Page;
 use App\Yoowii\HappyCms\Infrastructure\Entity\Page\PageContentBlock;
+use App\Yoowii\HappyCms\UI\Block\ProductSectionBlock;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,7 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
         $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor']);
         $requests->push($request);
         $connection->beginTransaction();
+
         try {
             $block = new PageContentBlock();
             $block->setType('test');
@@ -54,7 +56,7 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
             $row = $connection->fetchAssociative('SELECT draft_data, published_data, publishState FROM sylius_happy_cms__page_content_block WHERE id = ?', [$block->getId()]);
             self::assertIsArray($row);
             self::assertIsString($row['draft_data']);
-            self::assertSame(['content' => 'draft'], json_decode($row['draft_data'], true, 512, JSON_THROW_ON_ERROR));
+            self::assertSame(['content' => 'draft'], json_decode($row['draft_data'], true, 512, \JSON_THROW_ON_ERROR));
             self::assertNull($row['published_data']);
             self::assertNull($row['publishState']);
         } finally {
@@ -63,6 +65,7 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
             $kernel->shutdown();
         }
     }
+
     public function testLiveUpdateCannotOverwriteExistingPublishedContent(): void
     {
         if ('1' !== getenv('YOOWII_CMS_INTEGRATION_TESTS')) {
@@ -84,6 +87,7 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
         /** @var RequestStack $requests */
         $requests = $container->get('request_stack');
         $connection->beginTransaction();
+
         try {
             $block = new PageContentBlock();
             $block->setType('test');
@@ -96,13 +100,14 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
             $request->attributes->add(['_route' => 'sylius_admin_live_component', '_live_component' => 'happycms-builder-block-editor']);
             $requests->push($request);
             $block->setPublishedData(['content' => 'tampered']);
+
             try {
                 $manager->flush();
                 self::fail('Live changed published content.');
             } catch (AccessDeniedHttpException) {
                 $published = $connection->fetchOne('SELECT published_data FROM sylius_happy_cms__page_content_block WHERE id = ?', [$id]);
                 self::assertIsString($published);
-                self::assertSame(['content' => 'published'], json_decode($published, true, 512, JSON_THROW_ON_ERROR));
+                self::assertSame(['content' => 'published'], json_decode($published, true, 512, \JSON_THROW_ON_ERROR));
             }
         } finally {
             $connection->rollBack();
@@ -132,10 +137,11 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
         /** @var EventDispatcherInterface $events */
         $events = $container->get('event_dispatcher');
         $connection->beginTransaction();
+
         try {
             $page = new Page();
             $block = new PageContentBlock();
-            $block->setType('test');
+            $block->setType(ProductSectionBlock::class);
             $block->setLocale('fr_FR');
             $block->setDraftData(['content' => 'new']);
             $block->setPublishedData(['content' => 'old']);
@@ -147,17 +153,28 @@ final class LiveDraftPersistenceIntegrationTest extends TestCase
             $row = $connection->fetchAssociative('SELECT draft_data, published_data, publishState FROM sylius_happy_cms__page_content_block WHERE id = ?', [$block->getId()]);
             self::assertIsArray($row);
             self::assertIsString($row['published_data']);
-            self::assertSame(['content' => 'new'], json_decode($row['published_data'], true, 512, JSON_THROW_ON_ERROR));
+            self::assertSame(['content' => 'new'], json_decode($row['published_data'], true, 512, \JSON_THROW_ON_ERROR));
             self::assertSame('published', $row['publishState']);
             $block->setDraftData(['content' => 'next draft']);
             $manager->flush();
             $published = $connection->fetchOne('SELECT published_data FROM sylius_happy_cms__page_content_block WHERE id = ?', [$block->getId()]);
             self::assertIsString($published);
-            self::assertSame(['content' => 'new'], json_decode($published, true, 512, JSON_THROW_ON_ERROR));
+            self::assertSame(['content' => 'new'], json_decode($published, true, 512, \JSON_THROW_ON_ERROR));
+            $block->setDraftData(['source' => 'best_sellers', 'period' => '30', 'limit' => 4]);
+            $manager->flush();
+            (new PublishDrafts($manager, $events))->publish($page, ['fr_FR']);
+            $published = $connection->fetchOne('SELECT published_data FROM sylius_happy_cms__page_content_block WHERE id = ?', [$block->getId()]);
+            self::assertIsString($published);
+            self::assertEquals(['source' => 'best_sellers', 'period' => '30', 'limit' => 4], json_decode($published, true, 512, \JSON_THROW_ON_ERROR));
+            $block->setDraftData(['source' => 'promotions', 'limit' => 8]);
+            $manager->flush();
+            (new PublishDrafts($manager, $events))->publish($page, ['fr_FR']);
+            $published = $connection->fetchOne('SELECT published_data FROM sylius_happy_cms__page_content_block WHERE id = ?', [$block->getId()]);
+            self::assertIsString($published);
+            self::assertEquals(['source' => 'promotions', 'limit' => 8], json_decode($published, true, 512, \JSON_THROW_ON_ERROR));
         } finally {
             $connection->rollBack();
             $kernel->shutdown();
         }
     }
-
 }

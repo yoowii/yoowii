@@ -38,7 +38,7 @@ final class ProductSectionBlock extends AbstractBlock
         $builder
             ->add('title', TextType::class, ['label' => 'Titre', 'required' => false])
             ->add('subtitle', TextType::class, ['label' => 'Sous-titre', 'required' => false])
-            ->add('source', ChoiceType::class, ['label' => 'Source', 'choices' => ['Sélection manuelle' => 'manual', 'Taxon' => 'taxon', 'Nouveautés' => 'latest', 'Meilleures ventes' => 'best_sellers', 'Derniers produits commandés' => 'recently_ordered', 'Promotions catalogue' => 'promotions']])
+            ->add('source', ChoiceType::class, ['label' => 'Source', 'choices' => ['Sélection manuelle' => 'manual', 'Taxon' => 'taxon', 'Nouveautés' => 'latest', 'Meilleures ventes' => 'best_sellers', 'Derniers produits commandés' => 'recently_ordered', 'Promotions catalogue' => 'promotions'], 'attr' => ['class' => 'yoowii-product-source']])
             ->add('products', SortableCollectionType::class, [
                 'label' => 'Produits (ajouter, rechercher puis ordonner)', 'required' => false,
                 'entry_type' => ChoiceType::class, 'entry_options' => ['choices' => $productChoices, 'placeholder' => 'Choisir un produit', 'attr' => ['class' => 'yoowii-product-choice']],
@@ -47,7 +47,7 @@ final class ProductSectionBlock extends AbstractBlock
             ->add('taxon', ChoiceType::class, ['label' => 'Taxon', 'required' => false, 'placeholder' => 'Choisir un taxon', 'choices' => $taxonChoices, 'attr' => ['class' => 'yoowii-product-choice']])
             ->add('descendants', CheckboxType::class, ['label' => 'Inclure les sous-catégories', 'required' => false])
             ->add('limit', IntegerType::class, ['label' => 'Nombre maximum', 'required' => false, 'empty_data' => '4', 'constraints' => [new Range(min: 1, max: 24)]])
-            ->add('period', ChoiceType::class, ['label' => 'Période', 'required' => false, 'placeholder' => 'Toutes les périodes', 'choices' => ['7 jours' => '7', '30 jours' => '30', '90 jours' => '90']])
+            ->add('period', ChoiceType::class, ['label' => 'Période', 'required' => false, 'placeholder' => 'Toutes les périodes', 'choices' => ['7 jours' => '7', '30 jours' => '30', '90 jours' => '90'], 'row_attr' => ['class' => 'yoowii-product-period']])
             ->add('layout', ChoiceType::class, ['label' => 'Présentation', 'choices' => ['Grille' => 'grid', 'Carrousel' => 'carousel'], 'attr' => ['class' => 'yoowii-product-layout']])
             ->add('isAutoPlay', CheckboxType::class, ['label' => 'Lecture automatique', 'required' => false, 'row_attr' => ['class' => 'yoowii-carousel-option']])
             ->add('autoPlayDelay', IntegerType::class, ['label' => 'Délai de lecture automatique (ms)', 'required' => false, 'empty_data' => '5000', 'constraints' => [new Range(min: 1000, max: 60000)], 'row_attr' => ['class' => 'yoowii-carousel-option']])
