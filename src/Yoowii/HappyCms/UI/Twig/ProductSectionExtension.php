@@ -58,7 +58,7 @@ final class ProductSectionExtension extends AbstractExtension
         $period = $settings['period'] ?? null;
         $days = is_string($period) && in_array($period, ['7', '30', '90'], true) ? (int) $period : null;
         $source = $settings['source'] ?? 'manual';
-        if (is_string($source) && in_array($source, ['best_sellers', 'recently_ordered'], true)) {
+        if (is_string($source) && in_array($source, ['best_sellers', 'recently_ordered', 'promotions'], true)) {
             return $this->dynamic->products($source, $channel, $locale, $limit, $days);
         }
         if ('latest' === ($settings['source'] ?? 'manual')) {

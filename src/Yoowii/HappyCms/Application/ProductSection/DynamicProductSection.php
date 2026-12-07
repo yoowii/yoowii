@@ -10,6 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\ProductVariantInterface;
+use Sylius\Component\Promotion\Model\CatalogPromotionStates;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 
@@ -27,14 +28,14 @@ final readonly class DynamicProductSection
     public function products(string $source, ChannelInterface $channel, string $locale, int $limit, ?int $days): array
     {
         $channelCode = $channel->getCode();
-        if (null === $channelCode || !in_array($source, ['best_sellers', 'recently_ordered'], true)) {
+        if (null === $channelCode || !in_array($source, ['best_sellers', 'recently_ordered', 'promotions'], true)) {
             return [];
         }
         $key = 'cms_products_' . hash('sha256', json_encode([$channelCode, $locale, $source, $days, $limit], \JSON_THROW_ON_ERROR));
         $codes = $this->cache->get($key, function (ItemInterface $item) use ($source, $channel, $days): array {
-            $item->expiresAfter(300);
+            $item->expiresAfter('promotions' === $source ? 60 : 300);
 
-            return $this->orderCodes($source, $channel, $days);
+            return 'promotions' === $source ? $this->promotionCodes($channel) : $this->orderCodes($source, $channel, $days);
         });
         if ([] === $codes) {
             return [];
@@ -42,12 +43,14 @@ final readonly class DynamicProductSection
         $result = [];
         foreach (array_chunk($codes, 100) as $chunk) {
             $found = $this->em->createQueryBuilder()
-                ->select('product', 'translation', 'variant', 'pricing', 'productChannel')
+                ->select('product', 'translation', 'variant', 'pricing', 'promotion', 'promotionChannel', 'productChannel')
                 ->from(Product::class, 'product')
                 ->leftJoin('product.translations', 'translation')
                 ->leftJoin('product.channels', 'productChannel')
                 ->leftJoin('product.variants', 'variant')
                 ->leftJoin('variant.channelPricings', 'pricing')
+                ->leftJoin('pricing.appliedPromotions', 'promotion')
+                ->leftJoin('promotion.channels', 'promotionChannel')
                 ->where('product.code IN (:codes)')
                 ->setParameter('codes', $chunk)
                 ->getQuery()->getResult();
@@ -67,6 +70,9 @@ final readonly class DynamicProductSection
                 }
                 $variant = $this->firstEnabledVariant($product);
                 if (!$this->resolver->isVisibleWithVariant($product, $channel, $locale, $variant)) {
+                    continue;
+                }
+                if ('promotions' === $source && !$this->hasActivePromotion($variant, $channel)) {
                     continue;
                 }
                 $result[] = $product;
@@ -110,12 +116,55 @@ final readonly class DynamicProductSection
         return $this->codes($query->getQuery()->getArrayResult());
     }
 
+    /** @return list<string> */
+    private function promotionCodes(ChannelInterface $channel): array
+    {
+        $query = $this->em->createQueryBuilder()
+            ->select('DISTINCT product.code AS code, product.id AS HIDDEN productId')
+            ->from(Product::class, 'product')
+            ->join('product.variants', 'variant')
+            ->join('variant.channelPricings', 'pricing')
+            ->join('pricing.appliedPromotions', 'promotion')
+            ->where('pricing.channelCode = :channelCode')
+            ->andWhere('pricing.price IS NOT NULL AND pricing.originalPrice > pricing.price')
+            ->andWhere('promotion.enabled = true AND promotion.state = :active')
+            ->andWhere(':channel MEMBER OF promotion.channels')
+            ->andWhere('(promotion.startDate IS NULL OR promotion.startDate <= :now)')
+            ->andWhere('(promotion.endDate IS NULL OR promotion.endDate > :now)')
+            ->setParameter('channelCode', $channel->getCode())
+            ->setParameter('channel', $channel)
+            ->setParameter('active', CatalogPromotionStates::STATE_ACTIVE)
+            ->setParameter('now', new \DateTimeImmutable())
+            ->orderBy('productId', 'DESC');
+
+        return $this->codes($query->getQuery()->getArrayResult());
+    }
+
     private function firstEnabledVariant(ProductInterface $product): ?ProductVariantInterface
     {
         $variants = array_values(array_filter($product->getVariants()->toArray(), static fn ($variant): bool => $variant instanceof ProductVariantInterface && $variant->isEnabled()));
         usort($variants, static fn (ProductVariantInterface $a, ProductVariantInterface $b): int => [$a->getPosition(), $a->getId()] <=> [$b->getPosition(), $b->getId()]);
 
         return $variants[0] ?? null;
+    }
+
+    private function hasActivePromotion(?ProductVariantInterface $variant, ChannelInterface $channel): bool
+    {
+        if (null === $variant) {
+            return false;
+        }
+        $pricing = $variant->getChannelPricingForChannel($channel);
+        if (null === $pricing || null === $pricing->getPrice() || null === $pricing->getOriginalPrice() || $pricing->getOriginalPrice() <= $pricing->getPrice()) {
+            return false;
+        }
+        $now = new \DateTimeImmutable();
+        foreach ($pricing->getAppliedPromotions() as $promotion) {
+            if ($promotion instanceof \Sylius\Component\Core\Model\CatalogPromotionInterface && $promotion->isEnabled() && CatalogPromotionStates::STATE_ACTIVE === $promotion->getState() && $promotion->hasChannel($channel) && (null === $promotion->getStartDate() || $promotion->getStartDate() <= $now) && (null === $promotion->getEndDate() || $promotion->getEndDate() > $now)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param array<array-key, mixed> $rows
