@@ -53,6 +53,11 @@ final class ProductSectionExtension extends AbstractExtension
         $locale = $this->localeContext->getLocaleCode();
         $rawLimit = $settings['limit'] ?? 4;
         $limit = max(1, min(24, is_numeric($rawLimit) ? (int) $rawLimit : 4));
+        $period = $settings['period'] ?? null;
+        $days = is_string($period) && in_array($period, ['7', '30', '90'], true) ? (int) $period : null;
+        if ('latest' === ($settings['source'] ?? 'manual')) {
+            return $this->resolver->latest($this->entityManager, $channel, $locale, $limit, $days);
+        }
         if ('taxon' === ($settings['source'] ?? 'manual')) {
             $code = $settings['taxon'] ?? null;
             $taxon = is_string($code) ? $this->entityManager->getRepository(Taxon::class)->findOneBy(['code' => $code]) : null;

@@ -6,6 +6,7 @@ namespace App\Tests\Yoowii\HappyCms\Application\ProductSection;
 
 use App\Yoowii\HappyCms\Application\ProductSection\ProductSectionResolver;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +21,33 @@ use Sylius\Component\Product\Resolver\ProductVariantResolverInterface;
 
 final class ProductSectionResolverTest extends TestCase
 {
+    public function testLatestAppliesStableOrderingAndFiltersBeforeLimiting(): void
+    {
+        $channel = $this->createMock(ChannelInterface::class);
+        $disabled = $this->product('fr_FR', 'disabled', false);
+        $first = $this->product('fr_FR', 'first');
+        $second = $this->product('fr_FR', 'second');
+        $query = $this->createMock(Query::class);
+        $query->method('getResult')->willReturn([$disabled, $first, $second]);
+        $builder = $this->createMock(QueryBuilder::class);
+        foreach (['select', 'from', 'innerJoin', 'andWhere', 'setParameter', 'setFirstResult', 'setMaxResults'] as $method) {
+            $builder->method($method)->willReturnSelf();
+        }
+        $builder->expects(self::once())->method('orderBy')->with('product.createdAt', 'DESC')->willReturnSelf();
+        $builder->expects(self::once())->method('addOrderBy')->with('product.id', 'DESC')->willReturnSelf();
+        $builder->method('getQuery')->willReturn($query);
+        $repository = $this->createMock(ProductRepositoryInterface::class);
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->method('createQueryBuilder')->willReturn($builder);
+        $variant = $this->createMock(ProductVariantInterface::class);
+        $variant->method('isEnabled')->willReturn(true);
+        $variant->method('getChannelPricingForChannel')->willReturn($this->createMock(ChannelPricingInterface::class));
+        $variants = $this->createMock(ProductVariantResolverInterface::class);
+        $variants->method('getVariant')->willReturn($variant);
+
+        self::assertSame([$first], (new ProductSectionResolver($repository, $variants))->latest($entityManager, $channel, 'fr_FR', 1, 7));
+    }
+
     public function testManualSelectionKeepsOrderAndSkipsMissingAndUntranslatedProducts(): void
     {
         $channel = $this->createMock(ChannelInterface::class);
