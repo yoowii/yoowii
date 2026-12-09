@@ -20,6 +20,12 @@ services:
         arguments:
             $products: '@sylius.repository.product'
 
+    App\Yoowii\HappyCms\Application\Homepage\CmsHomepageContentProvider:
+        arguments:
+            $enabled: '%env(bool:YOOWII_CMS_HOMEPAGE_ENABLED)%'
+
+    App\Yoowii\Storefront\Application\Homepage\HomepageContentProvider: '@App\Yoowii\HappyCms\Application\Homepage\CmsHomepageContentProvider'
+
     Adeliom\SyliusHappyCMSPlugin\Repository\Config\ConfigRepositoryInterface: '@sylius_happy_cms.repository.config'
 
 
@@ -36,6 +42,10 @@ services:
     App\Yoowii\HappyCms\UI\Security\BlockRenderSanitizer:
         tags:
             - { name: kernel.event_listener, event: happy_cms_block.render_block, method: sanitize, priority: -1024 }
+
+    App\Yoowii\HappyCms\UI\Http\HomepageAssetDeduplicator:
+        tags:
+            - { name: kernel.event_listener, event: happy_cms_block.render_block, method: deduplicate, priority: -2048 }
 
     App\Yoowii\HappyCms\Application\Media\RemoteImageDownloader: '@App\Yoowii\HappyCms\Infrastructure\Media\HttpRemoteImageDownloader'
 

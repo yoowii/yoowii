@@ -30,11 +30,28 @@ function setup(options = {}) {
     const pagination = new Element();
     root.querySelector = selector => ({'.yoowii-product-section__carousel': viewport, '[data-product-section-prev]': prev, '[data-product-section-next]': next, '[data-product-section-pagination]': pagination}[selector]);
     root.contains = element => [root, viewport, prev, next, ...pagination.children].includes(element);
+    let second;
+    if (options.two) {
+        const secondRoot = new Element();
+        secondRoot.dataset = {loop: 'true', autoplay: 'true', delay: '5000', pauseOnHover: 'true'};
+        const secondViewport = new Element();
+        secondViewport.clientWidth = 200;
+        secondViewport.scrollWidth = 500;
+        secondViewport.scrollLeft = 0;
+        secondViewport.querySelectorAll = () => items;
+        secondViewport.scrollTo = ({left}) => { secondViewport.scrollLeft = left; secondViewport.dispatchEvent(new Event('scroll')); };
+        const secondPrev = new Element();
+        const secondNext = new Element();
+        const secondPagination = new Element();
+        secondRoot.querySelector = selector => ({'.yoowii-product-section__carousel': secondViewport, '[data-product-section-prev]': secondPrev, '[data-product-section-next]': secondNext, '[data-product-section-pagination]': secondPagination}[selector]);
+        secondRoot.contains = element => [secondRoot, secondViewport, secondPrev, secondNext, ...secondPagination.children].includes(element);
+        second = {root: secondRoot, viewport: secondViewport, next: secondNext};
+    }
     const document = new EventTarget();
     document.readyState = 'complete';
     document.documentElement = new Element();
     document.activeElement = null;
-    document.querySelectorAll = () => root.isConnected ? [root] : [];
+    document.querySelectorAll = () => [root, second?.root].filter(item => item?.isConnected);
     document.createElement = () => new Element();
     const window = new EventTarget();
     const motion = new EventTarget();
@@ -46,8 +63,20 @@ function setup(options = {}) {
     class MutationObserver { observe() {} }
     const context = {window, document, ResizeObserver, MutationObserver, AbortController, Event, getComputedStyle: () => ({columnGap: '0'}), queueMicrotask: fn => fn(), setTimeout: fn => { const id = nextTimer++; timers.set(id, fn); return id; }, clearTimeout: id => timers.delete(id)};
     vm.runInNewContext(source, context);
-    return {root, viewport, prev, next, pagination, window, document, motion, timers, runTimer() { const [id, fn] = timers.entries().next().value; timers.delete(id); fn(); }, disconnected: () => disconnected, rerun() { vm.runInNewContext(source, context); }};
+    return {root, viewport, prev, next, pagination, second, window, document, motion, timers, runTimer() { const [id, fn] = timers.entries().next().value; timers.delete(id); fn(); }, disconnected: () => disconnected, rerun() { vm.runInNewContext(source, context); }};
 }
+
+test('deux carrousels sur la même page restent indépendants', () => {
+    const ui = setup({two: true, autoplay: true, loop: true});
+    assert.equal(ui.timers.size, 2);
+    ui.next.dispatchEvent(new Event('click'));
+    assert.equal(ui.viewport.scrollLeft, 200);
+    assert.equal(ui.second.viewport.scrollLeft, 0);
+    ui.second.next.dispatchEvent(new Event('click'));
+    assert.equal(ui.second.viewport.scrollLeft, 200);
+    ui.rerun();
+    assert.equal(ui.timers.size, 2);
+});
 
 test('pagination, navigation et limites sans boucle', () => {
     const ui = setup();

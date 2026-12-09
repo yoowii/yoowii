@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Yoowii\HappyCms\UI\Admin\Page;
 
+use Adeliom\SyliusEasyCrudPlugin\Admin\Field\CheckboxField;
 use Adeliom\SyliusEasyCrudPlugin\Admin\Field\ResourceChoiceField;
 use Adeliom\SyliusEasyCrudPlugin\Admin\Field\TabField;
 use Adeliom\SyliusHappyCMSPlugin\Admin\Page\PageAdmin as BasePageAdmin;
@@ -38,6 +39,9 @@ class PageAdmin extends BasePageAdmin
                     ->setMultiple(false)
                     ->setRequired(true)
                     ->disableAutocomplete()
+                    ->onlyOnForms();
+                yield CheckboxField::new('yoowiiHomepageComposition', 'Composition de la homepage Yoowii')
+                    ->setRequired(false)
                     ->onlyOnForms();
             }
         }

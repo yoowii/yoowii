@@ -7,6 +7,7 @@ services:
     environment:
       APP_ENV: preprod
       APP_DEBUG: '1'
+      YOOWII_CMS_HOMEPAGE_ENABLED: '${YOOWII_CMS_HOMEPAGE_ENABLED:-0}'
       APP_SECRET: local-happy-cms-only-change-me
       DATABASE_URL: 'mysql://root@mysql/yoowii_historical_clone?serverVersion=8.4&charset=utf8mb4'
       SYLIUS_ADMIN_ROUTING_PATH_NAME: admin
