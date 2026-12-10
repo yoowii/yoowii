@@ -225,3 +225,19 @@ Le téléchargement d'images utilise désormais `SafeRemoteFetcher`, qui central
 Dans le dépôt principal, la découverte oEmbed utilise Embed via le transport PSR-18 borné et protégé contre les destinations privées ; les images reconnues conservent le gestionnaire natif. Le gestionnaire adapté persiste les métadonnées et assainit le HTML avant sa restitution à l'aperçu média. Le test HTTP sur MySQL jetable, avec réseau simulé, importe un PNG puis une vidéo oEmbed, vérifie la persistance et les données de l'aperçu, et confirme le refus d'une découverte secondaire privée sans nouvelle ligne. Les tests simulés couvrent aussi les redirections et IP connectées privées. Ils ne démontrent pas un rebinding DNS réel, un fournisseur réel, ni un parcours navigateur complet. Le stockage de démonstration local est décrit dans `docs/operations/happy-cms-local.md`. La recette globale et l'activation restent **NO-GO**.
 
 Validation ciblée : 21 tests réseau et HTTP, 106 assertions et 10 dépréciations, incluant JPEG, PNG et WebP ; le test HTTP authentifié utilise MySQL isolé. Les métadonnées d'aperçu comprennent une iframe assainie ; aucune interaction Chromium ou lecture de vidéo réelle n'a été effectuée dans ce lot.
+
+## Lots 1 et 2 — validation de la section produits, 8 décembre 2026
+
+Cette actualisation est fondée sur la confirmation utilisateur du 8 décembre, pour la branche `feat/happy-cms-preprod-activation` et le commit `e5c819fc`. Elle clôt la recette fonctionnelle des lots 1 et 2 du bloc « Section produits Yoowii », sans modifier les conclusions des autres chantiers ni valider l'activation globale du CMS.
+
+| Contrôle | Validation manuelle dans le navigateur, déclarée par l'utilisateur | Contrôle automatisé / limite |
+| --- | --- | --- |
+| Sources manuel, taxon, nouveautés, meilleures ventes, derniers produits commandés, promotions | Les six modes fonctionnent. | Tests du résolveur et fixtures Doctrine MySQL isolées : ordre, visibilité, dates, commandes et promotion ; pas de données de vente inventées. |
+| Grille et carrousel | Validés, y compris pagination, autoplay et responsive. | Tests Twig et JavaScript ciblés ; ces tests ne remplacent pas la validation visuelle utilisateur. |
+| Prix | Affichage validé, y compris les prix des sections produits. | Tests Twig ciblés pour le mode « Prix sur configuration » des produits Print. |
+| Brouillon, publication et republication | Cycles validés par l'utilisateur. | Test d'intégration de persistance et republication des paramètres dynamiques sur MySQL isolé. |
+| Qualité et images | Sans objet pour la recette utilisateur. | Sur `e5c819fc`, les contrôles CI `quality`, `container-build`, `isolated-rollback` et `validate-worker` sont réussis. Les essais locaux Happy CMS ont réussi sur MySQL éphémère, avec dépréciations PHPUnit. |
+
+La validation utilisateur ci-dessus ne constitue pas une nouvelle recette des parcours Print/checkout, de l'ensemble des médias et permissions CMS, ni de la restauration et de l'activation préproduction. Les réserves propres à ces domaines restent celles documentées dans les sections précédentes.
+
+La CI prépare une base CMS isolée pour une liste explicite de tests HTTP et de persistance, mais cette liste ne comprend pas `DynamicProductSectionIntegrationTest` : ses fixtures MySQL ont été exécutées localement dans le conteneur PHP sur une base éphémère, pas démontrées par le contrôle CI vert. L'intégrer à cette liste lors d'un prochain changement de workflow permettrait de répéter automatiquement cette couverture.
