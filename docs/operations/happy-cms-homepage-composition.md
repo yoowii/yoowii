@@ -21,3 +21,9 @@ Cette procédure n'a pas été exécutée automatiquement. Après application au
 5. Inverser les blocs et enregistrer le brouillon : la homepage conserve son ordre publié. Republier : l'ordre doit changer. Dépublier la page : les quatre sections Sylius réapparaissent.
 6. Vérifier une autre locale, un autre canal, une composition vide et deux pages désignées pour le même canal : aucun de ces cas ne doit exposer un brouillon ; une composition absente ou ambiguë doit revenir à Sylius.
 7. Ramener le flag à `0` à la fin de la recette si l'activation locale n'est pas souhaitée.
+
+## Hero Yoowii
+
+Le builder propose « Hero Yoowii » parmi ses blocs. Il partage la structure et les classes de la bannière Sylius ; le bloc natif texte/image ne propose pas les deux images responsives, la hauteur et l'overlay nécessaires. Choisir les images dans la médiathèque publique : l'image mobile remplace l'image ordinateur jusqu'à 767 px, et l'image disponible sert de repli si une seule est renseignée. Elles sont décoratives (texte alternatif vide) ; les informations utiles doivent figurer dans le titre ou la description. Le titre, le sous-titre, la description, les deux libellés et destinations, l'alignement, la hauteur et l'assombrissement sont éditables. Les textes sont affichés comme texte brut. Les liens acceptent les chemins absolus locaux, ancres et URL HTTP(S), mailto ou tel ; un bouton incomplet ou dont la destination est invalide n'est pas affiché.
+
+Ajouter et déplacer le Hero comme les autres blocs : la page publique conserve l'ordre et les valeurs publiés jusqu'à republication. Sans composition publiée admissible, la bannière Sylius conserve son image, son logo, ses liens et son indicateur de défilement d'origine. Vérifier le contraste des textes avec les images et l'overlay choisis, notamment sur mobile.

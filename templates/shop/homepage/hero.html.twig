@@ -1,0 +1,71 @@
+{% set cms_hero = cms_hero|default(false) %}
+{% set alignment = settings.alignment|default('center') %}
+{% set alignment = alignment in ['left', 'right'] ? alignment : 'center' %}
+{% set height = settings.height|default('85') %}
+{% set height = height in ['60', '85', '100'] ? height : '85' %}
+{% set overlay = settings.overlay|default('40') %}
+{% set overlay = overlay in ['0', '20', '40', '60', '80'] ? overlay : '40' %}
+<section class="hero min-h-[85vh] relative overflow-hidden"{% if cms_hero %} style="min-height: {{ height }}vh"{% endif %}>
+    {% if cms_hero %}
+        {% if desktop_url or mobile_url %}
+            <picture>
+                {% if mobile_url %}<source media="(max-width: 767px)" srcset="{{ mobile_url }}">{% endif %}
+                <img src="{{ desktop_url ?: mobile_url }}" class="absolute inset-0 w-full h-full object-cover object-center" alt="" aria-hidden="true" fetchpriority="high">
+            </picture>
+        {% endif %}
+    {% else %}
+    <img
+        src="{{ asset('build/shop/images/homepage-banner.webp', 'shop') }}"
+        class="absolute inset-0 w-full h-full object-cover object-center"
+        width="1920"
+        alt=""
+        aria-hidden="true"
+        fetchpriority="high"
+    >
+    {% endif %}
+    <div class="hero-overlay bg-base-content/40"{% if cms_hero %} style="background-color: rgba(0, 0, 0, {{ overlay / 100 }})"{% endif %}></div>
+
+    <div class="hero-content text-center flex flex-col items-center gap-8 py-20 z-10"{% if cms_hero %} style="text-align: {{ alignment }}; align-items: {{ alignment == 'left' ? 'flex-start' : (alignment == 'right' ? 'flex-end' : 'center') }}; width: 100%"{% endif %}>
+        {% if cms_hero %}
+            {% if settings.title|default('') %}<h1 class="text-white text-4xl md:text-5xl drop-shadow">{{ settings.title }}</h1>{% endif %}
+            {% if settings.subtitle|default('') %}<p class="text-white text-xl md:text-2xl drop-shadow">{{ settings.subtitle }}</p>{% endif %}
+            {% if settings.description|default('') %}<p class="text-white/80 text-lg md:text-xl max-w-lg drop-shadow leading-relaxed">{{ settings.description }}</p>{% endif %}
+            {% if (first_url and settings.cta_one_label|default('')) or (second_url and settings.cta_two_label|default('')) %}
+                <div class="flex flex-wrap justify-center gap-3">
+                    {% if first_url and settings.cta_one_label|default('') %}<a href="{{ first_url }}" class="btn btn-primary btn-lg">{{ settings.cta_one_label }} {{ ux_icon('tabler:arrow-right', {class: 'size-5'}) }}</a>{% endif %}
+                    {% if second_url and settings.cta_two_label|default('') %}<a href="{{ second_url }}" class="btn btn-outline btn-lg text-white border-white/60 hover:bg-white/10 hover:border-white">{{ settings.cta_two_label }}</a>{% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+        <img
+            src="{{ asset('build/shop/images/homepage-banner-logo.webp', 'shop') }}"
+            class="max-w-[240px] md:max-w-sm drop-shadow-2xl"
+            alt="{{ 'sylius.ui.your_store'|trans }}"
+        >
+
+        {# Tagline — customize this text or replace with a Twig variable #}
+        <p class="text-white/80 text-lg md:text-xl max-w-lg drop-shadow leading-relaxed">
+            {{ 'sylius.ui.your_store'|trans }} — {{ 'sylius.ui.powered_by'|trans }} Sylius
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3">
+            {# Primary CTA — link to your main catalog taxon #}
+            <a href="#" class="btn btn-primary btn-lg">
+                Shop now
+                {{ ux_icon('tabler:arrow-right', {class: 'size-5'}) }}
+            </a>
+            {# Optional secondary CTA #}
+            <a href="{{ path('sylius_shop_contact_request') }}" class="btn btn-outline btn-lg text-white border-white/60 hover:bg-white/10 hover:border-white">
+                {{ 'sylius.ui.contact_us'|trans }}
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if not cms_hero %}
+    {# Scroll indicator #}
+    <a href="#main-content" class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/60 hover:text-white transition-colors animate-bounce" aria-label="Scroll down">
+        {{ ux_icon('tabler:chevrons-down', {class: 'size-7'}) }}
+    </a>
+    {% endif %}
+</section>

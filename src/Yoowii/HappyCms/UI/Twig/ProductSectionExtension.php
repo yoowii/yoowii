@@ -40,6 +40,7 @@ final class ProductSectionExtension extends AbstractExtension
             new TwigFunction('yoowii_section_products', $this->products(...)),
             new TwigFunction('yoowii_section_card', $this->card(...), ['needs_environment' => true, 'is_safe' => ['html']]),
             new TwigFunction('yoowii_section_safe_link', $this->sanitizer->safeLink(...)),
+            new TwigFunction('yoowii_hero_safe_link', $this->sanitizer->safeHeroLink(...)),
         ];
     }
 
