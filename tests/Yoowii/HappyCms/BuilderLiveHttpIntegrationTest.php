@@ -131,6 +131,9 @@ final class BuilderLiveHttpIntegrationTest extends TestCase
             self::assertSame(0, $this->integer($db->fetchOne('SELECT preview_position FROM sylius_happy_cms__page_content_block WHERE id = ?', [$secondId])));
             $edit = $client->request('GET', '/admin/happy-cms-builder/sylius_happy_cms.page/' . $id . '/block/' . $secondId . '/edit?locale=fr_FR');
             self::assertSame(200, $client->getResponse()->getStatusCode());
+            $mediaToken = $edit->filter('meta[name="yoowii-media-csrf-token"]')->attr('content');
+            self::assertIsString($mediaToken);
+            self::assertNotSame('', $mediaToken);
             $form = $edit->filter('form')->form();
             $form['wysiwyg_block[content]'] = '<p>Draft content</p>';
             $client->submit($form);

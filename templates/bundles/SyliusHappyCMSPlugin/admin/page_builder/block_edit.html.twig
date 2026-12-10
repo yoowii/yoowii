@@ -1,0 +1,6 @@
+{% extends '@!SyliusHappyCMSPlugin/admin/page_builder/block_edit.html.twig' %}
+
+{% block metatags %}
+    {{ include('happy_cms/media_csrf.html.twig') }}
+    {{ parent() }}
+{% endblock %}
