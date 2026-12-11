@@ -28,7 +28,9 @@ final class HeroTemplateTest extends TestCase
         self::assertStringNotContainsString('javascript:', $html);
         self::assertStringContainsString('href="/boutique"', $html);
         self::assertStringContainsString('min-height: 60vh', $html);
-        self::assertStringContainsString('text-align: left', $html);
+        self::assertStringContainsString('items-start text-left', $html);
+        self::assertStringContainsString('<picture class="absolute inset-0">', $html);
+        self::assertStringContainsString('justify-start', $html);
         self::assertStringContainsString('rgba(0, 0, 0, 0.2)', $html);
         self::assertStringNotContainsString('homepage-banner-logo', $html);
     }
@@ -49,6 +51,26 @@ final class HeroTemplateTest extends TestCase
         self::assertStringContainsString('min-height: 85vh', $html);
         self::assertStringNotContainsString('evil', $html);
         self::assertStringNotContainsString('color:red', $html);
+    }
+
+    public function testCtaCountsAndAlignment(): void
+    {
+        foreach (['left' => 'items-start text-left', 'center' => 'items-center text-center', 'right' => 'items-end text-right'] as $alignment => $classes) {
+            foreach ([0, 1, 2] as $count) {
+                $html = $this->twig()->render('happy_cms/hero.html.twig', ['settings' => [
+                    'alignment' => $alignment,
+                    'cta_one_label' => 'Premier', 'cta_one_url' => $count >= 1 ? '/one' : '',
+                    'cta_two_label' => 'Second', 'cta_two_url' => $count >= 2 ? '/two' : 'javascript:alert(1)',
+                ]]);
+                self::assertStringContainsString($classes, $html);
+                self::assertSame($count, substr_count($html, '<a href='));
+                self::assertSame($count > 0, str_contains($html, 'sm:flex-row'));
+            }
+        }
+        $html = $this->twig()->render('happy_cms/hero.html.twig', ['settings' => [
+            'cta_one_label' => '   ', 'cta_one_url' => '/one', 'cta_two_label' => 'Second', 'cta_two_url' => '',
+        ]]);
+        self::assertStringNotContainsString('<a href=', $html);
     }
 
     public function testFallbackStillRendersOriginalAssetsAndLinksWithoutCms(): void

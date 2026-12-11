@@ -5,10 +5,10 @@
 {% set height = height in ['60', '85', '100'] ? height : '85' %}
 {% set overlay = settings.overlay|default('40') %}
 {% set overlay = overlay in ['0', '20', '40', '60', '80'] ? overlay : '40' %}
-<section class="hero min-h-[85vh] relative overflow-hidden"{% if cms_hero %} style="min-height: {{ height }}vh"{% endif %}>
+<section class="hero min-h-[85vh] relative overflow-hidden{% if cms_hero %} flex items-center justify-center{% endif %}"{% if cms_hero %} style="min-height: {{ height }}vh"{% endif %}>
     {% if cms_hero %}
         {% if desktop_url or mobile_url %}
-            <picture>
+            <picture class="absolute inset-0">
                 {% if mobile_url %}<source media="(max-width: 767px)" srcset="{{ mobile_url }}">{% endif %}
                 <img src="{{ desktop_url ?: mobile_url }}" class="absolute inset-0 w-full h-full object-cover object-center" alt="" aria-hidden="true" fetchpriority="high">
             </picture>
@@ -23,17 +23,19 @@
         fetchpriority="high"
     >
     {% endif %}
-    <div class="hero-overlay bg-base-content/40"{% if cms_hero %} style="background-color: rgba(0, 0, 0, {{ overlay / 100 }})"{% endif %}></div>
+    <div class="hero-overlay bg-base-content/40{% if cms_hero %} absolute inset-0 w-full h-full{% endif %}"{% if cms_hero %} style="background-color: rgba(0, 0, 0, {{ overlay / 100 }})"{% endif %}></div>
 
-    <div class="hero-content text-center flex flex-col items-center gap-8 py-20 z-10"{% if cms_hero %} style="text-align: {{ alignment }}; align-items: {{ alignment == 'left' ? 'flex-start' : (alignment == 'right' ? 'flex-end' : 'center') }}; width: 100%"{% endif %}>
+    <div class="hero-content {% if cms_hero %}w-full max-w-3xl flex flex-col gap-3 px-6 py-20 z-10 {{ alignment == 'left' ? 'items-start text-left' : (alignment == 'right' ? 'items-end text-right' : 'items-center text-center') }}{% else %}text-center flex flex-col items-center gap-8 py-20 z-10{% endif %}">
         {% if cms_hero %}
             {% if settings.title|default('') %}<h1 class="text-white text-4xl md:text-5xl drop-shadow">{{ settings.title }}</h1>{% endif %}
             {% if settings.subtitle|default('') %}<p class="text-white text-xl md:text-2xl drop-shadow">{{ settings.subtitle }}</p>{% endif %}
-            {% if settings.description|default('') %}<p class="text-white/80 text-lg md:text-xl max-w-lg drop-shadow leading-relaxed">{{ settings.description }}</p>{% endif %}
-            {% if (first_url and settings.cta_one_label|default('')) or (second_url and settings.cta_two_label|default('')) %}
-                <div class="flex flex-wrap justify-center gap-3">
-                    {% if first_url and settings.cta_one_label|default('') %}<a href="{{ first_url }}" class="btn btn-primary btn-lg">{{ settings.cta_one_label }} {{ ux_icon('tabler:arrow-right', {class: 'size-5'}) }}</a>{% endif %}
-                    {% if second_url and settings.cta_two_label|default('') %}<a href="{{ second_url }}" class="btn btn-outline btn-lg text-white border-white/60 hover:bg-white/10 hover:border-white">{{ settings.cta_two_label }}</a>{% endif %}
+            {% if settings.description|default('') %}<p class="text-white text-lg md:text-xl max-w-lg drop-shadow leading-relaxed">{{ settings.description }}</p>{% endif %}
+            {% set first_label = settings.cta_one_label|default('')|trim %}
+            {% set second_label = settings.cta_two_label|default('')|trim %}
+            {% if (first_url and first_label) or (second_url and second_label) %}
+                <div class="mt-6 flex w-full flex-col gap-3 sm:flex-row {{ alignment == 'left' ? 'justify-start' : (alignment == 'right' ? 'justify-end' : 'justify-center') }}">
+                    {% if first_url and first_label %}<a href="{{ first_url }}" class="btn btn-primary btn-lg w-full sm:w-auto">{{ first_label }} {{ ux_icon('tabler:arrow-right', {class: 'size-5'}) }}</a>{% endif %}
+                    {% if second_url and second_label %}<a href="{{ second_url }}" class="btn btn-outline btn-lg w-full sm:w-auto text-white border-white/40 hover:bg-white/10 hover:border-white">{{ second_label }}</a>{% endif %}
                 </div>
             {% endif %}
         {% else %}
