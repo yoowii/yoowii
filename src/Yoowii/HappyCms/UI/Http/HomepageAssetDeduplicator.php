@@ -7,7 +7,7 @@ namespace App\Yoowii\HappyCms\UI\Http;
 use Adeliom\SyliusHappyCMSPlugin\Event\Block\BlockRender;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-/** Deduplicates the native asset lists for the duration of a homepage request. */
+/** Deduplicates homepage assets and slider assets on CMS pages for each request. */
 final readonly class HomepageAssetDeduplicator
 {
     public function __construct(private RequestStack $requests)
@@ -17,7 +17,7 @@ final readonly class HomepageAssetDeduplicator
     public function deduplicate(BlockRender $event): void
     {
         $request = $this->requests->getMainRequest();
-        if (null === $request || 'sylius_shop_homepage' !== $request->attributes->get('_route')) {
+        if (null === $request) {
             return;
         }
         $seen = $request->attributes->get('_yoowii_homepage_assets', []);
@@ -31,6 +31,11 @@ final readonly class HomepageAssetDeduplicator
             }
             $unique = [];
             foreach ($items as $item) {
+                if ('sylius_shop_homepage' !== $request->attributes->get('_route') && (!is_string($item) || !str_starts_with($item, '/yoowii/hero-slider/'))) {
+                    $unique[] = $item;
+
+                    continue;
+                }
                 $key = $kind . ':' . serialize($item);
                 if (!isset($seen[$key])) {
                     $seen[$key] = true;

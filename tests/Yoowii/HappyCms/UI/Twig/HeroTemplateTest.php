@@ -83,6 +83,28 @@ final class HeroTemplateTest extends TestCase
         self::assertStringContainsString('href="#main-content"', $html);
     }
 
+    public function testSliderRendersSlidesSafelyInOrderWithoutExtraHeadings(): void
+    {
+        $html = $this->twig()->render('happy_cms/hero_slider.html.twig', ['settings' => [
+            'autoplay' => true,
+            'slides' => [
+                ['desktop_image' => 1, 'mobile_image' => 2, 'title' => '<Premier>', 'cta_one_label' => 'OK', 'cta_one_url' => '/ok', 'cta_two_label' => 'Non', 'cta_two_url' => 'javascript:alert(1)'],
+                ['desktop_image' => 3, 'title' => 'Second', 'cta_one_label' => 'Un', 'cta_one_url' => '/un', 'cta_two_label' => 'Deux', 'cta_two_url' => '/deux'],
+                ['title' => 'Troisième'],
+            ],
+        ]]);
+        self::assertSame(3, substr_count($html, 'class="splide__slide"'));
+        self::assertSame(3, substr_count($html, '<h2 '));
+        self::assertStringNotContainsString('<h1 ', $html);
+        self::assertStringContainsString('&lt;Premier&gt;', $html);
+        self::assertStringContainsString('srcset="/media/2"', $html);
+        self::assertStringContainsString('loading="lazy"', $html);
+        self::assertStringNotContainsString('javascript:', $html);
+        self::assertSame(3, substr_count($html, '<a href='));
+        self::assertLessThan(strpos($html, 'Second'), strpos($html, '&lt;Premier&gt;'));
+        self::assertStringContainsString('Mettre en pause', $html);
+    }
+
     private function twig(): Environment
     {
         $twig = new Environment(new FilesystemLoader(dirname(__DIR__, 5) . '/templates'), ['autoescape' => 'html', 'strict_variables' => true]);

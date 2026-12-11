@@ -16,6 +16,11 @@ final class HeroBlock extends AbstractBlock
 {
     public function buildBlock(FormBuilderInterface $builder, array $options): void
     {
+        self::addHeroFields($builder);
+    }
+
+    public static function addHeroFields(FormBuilderInterface $builder): void
+    {
         $url = ['required' => false, 'constraints' => [new Regex(pattern: '~^(?:/(?!/)[^\s\\\\]*|#[^\s\\\\]*|https?://[^\s\\\\]+|mailto:[^\s\\\\]+|tel:[^\s\\\\]+)$~i', message: 'Utilisez une URL relative ou une URL http, https, mailto ou tel valide.')]];
         $builder
             ->add('desktop_image', MediaType::class, ['label' => 'Image ordinateur', 'required' => false])

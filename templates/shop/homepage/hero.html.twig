@@ -1,4 +1,5 @@
 {% set cms_hero = cms_hero|default(false) %}
+{% set slider_slide = slider_slide|default(false) %}
 {% set alignment = settings.alignment|default('center') %}
 {% set alignment = alignment in ['left', 'right'] ? alignment : 'center' %}
 {% set height = settings.height|default('85') %}
@@ -10,7 +11,7 @@
         {% if desktop_url or mobile_url %}
             <picture class="absolute inset-0">
                 {% if mobile_url %}<source media="(max-width: 767px)" srcset="{{ mobile_url }}">{% endif %}
-                <img src="{{ desktop_url ?: mobile_url }}" class="absolute inset-0 w-full h-full object-cover object-center" alt="" aria-hidden="true" fetchpriority="high">
+                <img src="{{ desktop_url ?: mobile_url }}" class="absolute inset-0 w-full h-full object-cover object-center" alt="" aria-hidden="true" {% if slider_slide and not first_slide %}loading="lazy"{% else %}fetchpriority="high"{% endif %}>
             </picture>
         {% endif %}
     {% else %}
@@ -27,7 +28,7 @@
 
     <div class="hero-content {% if cms_hero %}w-full max-w-3xl flex flex-col gap-3 px-6 py-20 z-10 {{ alignment == 'left' ? 'items-start text-left' : (alignment == 'right' ? 'items-end text-right' : 'items-center text-center') }}{% else %}text-center flex flex-col items-center gap-8 py-20 z-10{% endif %}">
         {% if cms_hero %}
-            {% if settings.title|default('') %}<h1 class="text-white text-4xl md:text-5xl drop-shadow">{{ settings.title }}</h1>{% endif %}
+            {% if settings.title|default('') %}{% if slider_slide %}<h2 class="text-white text-4xl md:text-5xl drop-shadow">{{ settings.title }}</h2>{% else %}<h1 class="text-white text-4xl md:text-5xl drop-shadow">{{ settings.title }}</h1>{% endif %}{% endif %}
             {% if settings.subtitle|default('') %}<p class="text-white text-xl md:text-2xl drop-shadow">{{ settings.subtitle }}</p>{% endif %}
             {% if settings.description|default('') %}<p class="text-white text-lg md:text-xl max-w-lg drop-shadow leading-relaxed">{{ settings.description }}</p>{% endif %}
             {% set first_label = settings.cta_one_label|default('')|trim %}
