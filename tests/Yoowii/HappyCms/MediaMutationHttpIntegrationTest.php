@@ -110,9 +110,13 @@ final class MediaMutationHttpIntegrationTest extends TestCase
             self::assertStringContainsString('fixture', (string) $client->getResponse()->getContent());
             foreach (['svg', 'fake', 'large'] as $type) {
                 $this->upload($client, $uploadUrl, $type, $child, $token);
+                self::assertSame(200, $client->getResponse()->getStatusCode(), sprintf('Invalid upload %s', $type));
                 $response = $this->json($client);
                 self::assertIsArray($response[0]);
                 self::assertFalse($response[0]['success']);
+                self::assertSame($initialMedia + 3, $this->integer($db->fetchOne('SELECT COUNT(*) FROM sylius_happy_cms__media')), $type);
+                $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS));
+                self::assertSame(3, iterator_count($files), $type);
             }
             self::assertSame($initialMedia + 3, $this->integer($db->fetchOne('SELECT COUNT(*) FROM sylius_happy_cms__media')));
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS));
@@ -167,12 +171,15 @@ final class MediaMutationHttpIntegrationTest extends TestCase
             'png' => imagepng($image, $path),
             'webp' => imagewebp($image, $path),
             'svg' => file_put_contents($path, '<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
-            'large' => file_put_contents($path, str_repeat('x', 5 * 1024 * 1024 + 1)),
+            'large' => imagepng($image, $path),
             default => file_put_contents($path, 'not an image'),
         };
         imagedestroy($image);
+        if ('large' === $type) {
+            file_put_contents($path, str_repeat('x', 5 * 1024 * 1024), \FILE_APPEND);
+        }
         $headers = null === $token ? [] : ['HTTP_X_CSRF_TOKEN' => $token];
-        $client->request('POST', $url, ['upload_folder' => $folder], ['file' => new UploadedFile($path, 'fixture.' . $type, null, null, true)], $headers);
+        $client->request('POST', $url, ['upload_folder' => $folder], ['file' => new UploadedFile($path, 'fixture.' . (in_array($type, ['fake', 'large'], true) ? 'png' : $type), null, null, true)], $headers);
         @unlink($path);
     }
 

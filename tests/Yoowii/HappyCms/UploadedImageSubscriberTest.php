@@ -9,6 +9,7 @@ use App\Yoowii\HappyCms\UI\Http\UploadedImageSubscriber;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class UploadedImageSubscriberTest extends TestCase
 {
@@ -28,6 +29,14 @@ final class UploadedImageSubscriberTest extends TestCase
         $this->withFile($content, static function (File $file): void {
             (new UploadedImageSubscriber())->validate(new MediaBeforeFileCreated($file, null, null));
         });
+    }
+
+    public function testRejectsFailedPhpUploadBeforeInspectingTheFile(): void
+    {
+        $file = new UploadedFile('', 'fixture.png', null, \UPLOAD_ERR_INI_SIZE, true);
+
+        $this->expectException(\InvalidArgumentException::class);
+        (new UploadedImageSubscriber())->validate(new MediaBeforeFileCreated($file, null, null));
     }
 
     /** @return iterable<array{string}> */
