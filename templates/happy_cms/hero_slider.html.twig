@@ -1,0 +1,27 @@
+{% set slides = settings.slides|default([]) %}
+{% if slides is not empty %}
+<div class="yoowii-hero-slider splide" role="region" aria-label="Bannières promotionnelles"
+     data-hero-slider
+     data-autoplay="{{ settings.autoplay|default(false) ? 'true' : 'false' }}"
+     data-interval="{{ settings.interval|default(5000) }}"
+     data-loop="{{ settings.loop|default(false) ? 'true' : 'false' }}"
+     data-transition="{{ settings.transition|default('slide') }}"
+     data-speed="{{ settings.speed|default(600) }}"
+     data-arrows="{{ (settings.arrows ?? true) ? 'true' : 'false' }}"
+     data-pagination="{{ (settings.pagination ?? true) ? 'true' : 'false' }}"
+     data-pause-hover="{{ (settings.pause_hover ?? true) ? 'true' : 'false' }}"
+     data-pause-focus="{{ (settings.pause_focus ?? true) ? 'true' : 'false' }}">
+    <div class="splide__track"><ul class="splide__list">
+        {% for slide in slides %}
+            {% set desktop = slide.desktop_image|default(null) %}
+            {% set mobile = slide.mobile_image|default(null) %}
+            {% set desktop_url = desktop and file_is_type(desktop, 'image') ? happy_cms_media_path(desktop) : null %}
+            {% set mobile_url = mobile and file_is_type(mobile, 'image') ? happy_cms_media_path(mobile) : null %}
+            {% set first_url = yoowii_hero_safe_link(slide.cta_one_url|default('')) %}
+            {% set second_url = yoowii_hero_safe_link(slide.cta_two_url|default('')) %}
+            <li class="splide__slide">{% include 'shop/homepage/hero.html.twig' with {settings: slide, cms_hero: true, slider_slide: true, first_slide: loop.first, desktop_url: desktop_url, mobile_url: mobile_url, first_url: first_url, second_url: second_url} only %}</li>
+        {% endfor %}
+    </ul></div>
+    {% if settings.autoplay|default(false) %}<button class="splide__toggle yoowii-hero-slider__toggle" type="button"><span class="splide__toggle__play">Reprendre le défilement</span><span class="splide__toggle__pause">Mettre en pause le défilement</span></button>{% endif %}
+</div>
+{% elseif preview|default(false) %}<p>Ajoutez au moins une diapositive au slider.</p>{% endif %}

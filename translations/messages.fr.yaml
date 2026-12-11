@@ -126,3 +126,10 @@ yoowii:
             delivered: Livré
             blocked: Action requise
             cancelled: Annulé
+
+yoowii_happy_cms:
+    unpublish: Dépublier
+    unpublish_confirm: Dépublier cette page ?
+    published: Contenu publié.
+    unpublished: Page dépubliée.
+    channel_required: Définissez un canal actif dans la page avant de publier.

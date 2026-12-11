@@ -1,0 +1,7 @@
+{% set desktop = settings.desktop_image|default(null) %}
+{% set mobile = settings.mobile_image|default(null) %}
+{% set desktop_url = desktop and file_is_type(desktop, 'image') ? happy_cms_media_path(desktop) : null %}
+{% set mobile_url = mobile and file_is_type(mobile, 'image') ? happy_cms_media_path(mobile) : null %}
+{% set first_url = yoowii_hero_safe_link(settings.cta_one_url|default('')) %}
+{% set second_url = yoowii_hero_safe_link(settings.cta_two_url|default('')) %}
+{% include 'shop/homepage/hero.html.twig' with {cms_hero: true, desktop_url: desktop_url, mobile_url: mobile_url, first_url: first_url, second_url: second_url} %}

@@ -1,0 +1,20 @@
+.yoowii-product-section { margin-block: 2.5rem; min-width: 0; }
+.yoowii-product-section__grid { display: grid; grid-template-columns: repeat(1,minmax(0,1fr)); gap: 1.5rem; }
+.yoowii-carousel { min-width: 0; max-width: 100%; }
+.yoowii-carousel__frame { position: relative; min-width: 0; }
+.yoowii-product-section__carousel { --card-width: var(--width-mobile, 100%); display: flex; align-items: stretch; gap: 1.5rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+.yoowii-product-section__carousel::-webkit-scrollbar { display: none; }
+.yoowii-product-section__carousel .yoowii-product-section__item { flex: 0 0 var(--card-width); min-width: 0; scroll-snap-align: start; }
+.yoowii-product-section__carousel .yoowii-product-section__item > div { height: 100%; }
+.yoowii-carousel__arrow { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: #fff; color: #242424; box-shadow: 0 2px 12px #0003; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.yoowii-carousel__arrow--prev { left: .5rem; } .yoowii-carousel__arrow--next { right: .5rem; }
+.yoowii-carousel__arrow svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.yoowii-carousel__arrow:hover:not(:disabled) { background: #f3f4f6; box-shadow: 0 3px 16px #0004; }
+.yoowii-carousel__arrow:disabled { opacity: .4; cursor: default; }
+.yoowii-carousel__pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; padding: 1rem 0; }
+.yoowii-carousel__dot { display: block; width: .65rem; height: .65rem; padding: 0; border: 0; border-radius: 50%; background: #cbd5e1; cursor: pointer; }
+.yoowii-carousel__dot[aria-current="true"] { background: var(--color-primary, #3055a4); }
+.yoowii-product-section__viewport:focus-visible, .yoowii-carousel__arrow:focus-visible, .yoowii-carousel__dot:focus-visible { outline: 2px solid var(--color-primary, #3055a4); outline-offset: 3px; }
+@media (min-width:768px) { .yoowii-product-section__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .yoowii-product-section__carousel { --card-width: var(--width-tablet, 50%); } }
+@media (min-width:1024px) { .yoowii-product-section__grid { grid-template-columns: repeat(4,minmax(0,1fr)); } .yoowii-product-section__carousel { --card-width: var(--width-desktop, 25%); } }
+@media (prefers-reduced-motion:reduce) { .yoowii-product-section__carousel { scroll-behavior: auto; } }

@@ -1,9 +1,14 @@
 {% set product = variant.product %}
 {% set is_print = product.fulfillmentType.value == 'print' %}
+{% set section_price = app.request ? app.request.attributes.get('_yoowii_product_section_price') : null %}
 
-{% if has_discount %}
-    <span {{ sylius_test_html_attribute('product-original-price') }}><del>{{ original_price }}</del></span>
+{% if section_price == 'configuration' %}
+    <span>Prix sur configuration</span>
+{% elseif section_price != 'hidden' %}
+    {% if has_discount %}
+        <span {{ sylius_test_html_attribute('product-original-price') }}><del>{{ original_price }}</del></span>
+    {% endif %}
+    <span {{ sylius_test_html_attribute('product-price') }}>
+        {% if is_print %}<span class="yoowii-starting-from">{{ 'yoowii.storefront.starting_from'|trans }}</span> {% endif %}{{ price }}
+    </span>
 {% endif %}
-<span {{ sylius_test_html_attribute('product-price') }}>
-    {% if is_print %}<span class="yoowii-starting-from">{{ 'yoowii.storefront.starting_from'|trans }}</span> {% endif %}{{ price }}
-</span>

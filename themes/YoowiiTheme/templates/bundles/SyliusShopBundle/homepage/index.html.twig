@@ -4,5 +4,10 @@
 {% extends '@SyliusShop/shared/layout/base.html.twig' %}
 
 {% block content %}
-    {% hook homepage_hook %}
+    {% set blocks = yoowii_homepage_blocks() %}
+    {% if blocks is not empty %}
+        {% include 'happy_cms/homepage_composition.html.twig' with {blocks: blocks} only %}
+    {% else %}
+        {% hook homepage_hook %}
+    {% endif %}
 {% endblock %}

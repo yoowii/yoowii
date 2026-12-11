@@ -1,0 +1,5 @@
+{% for contentBlock in blocks %}
+    {{ happy_cms_content_block_render(contentBlock, false) }}
+{% endfor %}
+{{ happy_cms_content_block_assets() }}
+{{ happy_cms_shared_block_assets() }}

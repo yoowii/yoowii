@@ -1,0 +1,5 @@
+yoowii_happy_preprod_generated:
+    resource: '../happy_poc/generated.yaml'
+
+yoowii_happy_preprod_plugin:
+    resource: '../happy_poc/happy_cms.yaml'
