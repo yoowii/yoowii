@@ -1,0 +1,5 @@
+framework:
+    messenger:
+        routing:
+            'App\Yoowii\HappyCms\Application\Media\FetchRemoteImage': sync
+            'App\Yoowii\HappyCms\Application\Media\FetchRemoteOembed': sync

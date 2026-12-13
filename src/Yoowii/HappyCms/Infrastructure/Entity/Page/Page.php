@@ -15,6 +15,19 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'sylius_happy_cms__page')]
 class Page extends BasePage
 {
+    #[ORM\Column(name: 'yoowii_homepage_composition', type: 'boolean', options: ['default' => false])]
+    private bool $yoowiiHomepageComposition = false;
+
+    public function isYoowiiHomepageComposition(): bool
+    {
+        return $this->yoowiiHomepageComposition;
+    }
+
+    public function setYoowiiHomepageComposition(bool $enabled): void
+    {
+        $this->yoowiiHomepageComposition = $enabled;
+    }
+
     #[ORM\OneToMany(targetEntity: PageContentBlock::class, mappedBy: 'contentOwner', cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[ORM\OrderBy(['position' => 'ASC'])]
     protected Collection $contentBlocks;

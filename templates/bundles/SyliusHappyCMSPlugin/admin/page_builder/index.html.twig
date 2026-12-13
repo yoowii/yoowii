@@ -1,0 +1,27 @@
+{% extends '@!SyliusHappyCMSPlugin/admin/page_builder/index.html.twig' %}
+
+{% block body %}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+    {{ parent() }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% if resource == 'sylius_happy_cms.page' and entity.channel and entity.channel.enabled %}
+        <div id="yoowii-cms-publication" hidden
+             data-publish-url="{{ path('sylius_happy_cms_admin_yoowii_publication', {resource: resource, id: entity.id, operation: 'publish'}) }}"
+             data-unpublish-url="{{ path('sylius_happy_cms_admin_yoowii_publication', {resource: resource, id: entity.id, operation: 'unpublish'}) }}"
+             data-publish-token="{{ csrf_token('happy_cms_publish_' ~ resource ~ '_' ~ entity.id) }}"
+             data-unpublish-token="{{ csrf_token('happy_cms_unpublish_' ~ resource ~ '_' ~ entity.id) }}"
+             data-unpublish-label="{{ 'yoowii_happy_cms.unpublish'|trans({}, 'messages') }}"
+             data-unpublish-confirm="{{ 'yoowii_happy_cms.unpublish_confirm'|trans({}, 'messages') }}"
+             data-channel="{{ entity.channel.code }}"
+             data-allowed-locales="{{ entity.channel.locales|map(item => item.code)|json_encode|e('html_attr') }}"
+             data-locale="{{ locale }}"></div>
+        <script src="{{ asset('happy-cms/publication.js') }}" defer></script>
+    {% elseif resource == 'sylius_happy_cms.page' %}
+        <div class="alert alert-warning" role="alert">{{ 'yoowii_happy_cms.channel_required'|trans({}, 'messages') }}</div>
+    {% endif %}
+{% endblock %}

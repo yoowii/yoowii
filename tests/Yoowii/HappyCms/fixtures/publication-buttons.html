@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<div id="yoowii-cms-publication" hidden data-publish-url="/publish" data-unpublish-url="/unpublish" data-publish-token="publish-token" data-unpublish-token="unpublish-token" data-unpublish-label="Dépublier" data-unpublish-confirm="Dépublier cette page ?" data-channel="WEB" data-locale="fr_FR" data-allowed-locales='["fr_FR"]'></div>
+<div data-builder-configuration data-select-locale-message="Select a locale"></div>
+<button data-bs-target="#publishModal">Publier</button>
+<input class="locale-checkbox" value="fr_FR" type="checkbox" checked>
+<input class="locale-checkbox" value="de_DE" type="checkbox" checked>
+<button id="confirmPublishBtn">Confirmer</button>
+<pre id="result">PENDING</pre>
+<script>
+  const calls = [];
+  let nativeGet = false;
+  let alerts = 0;
+  let confirmResult = false;
+  document.getElementById('confirmPublishBtn').addEventListener('click', () => { nativeGet = true; });
+  HTMLFormElement.prototype.submit = function () {
+    calls.push({ method: this.method.toUpperCase(), action: new URL(this.action).pathname, values: Array.from(new FormData(this).entries()) });
+  };
+  window.confirm = () => confirmResult;
+  window.alert = () => { alerts++; };
+  window.addEventListener('load', () => {
+    document.getElementById('confirmPublishBtn').click();
+    document.querySelector('.locale-checkbox[value="fr_FR"]').checked = false;
+    document.getElementById('confirmPublishBtn').click();
+    const noLocaleBlocked = calls.length === 1 && alerts === 1;
+    document.querySelector('.locale-checkbox[value="fr_FR"]').checked = true;
+    document.getElementById('yoowii-cms-publication').dataset.locale = 'de_DE';
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const unpublish = buttons.find((button) => button.textContent === 'Dépublier');
+    if (unpublish) unpublish.click();
+    const cancelled = calls.length === 1;
+    confirmResult = true;
+    if (unpublish) unpublish.click();
+    const ok = noLocaleBlocked && cancelled && !nativeGet && calls.length === 2 && calls[0].method === 'POST' && calls[0].action === '/publish'
+      && JSON.stringify(calls[0].values) === JSON.stringify([['_token', 'publish-token'], ['channel', 'WEB'], ['locales[]', 'fr_FR']])
+      && calls[1].method === 'POST' && calls[1].action === '/unpublish'
+      && JSON.stringify(calls[1].values) === JSON.stringify([['_token', 'unpublish-token'], ['channel', 'WEB'], ['locales[]', 'fr_FR']]);
+    document.getElementById('result').textContent = ok ? 'PASS' : JSON.stringify({ nativeGet, calls });
+  });
+</script>
+<script src="../../../../public/happy-cms/publication.js" defer></script>

@@ -18,6 +18,7 @@ final class ProductionIsolationTest extends TestCase
         $migrations = $this->console('prod', 'debug:config', 'doctrine_migrations');
         self::assertStringContainsString('DoctrineMigrations', $migrations);
         self::assertStringNotContainsString('HappyCmsPocMigrations', $migrations);
+        self::assertStringNotContainsString('HappyCmsPreprodMigrations', $migrations);
         self::assertStringNotContainsString('poc/happy-cms/migrations', $migrations);
 
         $components = $this->console('prod', 'debug:twig-component');
@@ -29,6 +30,16 @@ final class ProductionIsolationTest extends TestCase
         $config = $this->console('happy_integration', 'debug:config', 'ux_icons');
         self::assertMatchesRegularExpression('/iconify:\s*enabled: false/', $config);
         self::assertStringContainsString('ignore_not_found: true', $config);
+    }
+
+    public function testPreprodRegistersCmsWithoutPocMigrations(): void
+    {
+        $routes = $this->console('preprod', 'debug:router');
+        self::assertStringContainsString('sylius_shop_homepage', $routes);
+        self::assertStringContainsString('sylius_happy_cms_admin_page_builder', $routes);
+        $migrations = $this->console('preprod', 'debug:config', 'doctrine_migrations');
+        self::assertStringContainsString('HappyCmsPreprodMigrations', $migrations);
+        self::assertStringNotContainsString('HappyCmsPocMigrations', $migrations);
     }
 
     private function console(string $environment, string ...$arguments): string

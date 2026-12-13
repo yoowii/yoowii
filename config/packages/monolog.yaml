@@ -2,7 +2,7 @@ monolog:
     channels:
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
 
-when@prod:
+when@prod: &monolog_prod
     monolog:
         handlers:
             main:
@@ -54,3 +54,5 @@ when@test: &monolog_test
                 level: debug
 
 when@test_cached: *monolog_test
+
+when@preprod: *monolog_prod

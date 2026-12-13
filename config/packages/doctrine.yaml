@@ -64,4 +64,6 @@ when@prod: &doctrine_prod
                 doctrine.system_cache_pool:
                     adapter: cache.system
 
+when@preprod: *doctrine_prod
+
 when@test_cached: *doctrine_prod

@@ -9,13 +9,14 @@ services:
     init: true
     stop_grace_period: 90s
     environment:
-      APP_ENV: prod
+      APP_ENV: ${YOOWII_APP_ENV:-prod}
       APP_DEBUG: '0'
       PHP_DATE_TIMEZONE: Europe/Paris
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET}
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
       DEFAULT_URI: https://preprod.yoowii.com
       YOOWII_REDIS_DSN: redis://redis:6379
+      YOOWII_HAPPY_CMS_MEDIA_DIR: /srv/sylius/var/happy-cms-media
       # Disable outgoing email from the independent worker until approved.
       MAILER_DSN: 'null://null'
       # Dedicated queue; never consume the 19 legacy messages in queue_name=default.
@@ -28,6 +29,7 @@ services:
       YOOWII_REALISAPRINT_QUOTE_ENABLED: '0'
     volumes:
       - private_assets:/srv/sylius/var/private/print
+      - happy_cms_media:/srv/sylius/var/happy-cms-media
     networks:
       - internal
     command:
@@ -35,7 +37,6 @@ services:
       - bin/console
       - messenger:consume
       - async
-      - --env=prod
       - --no-debug
       - --time-limit=3600
       - --memory-limit=256M

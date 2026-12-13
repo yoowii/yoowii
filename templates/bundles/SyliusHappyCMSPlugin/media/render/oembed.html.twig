@@ -1,0 +1,11 @@
+{% set responsive = options.responsive|default(true) %}
+{% set attributes = options.attributes|default({}) %}
+<div{% if attributes.class|default(null) %} class="{{ attributes.class }}"{% endif %}{% if attributes.id|default(null) %} id="{{ attributes.id }}"{% endif %}{% if attributes.title|default(null) %} title="{{ attributes.title }}"{% endif %}>
+{% if responsive %}
+    <div class="iframe-container"{% if options.ratio|default(null) %} style="padding-top: {{ options.ratio|number_format(2, '.', '') }}%"{% endif %}>
+{% endif %}
+    {{ options.html|default('')|yoowii_safe_oembed }}
+{% if responsive %}
+    </div>
+{% endif %}
+</div>

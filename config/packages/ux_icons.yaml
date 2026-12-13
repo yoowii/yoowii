@@ -14,7 +14,9 @@ ux_icons:
     # Throw an exception if an icon is not
     ignore_not_found: false
 
-when@prod:
+when@prod: &ux_icons_prod
     ux_icons:
         # Suppress exceptions for missing icons in production
         ignore_not_found: true
+
+when@preprod: *ux_icons_prod

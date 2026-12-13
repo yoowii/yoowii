@@ -1,0 +1,27 @@
+# Recette locale et consolidation Docker — 2 décembre 2026
+
+## Diagnostic de la homepage
+
+Sur le clone, `GET /fr_FR/` correspond à `sylius_shop_homepage`, dont le contrôleur rend `@SyliusShop/homepage/index.html.twig`. Le canal actif pour `localhost` est `WEB_EUR` (Euro Web Store), avec le thème `yoowii/yoowii-theme`. Le seul canal actif configure `fr_FR` ; les autres locales en base ne sont pas automatiquement disponibles pour ce canal.
+
+Le thème surcharge ce template et conserve le layout de boutique. Son hook `sylius_shop.homepage.index` utilise notamment les templates `homepage/banner.html.twig` et `homepage/new_collection.html.twig` du thème : ceux-ci contiennent explicitement les images, libellés et liens factices de la démonstration Sylius. Le HTML servi contient aussi les éléments du header Yoowii, notamment la recherche. L'historique Git disponible attribue ces templates au bootstrap du thème `11c07376` ; cela ne prouve pas quel contenu constituait la homepage historique de production. Il faut retrouver sa source ou une référence validée avant de la restaurer : remplacer ces sections par du contenu inventé serait une modification éditoriale. Happy CMS ne remplace pas la route.
+
+Pour une future intégration, ajouter des emplacements explicites dans les hooks du thème, en conservant le layout, le header, le méga-menu, la recherche et les blocs commerciaux. Définir un fallback Twig, une sélection par clé, canal et locale, ne rendre que les versions publiées, assainir les contenus et tester permissions, brouillons, cache et invalidation avant activation. La simple API de rendu de bloc partagé ne démontre pas à elle seule ces garanties.
+
+## Comparaison et cible
+
+`compose.yml` et `compose.override.yml` démarrent le profil historique sur 8086, avec ses propres volumes MySQL et médias, `APP_ENV=dev`, Mailhog et Node. `compose.happy-local.yml`, lancé seul avec le projet `yoowii-happy-local`, sert le même dépôt sur 18086 en `preprod`, et raccorde explicitement les volumes clonés de base, médias publics et Print ainsi que le volume média CMS. Il isole PHP et MySQL sur un réseau interne et passe les lectures fournisseur par une passerelle dédiée ; aucun worker ne démarre. La passerelle bloque les écritures fournisseur nécessaires au panier Prescript : ce chantier Print est indépendant de la préparation Docker.
+
+La cible est une seule configuration locale dérivée du socle Compose historique, reprenant explicitement les montages et protections du clone actuel, sans réinstaller Sylius ni créer un troisième environnement permanent. Avant de remplacer les fichiers ou de redémarrer les services, comparer le résultat de `docker compose config`, vérifier l'image PHP et ses extensions, les limites d'upload, les réseaux, les ports, les variables et les secrets locaux sans les divulguer. Conserver les volumes nommés `yoowii-historical-clone-db-20261201`, `yoowii-historical-clone-media-20261201`, `yoowii-historical-clone-print-20261201` et `yoowii-happy-local_happy_media` avec leurs noms explicites. Vérifier les dépendances Composer et les assets du dépôt. Ne jamais raccorder le volume historique d'origine en écriture, utiliser `sylius:install`, ni supprimer un volume.
+
+Avant bascule : arrêter les écritures le temps d'une sauvegarde cohérente, sauvegarder base, trois ensembles de médias et configuration/secrets séparément, contrôler les empreintes, puis restaurer **sur des volumes et une base temporaires distincts** et comparer inventaires, nombres et empreintes des fichiers ainsi que produits, taxons, commandes, mappings Print et tables CMS. Tester connexion CMS, édition/publication, médias, homepage et catalogue sur cette restauration ; vérifier ensuite les montages exacts avant bascule et conserver les anciens volumes pour retour arrière. Une vérification d'archive seule ne vaut pas restauration. Documenter les résultats et le retour arrière avant tout redémarrage de consolidation. Ne pas exposer les données ni activer paiements, mail, workers ou écritures fournisseur pendant ces essais.
+
+## Sauvegarde effectuée
+
+La sauvegarde locale privée `backups/happy-clone-20261202-005504/` contient un dump transactionnel du clone, les médias publics, Print privés et Happy CMS, et leurs SHA-256. Les quatre empreintes, le flux gzip SQL et la lecture des trois archives tar ont réussi. Elle ne contient pas les secrets ou la configuration locale et **n'a pas été restaurée**. La base et les médias ont été sauvegardés successivement sans arrêt des écritures : refaire une sauvegarde cohérente avant bascule. Les archives peuvent contenir des données personnelles et ne doivent pas être commitées ou partagées.
+
+La sauvegarde antérieure `backups/happy-historic-20261201-160433/` concerne la source historique, pas l'état CMS actuel du clone ; ses empreintes et archives ont aussi été contrôlées. Les originaux d'images manquants déjà relevés dans `happy-cms-local.md` restent à retrouver.
+
+## Recette restante
+
+Le script Playwright existant reste une amorce : il ne couvre pas encore création, modification, blocs, aperçu, SEO, publication, republication et dépublication. Il n'a pas été exécuté dans un navigateur lors de ce diagnostic. Une autre locale nécessite une locale activée sur un canal de recette, puis un scénario vérifiant l'isolation des traductions. L'exécution sur un runner autorisé et le nettoyage ciblé des seules pages de recette restent nécessaires avant de déclarer la recette reproductible.

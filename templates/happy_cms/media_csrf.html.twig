@@ -1,0 +1,7 @@
+{% set token = happy_cms_media_csrf_token() %}
+{% set routes = ['media.upload', 'media.uploadCropped', 'media.uploadLink', 'media.new_folder', 'media.delete_file', 'media.move_file', 'media.rename_file', 'media.edit_metas_file', 'media.generate_alt_file', 'media.generate_alt_group', 'media.generate_all_alt'] %}
+{% set paths = [] %}
+{% for route in routes %}{% set paths = paths|merge([path(route)]) %}{% endfor %}
+<meta name="csrf-token" content="{{ token }}">
+<meta name="yoowii-media-csrf-token" content="{{ token }}">
+<script src="{{ asset('happy-cms/media-csrf.js') }}" data-media-paths="{{ paths|json_encode|e('html_attr') }}"></script>
