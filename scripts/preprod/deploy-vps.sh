@@ -79,6 +79,9 @@ for name in ("mysql", "redis"):
     if old["services"].get(name) != new["services"].get(name):
         sys.exit(f"Unsafe Compose: {name} configuration changed.")
 
+# A single, explicitly pre-provisioned Happy CMS volume may be adopted once.
+# Everything else (including mysql_data and historical volumes) remains fixed.
+# The same project prefix and exact mount destination are enforced below.
 # Permit exactly the one-time adoption of the two existing, pre-labelled
 # Docker volumes. The names must stay identical, and mysql_data is protected.
 # No other volume changes are allowed through the application deploy workflow.
@@ -88,15 +91,21 @@ for name in ("networks", "secrets", "configs"):
 
 old_volumes = old.get("volumes", {})
 new_volumes = new.get("volumes", {})
-if set(old_volumes) != set(new_volumes):
-    # Print *only* declaration keys: never dump resolved Compose, env vars,
-    # credentials or mount contents into the public Actions log.
-    removed = sorted(set(old_volumes) - set(new_volumes))
-    added = sorted(set(new_volumes) - set(old_volumes))
-    print("Unsafe Compose: volume keys changed.", file=sys.stderr)
-    print("Only in active VPS Compose: " + (", ".join(removed) or "(none)"), file=sys.stderr)
-    print("Only in pinned GitHub Compose: " + (", ".join(added) or "(none)"), file=sys.stderr)
-    sys.exit("Deployment stopped before any Compose/image/container mutation; reconcile the active VPS Compose through an approved infrastructure change.")
+added_keys = set(new_volumes) - set(old_volumes)
+removed_keys = set(old_volumes) - set(new_volumes)
+cms_adoption = (added_keys == {"happy_cms_media"} and not removed_keys)
+if added_keys or removed_keys:
+    # Only the single new CMS volume is allowed. No existing volume may
+    # disappear or change identity.
+    if not cms_adoption:
+        print("Unsafe Compose: volume keys changed.", file=sys.stderr)
+        print("Only in active VPS Compose: " + (", ".join(sorted(removed_keys)) or "(none)"), file=sys.stderr)
+        print("Only in pinned GitHub Compose: " + (", ".join(sorted(added_keys)) or "(none)"), file=sys.stderr)
+        sys.exit("Unapproved volume changes; stop before any mutation.")
+    cms_definition = new_volumes["happy_cms_media"]
+    if cms_definition != {"name": "yoowii-preprod_happy_cms_media"}:
+        sys.exit("Unsafe Compose: unexpected Happy CMS volume identity or options.")
+    print("Approved one-time CMS volume declaration (pre-existing volume required).")
 for name in old_volumes:
     before, after = old_volumes[name], new_volumes[name]
     if before == after:
@@ -115,14 +124,67 @@ for name in ("php", "nginx"):
     expected_image = f"ghcr.io/yoowii/yoowii-{name}:{sys.argv[3]}"
     if after.get("image") != expected_image:
         sys.exit(f"Unsafe Compose: {name} image must be {expected_image}.")
-    for field in ("volumes", "networks", "ports", "expose", "network_mode",
+    for field in ("networks", "ports", "expose", "network_mode",
                   "privileged", "devices", "cap_add", "pid", "ipc",
                   "userns_mode", "secrets", "configs"):
         if before.get(field) != after.get(field):
             sys.exit(f"Unsafe Compose: {name}.{field} changed.")
+    old_mounts = before.get("volumes", [])
+    new_mounts = after.get("volumes", [])
+    if not cms_adoption or name != "php":
+        if old_mounts != new_mounts:
+            sys.exit(f"Unsafe Compose: {name}.volumes changed.")
+        continue
+    cms_target = "/srv/sylius/var/happy-cms-media"
+    cms_mounts = [m for m in new_mounts if m.get("target") == cms_target]
+    # Require exactly one writable, named CMS volume, with no exotic bind,
+    # propagation, subpath or nocopy behavior.
+    if len(cms_mounts) != 1:
+        sys.exit("Unsafe Compose: missing or duplicate CMS media mount.")
+    cms_mount = cms_mounts[0]
+    permitted = {"type", "source", "target", "read_only", "volume"}
+    if (set(cms_mount) - permitted or
+            cms_mount.get("type") != "volume" or
+            cms_mount.get("source") != "happy_cms_media" or
+            cms_mount.get("read_only", False) is not False or
+            cms_mount.get("volume", {}) != {}):
+        sys.exit("Unsafe Compose: unexpected CMS media mount options.")
+    if [m for m in new_mounts if m is not cms_mount] != old_mounts:
+        sys.exit("Unsafe Compose: historical PHP mounts changed.")
+    if after.get("environment", {}).get("YOOWII_HAPPY_CMS_MEDIA_DIR") != cms_target:
+        sys.exit("Unsafe Compose: CMS media directory does not match mount.")
+    print("Approved one-time read-write PHP CMS media mount.")
+
 
 print("Infrastructure guard passed: protected services, networks, volumes and mounts unchanged.")
 PY
+
+# A pre-provisioned, named volume is mandatory before the CMS mount
+# can ever reach a running container. The deployer must not create one
+# implicitly (an empty replacement could hide historical media).
+if YOOWII_IMAGE_TAG="$tag" python3 - "$old_model" "$new_model" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as file:
+    old = json.load(file)
+with open(sys.argv[2], encoding="utf-8") as file:
+    new = json.load(file)
+old_keys = set(old.get("volumes", {}))
+new_keys = set(new.get("volumes", {}))
+sys.exit(0 if new_keys - old_keys == {"happy_cms_media"} else 1)
+PY
+then
+  cms_volume=yoowii-preprod_happy_cms_media
+  [[ "$(docker volume inspect --format '{{.Name}}' "$cms_volume" 2>/dev/null)" == "$cms_volume" ]] || {
+    echo "CMS volume must be pre-provisioned by approved infrastructure change: $cms_volume" >&2
+    exit 10
+  }
+  cms_owners="$(docker ps -a --filter "volume=$cms_volume" --format '{{.ID}}')"
+  [[ -z "$cms_owners" ]] || {
+    echo "CMS media volume already attached to containers; manual reconciliation required" >&2
+    exit 10
+  }
+  echo "Pre-provisioned CMS volume verified: $cms_volume (no existing attachments)"
+fi
 
 # Before adopting existing volumes as external, verify they truly exist and
 # are the very same named volumes already mounted by the live app containers.
