@@ -59,7 +59,11 @@ final class AdminUserRolesExtension extends AbstractTypeExtension
                 return;
             }
 
-            $selected = $form->get('yoowiiRoles')->getData() ?? [];
+            $selected = $form->get('yoowiiRoles')->getData();
+            if (!is_array($selected)) {
+                return;
+            }
+
             foreach (self::MANAGED_ROLES as $role) {
                 if (in_array($role, $selected, true)) {
                     $user->addRole($role);
