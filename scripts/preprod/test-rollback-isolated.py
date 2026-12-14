@@ -20,9 +20,9 @@ def test_cms_volume_adoption_guard():
     import copy
 
     source = SOURCE.read_text()
-    marker = 'python3 - "$old_model" "$new_model" "$tag" <<\'PY\'\\n'
+    marker = "python3 - \"$old_model\" \"$new_model\" \"$tag\" <<'PY'" + chr(10)
     check(marker in source, "Inline Compose guard missing")
-    guard = source.split(marker, 1)[1].split("\\nPY\\n", 1)[0]
+    guard = source.split(marker, 1)[1].split(chr(10) + "PY" + chr(10), 1)[0]
     cms_target = "/srv/sylius/var/happy-cms-media"
     media_mount = {"type": "volume", "source": "media",
                    "target": "/srv/sylius/public/media"}
