@@ -89,7 +89,14 @@ for name in ("networks", "secrets", "configs"):
 old_volumes = old.get("volumes", {})
 new_volumes = new.get("volumes", {})
 if set(old_volumes) != set(new_volumes):
-    sys.exit("Unsafe Compose: volume keys changed.")
+    # Print *only* declaration keys: never dump resolved Compose, env vars,
+    # credentials or mount contents into the public Actions log.
+    removed = sorted(set(old_volumes) - set(new_volumes))
+    added = sorted(set(new_volumes) - set(old_volumes))
+    print("Unsafe Compose: volume keys changed.", file=sys.stderr)
+    print("Only in active VPS Compose: " + (", ".join(removed) or "(none)"), file=sys.stderr)
+    print("Only in pinned GitHub Compose: " + (", ".join(added) or "(none)"), file=sys.stderr)
+    sys.exit("Deployment stopped before any Compose/image/container mutation; reconcile the active VPS Compose through an approved infrastructure change.")
 for name in old_volumes:
     before, after = old_volumes[name], new_volumes[name]
     if before == after:
