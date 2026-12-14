@@ -14,6 +14,100 @@ def check(ok, msg):
     if not ok:
         raise AssertionError(msg)
 
+# Exercise the exact inline Compose guard (not a reimplementation) against
+# synthetic Docker Compose JSON. No VPS, real Docker or secrets are used.
+def test_cms_volume_adoption_guard():
+    import copy
+
+    source = SOURCE.read_text()
+    marker = 'python3 - "$old_model" "$new_model" "$tag" <<\'PY\'\\n'
+    check(marker in source, "Inline Compose guard missing")
+    guard = source.split(marker, 1)[1].split("\\nPY\\n", 1)[0]
+    cms_target = "/srv/sylius/var/happy-cms-media"
+    media_mount = {"type": "volume", "source": "media",
+                   "target": "/srv/sylius/public/media"}
+    private_mount = {"type": "volume", "source": "private_assets",
+                     "target": "/srv/sylius/var/private/print"}
+    cms_mount = {"type": "volume", "source": "happy_cms_media",
+                 "target": cms_target}
+    old = {
+        "volumes": {
+            "mysql_data": {"name": "yoowii-preprod_mysql_data"},
+            "media": {"name": "yoowii-preprod_media", "external": True},
+            "private_assets": {"name": "yoowii-preprod_private_assets",
+                               "external": True},
+        },
+        "services": {
+            "mysql": {"image": "mysql:8.4"},
+            "redis": {"image": "redis:7.4"},
+            "php": {"image": "ghcr.io/yoowii/yoowii-php:" + OLD,
+                    "volumes": [media_mount, private_mount]},
+            "nginx": {"image": "ghcr.io/yoowii/yoowii-nginx:" + OLD,
+                      "volumes": [media_mount]},
+        },
+    }
+    new = copy.deepcopy(old)
+    new["volumes"]["happy_cms_media"] = {
+        "name": "yoowii-preprod_happy_cms_media"
+    }
+    new["services"]["php"]["image"] = (
+        "ghcr.io/yoowii/yoowii-php:" + NEW
+    )
+    new["services"]["nginx"]["image"] = (
+        "ghcr.io/yoowii/yoowii-nginx:" + NEW
+    )
+    new["services"]["php"]["volumes"].append(cms_mount)
+    new["services"]["php"]["environment"] = {
+        "YOOWII_HAPPY_CMS_MEDIA_DIR": cms_target
+    }
+
+    def run_guard(before, after):
+        with tempfile.TemporaryDirectory(prefix="yoowii-cms-guard-") as temp:
+            path = Path(temp)
+            (path / "old.json").write_text(json.dumps(before))
+            (path / "new.json").write_text(json.dumps(after))
+            return subprocess.run(
+                ["python3", "-c", guard, str(path / "old.json"),
+                 str(path / "new.json"), NEW],
+                text=True, capture_output=True, timeout=10,
+            )
+
+    check(run_guard(old, new).returncode == 0,
+          "The single, pinned CMS media volume must be adoptable")
+    bad = copy.deepcopy(new)
+    bad["volumes"]["another_volume"] = {"name": "unsafe"}
+    check(run_guard(old, bad).returncode != 0,
+          "Unexpected volume key must be refused")
+    bad = copy.deepcopy(new)
+    bad["volumes"]["happy_cms_media"]["name"] = "wrong-volume"
+    check(run_guard(old, bad).returncode != 0,
+          "Unexpected CMS volume identity must be refused")
+    bad = copy.deepcopy(new)
+    bad["services"]["php"]["volumes"][-1]["source"] = "private_assets"
+    check(run_guard(old, bad).returncode != 0,
+          "Reuse of private Print volume for CMS must be refused")
+    bad = copy.deepcopy(new)
+    bad["services"]["php"]["volumes"][-1]["read_only"] = True
+    check(run_guard(old, bad).returncode != 0,
+          "Read-only CMS mount must be refused")
+    bad = copy.deepcopy(new)
+    bad["services"]["php"]["volumes"][0]["target"] = "/tmp/wrong"
+    check(run_guard(old, bad).returncode != 0,
+          "Changed historical media mount must be refused")
+    bad = copy.deepcopy(new)
+    bad["services"]["mysql"]["image"] = "mysql:latest"
+    check(run_guard(old, bad).returncode != 0,
+          "MySQL change must be refused")
+    bad = copy.deepcopy(new)
+    del bad["volumes"]["mysql_data"]
+    check(run_guard(old, bad).returncode != 0,
+          "Removed historical MySQL volume must be refused")
+    print("PASS: CMS volume one-time adoption and 7 unsafe changes rejected")
+
+
+test_cms_volume_adoption_guard()
+
+
 with tempfile.TemporaryDirectory(prefix="yoowii-rollback-") as tmp:
     root = Path(tmp)
     site = root / "site"
