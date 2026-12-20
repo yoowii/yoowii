@@ -19,6 +19,7 @@ final class ProductionIsolationTest extends TestCase
         self::assertStringContainsString('DoctrineMigrations', $migrations);
         self::assertStringNotContainsString('HappyCmsPocMigrations', $migrations);
         self::assertStringNotContainsString('HappyCmsPreprodMigrations', $migrations);
+        self::assertStringNotContainsString('HappyCmsProductionMigrations', $migrations);
         self::assertStringNotContainsString('poc/happy-cms/migrations', $migrations);
 
         $components = $this->console('prod', 'debug:twig-component');
@@ -39,6 +40,16 @@ final class ProductionIsolationTest extends TestCase
         self::assertStringContainsString('sylius_happy_cms_admin_page_builder', $routes);
         $migrations = $this->console('preprod', 'debug:config', 'doctrine_migrations');
         self::assertStringContainsString('HappyCmsPreprodMigrations', $migrations);
+        self::assertStringNotContainsString('HappyCmsPocMigrations', $migrations);
+    }
+
+    public function testProtectedProductionRegistersOnlyProductionCmsMigrations(): void
+    {
+        $routes = $this->console('prod_cms', 'debug:router');
+        self::assertStringContainsString('sylius_happy_cms_admin_page_builder', $routes);
+        $migrations = $this->console('prod_cms', 'debug:config', 'doctrine_migrations');
+        self::assertStringContainsString('HappyCmsProductionMigrations', $migrations);
+        self::assertStringNotContainsString('HappyCmsPreprodMigrations', $migrations);
         self::assertStringNotContainsString('HappyCmsPocMigrations', $migrations);
     }
 

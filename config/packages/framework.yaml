@@ -29,3 +29,5 @@ when@test: &framework_test
 when@test_cached: *framework_test
 
 when@preprod: *framework_prod
+
+when@prod_cms: *framework_prod
