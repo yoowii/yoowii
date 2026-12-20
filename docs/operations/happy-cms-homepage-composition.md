@@ -1,6 +1,6 @@
 # Homepage composable Happy CMS
 
-La route `sylius_shop_homepage`, le layout et les quatre hookables Sylius restent en place. Dans les environnements Happy CMS uniquement, `YOOWII_CMS_HOMEPAGE_ENABLED=1` active la recherche d'une composition. La valeur par défaut est `0` ; en production sans le plugin, le fournisseur vide conserve la homepage Sylius sans charger les fonctions ou services Happy CMS.
+La route `sylius_shop_homepage`, le layout et les quatre hookables Sylius restent en place. Le réglage `YOOWII_CMS_HOMEPAGE_ENABLED` vaut `1` par défaut et active la recherche d'une composition dans les environnements où Happy CMS est chargé. La valeur `0` permet de désactiver la composition et de revenir à Sylius. En production, le plugin n'est pas chargé : le fournisseur vide conserve la homepage Sylius, même lorsque ce réglage vaut `1`.
 
 ## Identification et publication
 
@@ -12,7 +12,7 @@ Les migrations additives sont séparées pour les environnements de test CMS et 
 
 ## Recette locale à effectuer
 
-Cette procédure n'a pas été exécutée automatiquement. Après application autorisée de la migration sur la copie locale, le flag peut être activé sur le service PHP local avec `YOOWII_CMS_HOMEPAGE_ENABLED=1 docker compose -p yoowii-happy-local -f compose.happy-local.yml up -d --no-deps php`. Cette commande recrée le conteneur PHP mais ne touche pas aux volumes. Le flag doit rester absent ou à `0` dans les autres environnements.
+La composition est activée par défaut dans le Compose local et celui de préproduction lorsque le CMS y est chargé. Après application autorisée de la migration sur une base isolée, relancer le service PHP local avec `docker compose -p yoowii-happy-local -f compose.happy-local.yml up -d --no-deps php`. Cette commande recrée le conteneur PHP sans supprimer les volumes. Pour tester le repli, définir explicitement `YOOWII_CMS_HOMEPAGE_ENABLED=0` avant la recréation. Le réglage seul n'active pas le plugin en production et n'autorise aucun déploiement.
 
 1. Ouvrir `http://localhost:18086/fr_FR/` et relever les quatre sections Sylius, avec le flag à `0`.
 2. Activer `YOOWII_CMS_HOMEPAGE_ENABLED=1` sur le service PHP local. Ouvrir l'administration CMS avec un compte habilité et créer une page « Accueil Yoowii » pour le canal courant. Cocher uniquement la case **Composition de la homepage Yoowii** et enregistrer.
@@ -20,7 +20,7 @@ Cette procédure n'a pas été exécutée automatiquement. Après application au
 4. Publier en `fr_FR`. La homepage doit afficher les deux nouvelles sections dans l'ordre choisi, sans les anciennes sections centrales. Vérifier la navigation et la lecture automatique des deux carrousels ; les fichiers `/yoowii/product-section/product-section.css` et `.js` ne doivent apparaître qu'une fois chacun.
 5. Inverser les blocs et enregistrer le brouillon : la homepage conserve son ordre publié. Republier : l'ordre doit changer. Dépublier la page : les quatre sections Sylius réapparaissent.
 6. Vérifier une autre locale, un autre canal, une composition vide et deux pages désignées pour le même canal : aucun de ces cas ne doit exposer un brouillon ; une composition absente ou ambiguë doit revenir à Sylius.
-7. Ramener le flag à `0` à la fin de la recette si l'activation locale n'est pas souhaitée.
+7. Conserver le flag à `1` pour la composition ; définir `0` si le repli Sylius est souhaité.
 
 ## Hero Yoowii
 

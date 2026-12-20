@@ -20,6 +20,7 @@ services:
       DEFAULT_URI: https://preprod.yoowii.com
       YOOWII_REDIS_DSN: redis://redis:6379
       YOOWII_HAPPY_CMS_MEDIA_DIR: /srv/sylius/var/happy-cms-media
+      YOOWII_CMS_HOMEPAGE_ENABLED: ${YOOWII_CMS_HOMEPAGE_ENABLED:-1}
       MAILER_DSN: ${MAILER_DSN:-null://null}
       # Realisaprint API / Prescript; credentials remain in the VPS .env.
       YOOWII_REALISAPRINT_ENABLED: ${YOOWII_REALISAPRINT_ENABLED:-0}
