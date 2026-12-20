@@ -73,6 +73,30 @@ jobs:
             - name: Unit tests
               run: vendor/bin/phpunit
 
+            - name: Verify protected production CMS migrations on isolated MySQL
+              env:
+                  DATABASE_URL: mysql://root@127.0.0.1:3306/yoowii_prod_cms_ci_test?serverVersion=8.4&charset=utf8mb4
+                  YOOWII_HAPPY_CMS_MEDIA_DIR: /tmp/yoowii-prod-cms-ci-media
+              run: |
+                  set -euo pipefail
+                  mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE yoowii_prod_cms_ci_test'
+                  mkdir -p "$YOOWII_HAPPY_CMS_MEDIA_DIR"
+                  APP_ENV=test php bin/console doctrine:schema:create --env=test --no-interaction
+                  # Neither missing approval nor a wrong database name may execute the migration.
+                  if APP_ENV=prod_cms YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_APPROVED=0 YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_DATABASE=yoowii_prod_cms_ci_test php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261129180000' --up --no-interaction --no-debug; then
+                      echo 'Migration unexpectedly accepted missing approval' >&2; exit 1
+                  fi
+                  if APP_ENV=prod_cms YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_APPROVED=1 YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_DATABASE=wrong_database php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261129180000' --up --no-interaction --no-debug; then
+                      echo 'Migration unexpectedly accepted wrong database' >&2; exit 1
+                  fi
+                  count=$(mysql -N -h 127.0.0.1 -u root yoowii_prod_cms_ci_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='sylius_happy_cms__page'")
+                  test "$count" = 0
+                  export APP_ENV=prod_cms YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_APPROVED=1 YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_DATABASE=yoowii_prod_cms_ci_test
+                  php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261129180000' --up --no-interaction --no-debug
+                  php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261209190000' --up --no-interaction --no-debug
+                  count=$(mysql -N -h 127.0.0.1 -u root yoowii_prod_cms_ci_test -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='sylius_happy_cms__page' AND column_name='yoowii_homepage_composition'")
+                  test "$count" = 1
+
             - name: Isolated synthetic MySQL and configuration restore drill
               env:
                   YOOWII_ALLOW_ISOLATED_RESTORE_TEST: '1'
