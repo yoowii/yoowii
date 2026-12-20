@@ -17,6 +17,7 @@ services:
       DEFAULT_URI: https://preprod.yoowii.com
       YOOWII_REDIS_DSN: redis://redis:6379
       YOOWII_HAPPY_CMS_MEDIA_DIR: /srv/sylius/var/happy-cms-media
+      YOOWII_CMS_HOMEPAGE_ENABLED: ${YOOWII_CMS_HOMEPAGE_ENABLED:-1}
       # Disable outgoing email from the independent worker until approved.
       MAILER_DSN: 'null://null'
       # Dedicated queue; never consume the 19 legacy messages in queue_name=default.
