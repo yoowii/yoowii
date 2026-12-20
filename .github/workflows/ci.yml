@@ -19,6 +19,15 @@ jobs:
         timeout-minutes: 20
 
         services:
+            redis:
+                image: redis:7.4-alpine
+                ports:
+                    - 6379:6379
+                options: >-
+                    --health-cmd="redis-cli ping"
+                    --health-interval=5s
+                    --health-timeout=5s
+                    --health-retries=10
             mysql:
                 image: mysql:8.4
                 env:
@@ -77,6 +86,7 @@ jobs:
               env:
                   DATABASE_URL: mysql://root@127.0.0.1:3306/yoowii_prod_cms_ci_test?serverVersion=8.4&charset=utf8mb4
                   YOOWII_HAPPY_CMS_MEDIA_DIR: /tmp/yoowii-prod-cms-ci-media
+                  YOOWII_REDIS_DSN: redis://127.0.0.1:6379
               run: |
                   set -euo pipefail
                   mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE yoowii_prod_cms_ci_test'
