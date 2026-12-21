@@ -66,4 +66,6 @@ when@prod: &doctrine_prod
 
 when@preprod: *doctrine_prod
 
+when@prod_cms: *doctrine_prod
+
 when@test_cached: *doctrine_prod

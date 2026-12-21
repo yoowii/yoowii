@@ -20,3 +20,5 @@ when@prod: &ux_icons_prod
         ignore_not_found: true
 
 when@preprod: *ux_icons_prod
+
+when@prod_cms: *ux_icons_prod

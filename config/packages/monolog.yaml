@@ -56,3 +56,5 @@ when@test: &monolog_test
 when@test_cached: *monolog_test
 
 when@preprod: *monolog_prod
+
+when@prod_cms: *monolog_prod

@@ -19,6 +19,15 @@ jobs:
         timeout-minutes: 20
 
         services:
+            redis:
+                image: redis:7.4-alpine
+                ports:
+                    - 6379:6379
+                options: >-
+                    --health-cmd="redis-cli ping"
+                    --health-interval=5s
+                    --health-timeout=5s
+                    --health-retries=10
             mysql:
                 image: mysql:8.4
                 env:
@@ -72,6 +81,31 @@ jobs:
 
             - name: Unit tests
               run: vendor/bin/phpunit
+
+            - name: Verify protected production CMS migrations on isolated MySQL
+              env:
+                  DATABASE_URL: mysql://root@127.0.0.1:3306/yoowii_prod_cms_ci_test?serverVersion=8.4&charset=utf8mb4
+                  YOOWII_HAPPY_CMS_MEDIA_DIR: /tmp/yoowii-prod-cms-ci-media
+                  YOOWII_REDIS_DSN: redis://127.0.0.1:6379
+              run: |
+                  set -euo pipefail
+                  mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE yoowii_prod_cms_ci_test'
+                  mkdir -p "$YOOWII_HAPPY_CMS_MEDIA_DIR"
+                  APP_ENV=test php bin/console doctrine:schema:create --env=test --no-interaction
+                  # Neither missing approval nor a wrong database name may execute the migration.
+                  if APP_ENV=prod_cms YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_APPROVED=0 YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_DATABASE=yoowii_prod_cms_ci_test php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261129180000' --up --no-interaction --no-debug; then
+                      echo 'Migration unexpectedly accepted missing approval' >&2; exit 1
+                  fi
+                  if APP_ENV=prod_cms YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_APPROVED=1 YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_DATABASE=wrong_database php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261129180000' --up --no-interaction --no-debug; then
+                      echo 'Migration unexpectedly accepted wrong database' >&2; exit 1
+                  fi
+                  count=$(mysql -N -h 127.0.0.1 -u root yoowii_prod_cms_ci_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='sylius_happy_cms__page'")
+                  test "$count" = 0
+                  export APP_ENV=prod_cms YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_APPROVED=1 YOOWII_HAPPY_CMS_PRODUCTION_MIGRATION_DATABASE=yoowii_prod_cms_ci_test
+                  php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261129180000' --up --no-interaction --no-debug
+                  php bin/console doctrine:migrations:execute 'HappyCmsProductionMigrations\Version20261209190000' --up --no-interaction --no-debug
+                  count=$(mysql -N -h 127.0.0.1 -u root yoowii_prod_cms_ci_test -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='sylius_happy_cms__page' AND column_name='yoowii_homepage_composition'")
+                  test "$count" = 1
 
             - name: Isolated synthetic MySQL and configuration restore drill
               env:
@@ -140,6 +174,45 @@ jobs:
                   mkdir -p "$YOOWII_HAPPY_CMS_MEDIA_DIR"
                   php bin/console doctrine:schema:create --env=happy_integration --no-interaction
                   vendor/bin/phpunit tests/Yoowii/HappyCms/BuilderLiveHttpIntegrationTest.php tests/Yoowii/HappyCms/LiveDraftPersistenceIntegrationTest.php tests/Yoowii/HappyCms/OembedSanitizerTest.php tests/Yoowii/HappyCms/RemoteImageImportHttpIntegrationTest.php tests/Yoowii/HappyCms/MediaMutationHttpIntegrationTest.php tests/Yoowii/HappyCms/RichTextDisplayTest.php tests/Yoowii/HappyCms/MediaConfigScriptTest.php tests/Yoowii/HappyCms/BreadcrumbLinkSecurityTest.php tests/Yoowii/HappyCms/EasyCrudOembedDisplayTest.php
+
+            - name: Authenticated production CMS builder on migrated isolated database
+              env:
+                  DATABASE_URL: mysql://root@127.0.0.1:3306/yoowii_prod_cms_ci_test?serverVersion=8.4&charset=utf8mb4
+                  YOOWII_CMS_INTEGRATION_TESTS: '1'
+                  YOOWII_CMS_TEST_ENV: prod_cms
+                  YOOWII_HAPPY_CMS_MEDIA_DIR: /tmp/yoowii-prod-cms-ci-media
+                  YOOWII_REDIS_DSN: redis://127.0.0.1:6379
+              run: vendor/bin/phpunit tests/Yoowii/HappyCms/BuilderLiveHttpIntegrationTest.php
+
+            - name: Validate isolated production Compose model
+              env:
+                  YOOWII_IMAGE_TAG: sha-0000000000000000000000000000000000000000
+                  YOOWII_PROD_HTTP_PORT: '8087'
+                  APP_SECRET: ci-placeholder
+                  MYSQL_DATABASE: yoowii_ci_test
+                  MYSQL_USER: ci
+                  MYSQL_PASSWORD: ci-placeholder
+                  MYSQL_ROOT_PASSWORD: ci-placeholder
+                  DATABASE_URL: mysql://ci:ci-placeholder@mysql/yoowii_ci_test?serverVersion=8.4
+                  YOOWII_MESSENGER_TRANSPORT_DSN: doctrine://default?queue_name=yoowii_ci
+                  YOOWII_SUPPLIER_MESSENGER_TRANSPORT_DSN: doctrine://default?queue_name=yoowii_supplier_ci
+                  MAILER_DSN: null://null
+              run: |
+                  docker compose -f compose.production.yml -f compose.production.worker.yml --profile messenger config --format json > /tmp/yoowii-prod-compose-ci.json
+                  python3 - <<'PYTEST'
+                  import json
+                  from pathlib import Path
+                  model = json.loads(Path('/tmp/yoowii-prod-compose-ci.json').read_text())
+                  assert model['name'] == 'yoowii-prod'
+                  php, worker, nginx = (model['services'][name] for name in ('php', 'worker', 'nginx'))
+                  assert php['environment']['APP_ENV'] == worker['environment']['APP_ENV'] == 'prod_cms'
+                  assert php['environment']['MESSENGER_TRANSPORT_DSN'] == worker['environment']['MESSENGER_TRANSPORT_DSN']
+                  assert php['image'] == worker['image']
+                  assert len(nginx['ports']) == 1 and nginx['ports'][0]['host_ip'] == '127.0.0.1' and nginx['ports'][0]['published'] == '8087'
+                  assert all(not v.get('external', False) and v['name'].startswith('yoowii-prod_') for v in model['volumes'].values())
+                  assert not any(mount['target'] == '/srv/sylius/var/private/print' for mount in nginx.get('volumes', []))
+                  print('PASS: production Compose isolation and PHP/worker alignment')
+                  PYTEST
 
     container-build:
         runs-on: ubuntu-latest

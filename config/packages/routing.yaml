@@ -10,3 +10,5 @@ when@prod: &routing_prod
             strict_requirements: null
 
 when@preprod: *routing_prod
+
+when@prod_cms: *routing_prod

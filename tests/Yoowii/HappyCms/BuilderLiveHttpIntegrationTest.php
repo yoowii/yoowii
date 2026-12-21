@@ -24,7 +24,7 @@ final class BuilderLiveHttpIntegrationTest extends TestCase
         if ('1' !== getenv('YOOWII_CMS_INTEGRATION_TESTS')) {
             self::markTestSkipped('Requires an isolated CMS test database and compiled assets.');
         }
-        $kernel = new Kernel('happy_integration', false);
+        $kernel = new Kernel($this->cmsEnvironment(), false);
         $kernel->boot();
         /** @var ManagerRegistry $registry */
         $registry = $kernel->getContainer()->get('doctrine');
@@ -285,10 +285,20 @@ final class BuilderLiveHttpIntegrationTest extends TestCase
         }
     }
 
+    private function cmsEnvironment(): string
+    {
+        $environment = getenv('YOOWII_CMS_TEST_ENV') ?: 'happy_integration';
+        if (!in_array($environment, ['happy_integration', 'prod_cms'], true)) {
+            throw new \LogicException('CMS test environment is not permitted.');
+        }
+
+        return $environment;
+    }
+
     /** @return array{status: int, body: string} */
     private function freshRequest(string $url, ?CookieJar $cookies = null): array
     {
-        $kernel = new Kernel('happy_integration', false);
+        $kernel = new Kernel($this->cmsEnvironment(), false);
         $kernel->boot();
         /** @var ManagerRegistry $registry */
         $registry = $kernel->getContainer()->get('doctrine');
