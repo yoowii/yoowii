@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Yoowii\Pricing\Application;
+
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelExpressSupplierPrice;
+
+/** Server-side supplier boundary. Call only with a validated supplier configuration. */
+interface LabelExpressSupplierPriceGateway
+{
+    /**
+     * @param array<string, int|string> $parameters
+     * @param list<int> $quantities
+     *
+     * @return list<LabelExpressSupplierPrice>
+     */
+    public function quote(array $parameters, array $quantities, string $token, string $currency): array;
+}

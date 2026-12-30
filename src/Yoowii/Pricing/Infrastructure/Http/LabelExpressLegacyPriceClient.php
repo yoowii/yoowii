@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Yoowii\Pricing\Infrastructure\Http;
+
+use App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway;
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelExpressSupplierPrice;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+/** Experimental adapter for the endpoint used by the legacy WordPress integration. */
+final readonly class LabelExpressLegacyPriceClient implements LabelExpressSupplierPriceGateway
+{
+    private const ENDPOINT = 'https://labelexpress.eu/en/label/index/webapi';
+
+    private const FIELDS = [
+        'width', 'height', 'material_type', 'type_of_printing', 'file_quantity', 'treatment',
+        'treatment_painting_type', 'treatment_lamination_type', 'application_method', 'package',
+        'thimble_radius', 'carton_count', 'thimble_count', 'winding_method', 'shape', 'corner_type',
+        'resolution', 'resolution_value', 'perforation', 'theme_count', 'treatment_special_varnish',
+        'treatment_special_foil', 'sheet_size',
+    ];
+
+    public function __construct(private HttpClientInterface $http)
+    {
+    }
+
+    public function quote(array $parameters, array $quantities, string $token, string $currency): array
+    {
+        if ('' === trim($token) || str_contains($token, "\r") || str_contains($token, "\n") || 'EUR' !== $currency || [] === $quantities || !array_is_list($quantities) || count($quantities) > 25) {
+            throw new \InvalidArgumentException('Les paramètres de connexion ou les quantités sont invalides.');
+        }
+        $parts = [];
+        foreach ($parameters as $key => $value) {
+            if (!in_array($key, self::FIELDS, true) || (!is_string($value) && !is_int($value))) {
+                throw new \InvalidArgumentException('Un paramètre fournisseur est invalide.');
+            }
+            $parts[] = rawurlencode($key) . '=' . rawurlencode((string) $value);
+        }
+        $requested = [];
+        foreach ($quantities as $quantity) {
+            if ($quantity < 1 || isset($requested[$quantity])) {
+                throw new \InvalidArgumentException('Les quantités demandées sont invalides.');
+            }
+            $requested[$quantity] = true;
+            $parts[] = 'cost%5B%5D=' . $quantity;
+        }
+
+        try {
+            $response = $this->http->request('POST', self::ENDPOINT, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                    'X-Requested-With' => 'XMLHttpRequest',
+                    'Token' => $token,
+                ],
+                'body' => implode('&', $parts),
+                'timeout' => 10,
+                'max_duration' => 20,
+                'max_redirects' => 0,
+            ]);
+            $status = $response->getStatusCode();
+            $body = $response->getContent(false);
+        } catch (\Throwable) {
+            throw new \RuntimeException('Le service de prix Label Express est indisponible.');
+        }
+
+        if ($status < 200 || $status >= 300 || strlen($body) > 131072) {
+            throw new \RuntimeException('Le service de prix Label Express a retourné une réponse invalide.');
+        }
+        try {
+            $data = json_decode($body, true, 32, \JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new \RuntimeException('Le service de prix Label Express a retourné une réponse invalide.');
+        }
+        if (!is_array($data) || !array_is_list($data) || count($data) !== count($requested)) {
+            throw new \RuntimeException('Le service de prix Label Express a retourné une réponse incomplète.');
+        }
+        $prices = [];
+        $seen = [];
+        foreach ($data as $row) {
+            if (!is_array($row) || !is_int($row['quantity'] ?? null) || !isset($requested[$row['quantity']]) || isset($seen[$row['quantity']]) || !is_array($row['price'] ?? null)) {
+                throw new \RuntimeException('Une proposition de prix fournisseur est invalide.');
+            }
+            $price = $row['price'];
+            if (array_key_exists('currency', $price) && $price['currency'] !== $currency) {
+                throw new \RuntimeException('La devise retournée par Label Express est invalide.');
+            }
+            $amount = $this->minorUnits($price['amount'] ?? null);
+            $seen[$row['quantity']] = true;
+            $prices[] = new LabelExpressSupplierPrice($row['quantity'], $amount, $currency);
+        }
+
+        return $prices;
+    }
+
+    private function minorUnits(mixed $value): int
+    {
+        if (!is_string($value) && !is_float($value) && !is_int($value)) {
+            throw new \RuntimeException('Le montant fournisseur est invalide.');
+        }
+        $decimal = (string) $value;
+        if (1 !== preg_match('/^(0|[1-9][0-9]{0,8})(?:\.([0-9]{1,2}))?$/D', $decimal, $matches)) {
+            throw new \RuntimeException('Le montant fournisseur est invalide.');
+        }
+        $amount = ((int) $matches[1] * 100) + (int) str_pad($matches[2] ?? '', 2, '0');
+        if ($amount < 1) {
+            throw new \RuntimeException('Le montant fournisseur est invalide.');
+        }
+
+        return $amount;
+    }
+}
