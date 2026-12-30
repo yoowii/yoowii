@@ -13,7 +13,7 @@ final readonly class LabelExpressSupplierPrice
         private string $currency,
     ) {
         // The pricing policy multiplies costs by up to 100000 basis points.
-        $maxAmount = intdiv(PHP_INT_MAX - 9999, 100000);
+        $maxAmount = intdiv(\PHP_INT_MAX - 9999, 100000);
         if ($quantity < 1 || $amount < 1 || $amount > $maxAmount || 1 !== preg_match('/^[A-Z]{3}$/D', $currency)) {
             throw new \InvalidArgumentException('Le prix fournisseur normalisé est invalide.');
         }

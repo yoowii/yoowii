@@ -35,7 +35,7 @@ final class LabelExpressRetailPriceCalculator
             $cost = $price->amount();
             $margin = $policy->calculateMargin($cost);
             $fee = $policy->handlingFee();
-            if ($margin > PHP_INT_MAX - $cost || $fee > PHP_INT_MAX - $cost - $margin) {
+            if ($margin > \PHP_INT_MAX - $cost || $fee > \PHP_INT_MAX - $cost - $margin) {
                 throw new \InvalidArgumentException('Le prix de vente dépasse la limite autorisée.');
             }
             $quantities[$price->quantity()] = true;
