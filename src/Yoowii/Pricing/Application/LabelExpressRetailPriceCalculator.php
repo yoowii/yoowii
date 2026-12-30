@@ -42,7 +42,7 @@ final class LabelExpressRetailPriceCalculator
             $offers[] = ['quantity' => $price->quantity(), 'total' => $cost + $margin + $fee];
         }
 
-        if (!isset($quantities[$selectedQuantity]) || null === $currency) {
+        if (!isset($quantities[$selectedQuantity])) {
             throw new \InvalidArgumentException('Le prix de la quantité demandée est absent.');
         }
         usort($offers, static fn (array $left, array $right): int => $left['quantity'] <=> $right['quantity']);
