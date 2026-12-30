@@ -15,6 +15,7 @@ final readonly class LabelExpressBasicQuoteRequestBuilder
         private LabelExpressConfigurationValidator $configurationValidator,
         private LabelExpressFinishingValidator $finishingValidator,
         private LabelExpressRollValidator $rollValidator,
+        private LabelExpressWebApiRules $webApiRules,
     ) {
     }
 
@@ -27,6 +28,8 @@ final readonly class LabelExpressBasicQuoteRequestBuilder
         string $shape,
         ?string $corner,
     ): array {
+        $this->webApiRules->validate($dimensions, $designs, $material);
+
         // Express materials and multiple designs need their own verified supplier contract.
         if (1 !== count($designs->quantities()) || in_array($material, ['CL_PPKS24', 'CL_PPBKS24'], true)) {
             throw new \InvalidArgumentException('Cette configuration nécessite un parcours fournisseur complémentaire.');
@@ -68,7 +71,7 @@ final readonly class LabelExpressBasicQuoteRequestBuilder
                 'thimble_count' => 0,
                 'winding_method' => 0,
                 'resolution' => 'standard',
-                'resolution_value' => 0,
+                'resolution_value' => 'standard',
                 'sheet_size' => '',
             ],
         ];

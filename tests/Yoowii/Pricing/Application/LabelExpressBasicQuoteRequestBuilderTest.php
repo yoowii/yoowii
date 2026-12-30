@@ -10,6 +10,7 @@ use App\Yoowii\Pricing\Application\LabelExpressFinishingValidator;
 use App\Yoowii\Pricing\Application\LabelExpressLabelOptions;
 use App\Yoowii\Pricing\Application\LabelExpressRetailPriceCalculator;
 use App\Yoowii\Pricing\Application\LabelExpressRollValidator;
+use App\Yoowii\Pricing\Application\LabelExpressWebApiRules;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelDesignDistribution;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelDimensions;
 use App\Yoowii\Pricing\Domain\Print\PrintPricingPolicy;
@@ -44,7 +45,7 @@ final class LabelExpressBasicQuoteRequestBuilderTest extends TestCase
             'thimble_count' => 0,
             'winding_method' => 0,
             'resolution' => 'standard',
-            'resolution_value' => 0,
+            'resolution_value' => 'standard',
             'sheet_size' => '',
         ], $request['parameters']);
         self::assertSame(12000, $request['quantity']);
@@ -94,6 +95,7 @@ final class LabelExpressBasicQuoteRequestBuilderTest extends TestCase
             new LabelExpressConfigurationValidator(new LabelExpressLabelOptions()),
             new LabelExpressFinishingValidator(),
             new LabelExpressRollValidator(),
+            new LabelExpressWebApiRules(),
         );
     }
 }

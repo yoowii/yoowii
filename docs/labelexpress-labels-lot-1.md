@@ -24,6 +24,12 @@ L'ancien WordPress utilise `POST /en/label/index/webapi` et traite une liste de 
 
 `LabelExpressPublicFormFields` sépare les noms et les modes du calculateur public de ceux du client historique. Il ne valide pas une configuration complète, ne gère ni session ni CSRF, et n'envoie aucune requête. Le produit doit provenir d'une configuration serveur vérifiée, pas d'une valeur libre du navigateur ; l'identifiant 84 observé sur la page n'est pas codé en dur. Les deux endpoints ne sont pas interchangeables et le client historique refuse le format JSON du calculateur public.
 
+## Documentation WebAPI fournie le 17 mars 2025
+
+La documentation fournisseur confirme l'endpoint historique EUR `/en/label/index/webapi`, la méthode POST, les en-têtes `Token` et `X-Requested-With`, et les codes HTTP 200, 400 (erreurs de validation), 401 et 500. Elle documente un minimum de 500 étiquettes, des côtés entre 20 et 1 000 mm avec au moins un côté de 320 mm maximum, et au plus 30 motifs. Ces limites WebAPI sont distinctes du formulaire public actuel, qui peut afficher 1 étiquette et jusqu'à 50 motifs. Les matériaux non listés dans la version 2025 (notamment `WS_HOLO` et les codes 24 h) ne sont pas supposés compatibles avec cette WebAPI.
+
+Les codes de feuilles de la WebAPI vont de 0 à 7 (A6 à 300 × 300 mm), tandis que le formulaire public observé utilise 1 à 8. `LabelExpressWebApiSheetSize` assure cette conversion explicite ; elle n'est pas encore raccordée à un devis feuilles. La documentation indique `resolution = standard` dans la liste des champs mais utilise `resolution_value = standard` dans ses exemples ; le constructeur de demande de base transmet les deux en attendant un contrôle réel. Le PDF ne donne pas de schéma précis des réponses de succès : le format accepté par le client historique reste à vérifier avec une réponse réelle avant activation.
+
 ## Comparaison manuelle de prix
 
 Le 30 décembre 2026, une comparaison depuis les deux interfaces publiques a donné 152,09 € HT pour 12 000 étiquettes de 30 × 30 mm, papier blanc mi-brillant colle standard, CMYK, rectangle à coins arrondis, application manuelle et bobine. Le palier de 24 000 affichait 233,66 € HT sur les deux interfaces. Ces prix observés ne constituent ni un tarif garanti ni la validation du contrat API actuel ; la TVA affichée par chaque site différait et doit être calculée selon la commande Yoowii.

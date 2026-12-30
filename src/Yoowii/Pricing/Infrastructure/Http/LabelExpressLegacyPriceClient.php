@@ -39,7 +39,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         }
         $requested = [];
         foreach ($quantities as $quantity) {
-            if (!is_int($quantity) || $quantity < 1 || isset($requested[$quantity])) {
+            if (!is_int($quantity) || $quantity < 500 || isset($requested[$quantity])) {
                 throw new \InvalidArgumentException('Les quantités demandées sont invalides.');
             }
             $requested[$quantity] = true;

@@ -35,6 +35,13 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         $client->quote([], [1500], 'test-token', 'EUR');
     }
 
+    public function testWebApiRejectsQuantitiesBelowItsDocumentedMinimum(): void
+    {
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient());
+        $this->expectException(\InvalidArgumentException::class);
+        $client->quote([], [499], 'test-token', 'EUR');
+    }
+
     public function testMissingQuantitiesAreRejected(): void
     {
         $client = new LabelExpressLegacyPriceClient(new MockHttpClient(new MockResponse('[{"quantity":1500,"price":{"amount":10}}]')));
