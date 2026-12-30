@@ -14,7 +14,7 @@ final class LabelExpressConfigurationValidatorTest extends TestCase
     public function testTheObservedStandardConfigurationIsAccepted(): void
     {
         $this->validator()->validate(LabelCalculatorMode::Basic, 'CL_PPKS', 1, 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED', 'manual', 'carton', null);
-        self::assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
     public function testExpressMaterialRequiresAtLeastFiveHundred(): void
@@ -32,7 +32,7 @@ final class LabelExpressConfigurationValidatorTest extends TestCase
     public function testTransparentMaterialAllowsWhiteInk(): void
     {
         $this->validator()->validate(LabelCalculatorMode::Basic, 'CL_PPTKS', 500, 'printcmyk-white', 'CL_KOLO_OWAL', null, 'manual', 'thimble', null);
-        self::assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
     public function testPremiumMaterialCannotBeUsedInTheBasicMode(): void
@@ -62,7 +62,7 @@ final class LabelExpressConfigurationValidatorTest extends TestCase
     public function testSheetModeRequiresASheetSizeWithoutRollParameters(): void
     {
         $this->validator()->validate(LabelCalculatorMode::Sheets, 'CL_PPKS', 500, 'printcmyk', 'CL_KOLO_OWAL', null, null, null, '3');
-        self::assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
     public function testSheetModeRejectsRollParameters(): void
