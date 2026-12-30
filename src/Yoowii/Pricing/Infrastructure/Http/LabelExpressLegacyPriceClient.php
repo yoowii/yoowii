@@ -68,6 +68,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         if ($status < 200 || $status >= 300 || strlen($body) > 131072) {
             throw new \RuntimeException('Le service de prix Label Express a retourné une réponse invalide.');
         }
+
         try {
             $data = json_decode($body, true, 32, \JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
