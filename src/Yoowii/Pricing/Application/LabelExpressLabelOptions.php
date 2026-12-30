@@ -9,6 +9,12 @@ use App\Yoowii\Pricing\Domain\LabelExpress\LabelCalculatorMode;
 /** Snapshot of values observed on the French Label Express calculator on 2026-12-30. */
 final class LabelExpressLabelOptions
 {
+    /** @var list<string> */
+    private const SMALL_QUANTITY_MATERIALS = ['CL_PPKS', 'CL_PPKM', 'CL_PPBKS', 'CL_PPBKM', 'CL_PPTKS'];
+
+    /** @var list<string> */
+    private const WHITE_INK_MATERIALS = ['CL_PPKZ', 'CL_PRKM', 'CL_PPTKS', 'CL_PPSKM', 'WS_HOLO'];
+
     /** @return list<array{code: string, label: string}> */
     public function materials(LabelCalculatorMode $mode): array
     {
@@ -73,5 +79,33 @@ final class LabelExpressLabelOptions
             ['code' => '7', 'label' => '210 x 210 mm'],
             ['code' => '8', 'label' => '300 x 300 mm'],
         ];
+    }
+
+    public function minimumQuantity(LabelCalculatorMode $mode, string $material): int
+    {
+        $this->assertMaterial($mode, $material);
+
+        return in_array($material, self::SMALL_QUANTITY_MATERIALS, true) ? 1 : 500;
+    }
+
+    /** @return list<string> */
+    public function printingTypes(LabelCalculatorMode $mode, string $material): array
+    {
+        $this->assertMaterial($mode, $material);
+
+        return in_array($material, self::WHITE_INK_MATERIALS, true)
+            ? ['printcmyk', 'printwhite', 'printcmyk-white']
+            : ['printcmyk'];
+    }
+
+    private function assertMaterial(LabelCalculatorMode $mode, string $material): void
+    {
+        foreach ($this->materials($mode) as $option) {
+            if ($option['code'] === $material) {
+                return;
+            }
+        }
+
+        throw new \InvalidArgumentException('Le matériau ne correspond pas au mode sélectionné.');
     }
 }
