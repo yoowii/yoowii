@@ -12,6 +12,8 @@ Le driver est volontairement absent de `PrintConfiguratorDriverRegistry` : un ma
 
 Les validateurs complémentaires `LabelExpressFinishingValidator` et `LabelExpressRollValidator` vérifient les contrôles et les codes relevés sur le site. Ils restent indépendants et ne sont pas encore reliés au contrôleur de devis. Les compatibilités fines entre matériau, finition et supports 24 h ainsi que la capacité des feuilles doivent être confirmées avant utilisation pour la vente.
 
+`LabelExpressRetailPriceCalculator` applique `PrintPricingPolicy` à chaque proposition fournisseur normalisée en unités monétaires mineures. Il refuse les montants invalides, les devises mélangées, les doublons, les débordements et l'absence de la quantité demandée. Il ne retourne que la devise, la quantité sélectionnée et les prix de vente. Cette classe ne contacte pas Label Express et ne constitue pas un devis utilisable par le panier ; l'adaptateur HTTP et la validation complète restent à réaliser.
+
 ## Comparaison manuelle de prix
 
 Le 30 décembre 2026, une comparaison depuis les deux interfaces publiques a donné 152,09 € HT pour 12 000 étiquettes de 30 × 30 mm, papier blanc mi-brillant colle standard, CMYK, rectangle à coins arrondis, application manuelle et bobine. Le palier de 24 000 affichait 233,66 € HT sur les deux interfaces. Ces prix observés ne constituent ni un tarif garanti ni la validation du contrat API actuel ; la TVA affichée par chaque site différait et doit être calculée selon la commande Yoowii.
