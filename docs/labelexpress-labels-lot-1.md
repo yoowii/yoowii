@@ -4,6 +4,10 @@ Ce premier incrément définit les quatre modes observés (base, avancé, premiu
 
 Le driver est volontairement absent de `PrintConfiguratorDriverRegistry` : un mapping qui le référence reste inéligible dans le storefront tant que la définition de produit, le formulaire, la validation complète, le service de prix et le panier ne sont pas raccordés. Aucun fournisseur, route ou produit n'est créé par cet incrément.
 
+`LabelExpressLabelOptions` contient les matériaux par mode et les codes des huit formats de feuille relevés le 30 décembre 2026 sur la page française. En particulier, le film holographique `WS_HOLO` est présent en modes avancé, premium et feuilles, et A6 porte le code `1` ; ces valeurs diffèrent de l'ancien exemple WordPress. Ce catalogue est un instantané à vérifier lors de l'intégration fournisseur, pas une garantie de disponibilité.
+
+`LabelDesignDistribution` vérifie que 1 à 50 motifs reçoivent ensemble la quantité totale, sans quantité négative. Une répartition nulle sur un motif n'est pas refusée à ce stade : son acceptation par le fournisseur doit encore être confirmée. Ces validations générales ne constituent pas une configuration complète ni un devis.
+
 ## Règles à valider
 
 - La page fournisseur indique un minimum de 20 × 20 mm et un plus petit côté ne dépassant pas 320 mm. La classe `LabelDimensions` vérifie uniquement ces limites générales ; elles ne suffisent pas à déclarer une configuration fabricable. Les entiers en millimètres constituent une première hypothèse technique à confirmer face au contrat actuel.
