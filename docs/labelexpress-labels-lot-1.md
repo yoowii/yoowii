@@ -16,6 +16,8 @@ Les validateurs complémentaires `LabelExpressFinishingValidator` et `LabelExpre
 
 Le 30 décembre 2026, une comparaison depuis les deux interfaces publiques a donné 152,09 € HT pour 12 000 étiquettes de 30 × 30 mm, papier blanc mi-brillant colle standard, CMYK, rectangle à coins arrondis, application manuelle et bobine. Le palier de 24 000 affichait 233,66 € HT sur les deux interfaces. Ces prix observés ne constituent ni un tarif garanti ni la validation du contrat API actuel ; la TVA affichée par chaque site différait et doit être calculée selon la commande Yoowii.
 
+Une seconde comparaison pour 1 500 étiquettes de 60 × 40 mm en film PP blanc colle standard, avec les mêmes choix d'impression, de forme et d'application, donnait 80,75 € HT sur les deux sites. Le palier de 3 000 affichait 111,81 € HT sur les deux. Les paliers proposés différaient entre interfaces : comparer uniquement les quantités communes.
+
 ## Règles à valider
 
 - La page fournisseur indique un minimum de 20 × 20 mm et un plus petit côté ne dépassant pas 320 mm. La classe `LabelDimensions` vérifie uniquement ces limites générales ; elles ne suffisent pas à déclarer une configuration fabricable. Les entiers en millimètres constituent une première hypothèse technique à confirmer face au contrat actuel.
