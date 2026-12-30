@@ -32,14 +32,14 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         }
         $parts = [];
         foreach ($parameters as $key => $value) {
-            if (!in_array($key, self::FIELDS, true) || (!is_string($value) && !is_int($value))) {
+            if (!is_string($key) || !in_array($key, self::FIELDS, true) || (!is_string($value) && !is_int($value))) {
                 throw new \InvalidArgumentException('Un paramètre fournisseur est invalide.');
             }
             $parts[] = rawurlencode($key) . '=' . rawurlencode((string) $value);
         }
         $requested = [];
         foreach ($quantities as $quantity) {
-            if ($quantity < 1 || isset($requested[$quantity])) {
+            if (!is_int($quantity) || $quantity < 1 || isset($requested[$quantity])) {
                 throw new \InvalidArgumentException('Les quantités demandées sont invalides.');
             }
             $requested[$quantity] = true;

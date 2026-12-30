@@ -10,8 +10,8 @@ use App\Yoowii\Pricing\Domain\LabelExpress\LabelExpressSupplierPrice;
 interface LabelExpressSupplierPriceGateway
 {
     /**
-     * @param array<string, int|string> $parameters
-     * @param list<int> $quantities
+     * @param array<array-key, mixed> $parameters
+     * @param array<array-key, mixed> $quantities
      *
      * @return list<LabelExpressSupplierPrice>
      */
