@@ -74,4 +74,13 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $client->quote(['price' => 1], [1500], 'test-token', 'EUR');
     }
+
+    public function testThePublicCalculatorResponseIsNotMistakenForTheLegacyApi(): void
+    {
+        $response = new MockResponse('{"success":true,"price_netto":"80.75","proposals":[{"cost":1500,"price_netto":"80.75"}]}');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient($response));
+
+        $this->expectException(\RuntimeException::class);
+        $client->quote([], [1500], 'test-token', 'EUR');
+    }
 }

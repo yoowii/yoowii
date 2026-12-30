@@ -18,6 +18,12 @@ Les validateurs complémentaires `LabelExpressFinishingValidator` et `LabelExpre
 
 `LabelExpressBasicQuoteRequestBuilder` prépare les champs du contrat historique pour un sous-ensemble volontairement limité : mode de base, un seul motif, application manuelle et bobine. Il applique les validateurs avant de construire les paramètres, et refuse notamment les matériaux 24 h et les motifs multiples dont le contrat n'est pas encore vérifié. Les quantités de devis sont transmises séparément au client HTTP ; aucun prix ou identifiant n'est issu des paramètres du navigateur. Les valeurs techniques historiques restent à comparer au contrat fournisseur actuel avant tout appel réel ou activation.
 
+## Deux contrats de prix distincts
+
+L'ancien WordPress utilise `POST /en/label/index/webapi` et traite une liste de prix par quantité. Le calculateur public actuel, d'après le code chargé par la page, utilise `POST /fr/product/calculate-price/`, un formulaire `multipart/form-data` avec `X-Requested-With` et un jeton `X-CSRF-Token` associé à la page. Il envoie un `product_id`, un `calculator_type` et une quantité `cost` ; le client lit notamment `success`, `price_netto`, `price_brutto`, `vat_amount` et les paliers `proposals`. Les champs consommés par le navigateur ne suffisent pas à confirmer les types exacts d'une réponse HTTP réelle ni les conditions d'accès serveur. Sources : https://labelexpress.eu/fr/calculateur-d-etiquettes.html et https://labelexpress.eu/pkg/product/Calculator/calculator.js?v=1794318178.
+
+`LabelExpressPublicFormFields` sépare les noms et les modes du calculateur public de ceux du client historique. Il ne valide pas une configuration complète, ne gère ni session ni CSRF, et n'envoie aucune requête. Le produit doit provenir d'une configuration serveur vérifiée, pas d'une valeur libre du navigateur ; l'identifiant 84 observé sur la page n'est pas codé en dur. Les deux endpoints ne sont pas interchangeables et le client historique refuse le format JSON du calculateur public.
+
 ## Comparaison manuelle de prix
 
 Le 30 décembre 2026, une comparaison depuis les deux interfaces publiques a donné 152,09 € HT pour 12 000 étiquettes de 30 × 30 mm, papier blanc mi-brillant colle standard, CMYK, rectangle à coins arrondis, application manuelle et bobine. Le palier de 24 000 affichait 233,66 € HT sur les deux interfaces. Ces prix observés ne constituent ni un tarif garanti ni la validation du contrat API actuel ; la TVA affichée par chaque site différait et doit être calculée selon la commande Yoowii.
