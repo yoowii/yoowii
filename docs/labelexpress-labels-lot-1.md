@@ -46,3 +46,9 @@ Une seconde comparaison pour 1 500 étiquettes de 60 × 40 mm en film PP blanc c
 ## Invariants pour les lots suivants
 
 Le prix fournisseur et la marge restent côté serveur. Chaque palier affiche un prix de vente calculé par la politique tarifaire Yoowii ; le devis et le panier conservent le fournisseur, le mapping et la configuration sélectionnés. Une modification invalide le devis. Une erreur fournisseur ne doit pas provoquer un changement silencieux de fournisseur. Une ligne Sylius correspond à un lot d'étiquettes.
+# Étape de raccordement WebAPI
+
+`LabelExpressBasicQuoteService` enchaîne la validation de la configuration de base, l'appel à la passerelle fournisseur et l'application de `PrintPricingPolicy` sur le montant obtenu. Le résultat ne contient que le prix de vente en unités mineures. Le service traite uniquement la quantité sélectionnée ; les paliers, le formulaire, la résolution de la politique et des identifiants côté serveur ainsi que le panier restent à raccorder. Il ne faut pas fournir les identifiants ni la politique de prix depuis le navigateur.
+
+Une tentative de devis depuis l'environnement de développement a reçu un HTTP 403 Cloudflare (erreur 1010), avant toute réponse WebAPI. Le format réel de la réponse, la prise en charge des champs de résolution et le fonctionnement du client ne sont donc pas confirmés. Les tests restent simulés. Faire valider l'accès par Label Express avant un nouveau test ; ne pas chercher à contourner la protection. Le driver reste non enregistré.
+
