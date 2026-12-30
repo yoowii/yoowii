@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Yoowii\Pricing\Application\Message;
+
+/** Input only: credentials and pricing policy are resolved on the server. */
+final readonly class CalculateLabelExpressBasicQuote
+{
+    public function __construct(
+        public int $width,
+        public int $height,
+        public int $quantity,
+        public string $material,
+        public string $printingType,
+        public string $shape,
+        public ?string $corner,
+    ) {
+    }
+}
