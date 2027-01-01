@@ -54,6 +54,16 @@ window.addEventListener('DOMContentLoaded', async () => {
    if (!document.querySelector('#file-quantity-2').disabled || !document.querySelector('#treatment-foil-3d').disabled) fail('unsupported options enabled for ' + expected);
    if (expected === 'sheets' && (payload.sheet_size !== '1' || payload.application !== null)) fail('incorrect A6 configuration');
    requests.at(-1).resolve(answer(500)); await wait(10);
+   if (expected === 'advanced') {
+    const prior = requests.length;
+    document.querySelector('#treatment-lamination').click();
+    document.querySelector('#perforation-yes').click();
+    await wait(600);
+    if (requests.length !== prior + 1) fail('no quote for advanced finishing');
+    const selected = JSON.parse(requests.at(-1).data.get('quote[extended]'));
+    if (selected.treatment !== 'lamination' || selected.lamination_type !== 'matt-foil' || selected.perforation !== 'yes') fail('advanced finishing not transmitted');
+    requests.at(-1).resolve(answer(500)); await wait(10);
+   }
   }
   document.getElementById('result').textContent = 'PASS';
  } catch (error) { document.getElementById('result').textContent = 'FAIL ' + error.message; }
