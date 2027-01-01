@@ -23,9 +23,11 @@
     const summary = () => {
         const material = calculator.querySelector('#material_type');
         const width = value('width'); const height = value('height'); const quantity = value('cost');
+        const dimensionsValid = /^\d+$/.test(width) && /^\d+$/.test(height) && Number(width) >= 20 && Number(height) >= 20 && Number(width) <= 1000 && Number(height) <= 1000 && Math.min(Number(width), Number(height)) <= 320;
+        const quantityValid = /^\d+$/.test(quantity) && Number(quantity) >= 500 && Number(quantity) <= 1000000;
         const items = [
-            ['dimensions', 'Dimensions', width && height ? `${width} × ${height} mm` : '', !!(width && height)],
-            ['quantity', 'Quantité', quantity ? `${quantity} exemplaires` : '', !!quantity],
+            ['dimensions', 'Dimensions', width && height ? `${width} × ${height} mm` : '', dimensionsValid],
+            ['quantity', 'Quantité', quantity ? `${quantity} exemplaires` : '', quantityValid],
             ['material', 'Matériau', material.selectedOptions[0]?.textContent.trim() || '', !!material.value],
             ['printing', 'Impression', textOf('type_of_printing'), !!selected('type_of_printing')],
             ['shape', 'Forme', textOf('shape'), !!selected('shape')],

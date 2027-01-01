@@ -190,9 +190,13 @@ final class LabelExpressQuoteControllerTest extends TestCase
         self::assertSame($ajax ? ($validCsrf ? 200 : 400) : 302, $response->getStatusCode());
         if ($ajax && $validCsrf) {
             $json = json_decode((string) $response->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+            self::assertIsArray($json);
             self::assertSame(12000, $json['selected_quantity']);
-            self::assertSame(20533, $json['offers'][0]['total']);
+            self::assertIsArray($json['offers']);
             self::assertCount(4, $json['offers']);
+            self::assertIsArray($json['offers'][0]);
+            self::assertSame(20533, $json['offers'][0]['total']);
+            self::assertIsString($json['quote_html']);
             self::assertStringContainsString('Ajouter au panier', $json['quote_html']);
         }
         if (!$validCsrf) {

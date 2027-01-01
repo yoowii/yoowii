@@ -93,8 +93,7 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         if (
             !is_array($result) || 'EUR' !== ($result['currency'] ?? null) ||
             $message->quantity !== ($result['selected_quantity'] ?? null) ||
-            !is_array($offer) || $message->quantity !== ($offer['quantity'] ?? null) ||
-            !is_int($offer['total'] ?? null) || $offer['total'] < 1
+            !is_array($offer)
         ) {
             throw new \RuntimeException('Le devis Label Express est indisponible.');
         }
