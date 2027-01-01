@@ -19,6 +19,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   if (!document.querySelector('#file-quantity-2').disabled || !document.querySelector('#application-method-auto').disabled || !document.querySelector('#carton').disabled) fail('unsupported options enabled');
   if (document.querySelector('#type-advanced').getAttribute('aria-disabled') !== 'true') fail('advanced tab enabled');
+  if (document.querySelector('#cost').min !== '500') fail('wrong minimum quantity');
   let state = null; document.addEventListener('yoowii:configuration-update', e => { state = e.detail; });
   const requests = []; window.fetch = (url, opts) => new Promise(resolve => { requests.push({ data: new FormData(document.querySelector('[data-label-quote-form]')), resolve }); });
   const input = (selector, value) => { const el = document.querySelector(selector); el.value = value; el.dispatchEvent(new Event('input', {bubbles:true})); };

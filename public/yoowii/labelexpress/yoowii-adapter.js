@@ -36,6 +36,10 @@
     };
     labelCalculator.prototype.calculate = function () {};
     labelCalculator.prototype.resetPrice = function () {};
+    labelCalculator.prototype.setMinQuantityPlaceholder = function () {
+        const input = this.container.querySelector('#cost');
+        input.min = '500'; input.placeholder = 'min. 500';
+    };
     labelCalculator.prototype.addShapeEvent = function () {
         this.container.querySelectorAll('input[name="shape"]').forEach((input) => input.addEventListener('change', () => this.changeShape(input.value)));
     };
