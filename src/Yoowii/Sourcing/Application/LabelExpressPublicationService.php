@@ -59,6 +59,7 @@ final readonly class LabelExpressPublicationService
         return $connection->transactional(function () use ($connection, $mappingId, $supplierProductId): bool {
             // A fresh unit of work reads current rows without refreshing readonly entity properties.
             $fresh = new EntityManager($connection, $this->entityManager->getConfiguration());
+
             try {
                 $supplierProduct = $fresh->find(SupplierProduct::class, $supplierProductId, LockMode::PESSIMISTIC_WRITE);
                 $current = $fresh->find(SupplierProductMappingVersion::class, $mappingId, LockMode::PESSIMISTIC_WRITE);
