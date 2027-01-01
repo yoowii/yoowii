@@ -55,6 +55,26 @@ final class BuiltInPrintProductDefinitions
         );
     }
 
+    /** The Label Express driver validates supplier compatibility independently. */
+    public static function labels(): PrintProductDefinition
+    {
+        return new PrintProductDefinition(
+            'PRINT_LABELS',
+            '1',
+            'matrix_exact',
+            [
+                'width' => new PrintOptionDefinition('width', PrintOptionType::Integer, minimum: 20, maximum: 1000),
+                'height' => new PrintOptionDefinition('height', PrintOptionType::Integer, minimum: 20, maximum: 1000),
+                'quantity' => new PrintOptionDefinition('quantity', PrintOptionType::Integer, minimum: 500, maximum: 1000000),
+                'material_type' => new PrintOptionDefinition('material_type', PrintOptionType::Text),
+                'type_of_printing' => new PrintOptionDefinition('type_of_printing', PrintOptionType::Text),
+                'shape' => new PrintOptionDefinition('shape', PrintOptionType::Text),
+                'corner_type' => new PrintOptionDefinition('corner_type', PrintOptionType::Text, required: false),
+            ],
+            ['width', 'height', 'quantity', 'material_type', 'type_of_printing', 'shape', 'corner_type'],
+        );
+    }
+
     private function __construct()
     {
     }
