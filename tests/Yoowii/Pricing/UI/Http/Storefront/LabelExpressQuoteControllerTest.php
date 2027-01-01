@@ -47,6 +47,7 @@ use Sylius\Component\Core\Repository\ProductRepositoryInterface;
 use Sylius\Component\Currency\Context\CurrencyContextInterface;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Form\Extension\Csrf\CsrfExtension;
+use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\Request;
@@ -131,6 +132,7 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $stack->push($request);
         $csrf = new CsrfTokenManager(null, new SessionTokenStorage($stack));
         $factory = Forms::createFormFactoryBuilder()
+            ->addExtension(new HttpFoundationExtension())
             ->addExtension(new CsrfExtension($csrf))
             ->addExtension(new ValidatorExtension(Validation::createValidator()))
             ->addType(new LabelExpressBasicConfiguratorType(new LabelExpressLabelOptions()))

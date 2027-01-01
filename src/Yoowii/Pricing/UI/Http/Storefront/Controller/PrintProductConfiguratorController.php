@@ -25,8 +25,8 @@ use App\Yoowii\Pricing\Application\StorefrontInitialConfiguratorValues;
 use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
 use App\Yoowii\Pricing\Domain\Print\ConfiguratorKind;
 use App\Yoowii\Pricing\Domain\Print\PrescriptSummaryProfile;
-use App\Yoowii\Pricing\UI\Http\Storefront\Form\PrintConfiguratorType;
 use App\Yoowii\Pricing\UI\Http\Storefront\Form\LabelExpressBasicConfiguratorType;
+use App\Yoowii\Pricing\UI\Http\Storefront\Form\PrintConfiguratorType;
 use App\Yoowii\Sourcing\Application\RealisaprintInitialDisplayStateBuilder;
 use App\Yoowii\Sourcing\Domain\Model\SupplierProductMappingVersion;
 use Psr\Log\LoggerInterface;
@@ -633,4 +633,3 @@ final class PrintProductConfiguratorController extends AbstractController
         return $this->redirectToProduct($product, $request);
     }
 }
-

@@ -32,4 +32,3 @@ final class LabelExpressLabelsConfiguratorDriver implements PrintConfiguratorDri
         return false;
     }
 }
-

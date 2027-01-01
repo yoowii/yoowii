@@ -46,6 +46,7 @@ final class LabelExpressQuoteController extends AbstractController
             throw $this->createNotFoundException();
         }
         $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
         try {
             if ('EUR' !== $currency->getCurrencyCode()) {
                 throw new \DomainException('Ce devis est disponible uniquement en euros.');

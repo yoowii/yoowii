@@ -29,4 +29,3 @@ final readonly class PrintConfiguratorDriverRegistry
         return $this->drivers[$code] ?? throw new \DomainException(sprintf('Le driver de configurateur « %s » n’est pas installé.', $code));
     }
 }
-
