@@ -33,6 +33,18 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         CalculateLabelExpressBasicQuote $message,
         \DateTimeImmutable $at,
     ): PricingSnapshot {
+        return $this->createWithOffers($productCode, $definitionCode, $mapping, $route, $message, $at)['snapshot'];
+    }
+
+    /** @return array{snapshot: PricingSnapshot, offers: list<array{quantity: int, total: int}>} */
+    public function createWithOffers(
+        string $productCode,
+        string $definitionCode,
+        SupplierProductMappingVersion $mapping,
+        SupplierRoute $route,
+        CalculateLabelExpressBasicQuote $message,
+        \DateTimeImmutable $at,
+    ): array {
         $mappingConfiguration = $mapping->configurationMapping();
         $yoowii = $mappingConfiguration['yoowii'] ?? null;
         $definition = $mapping->printProductDefinition();
@@ -62,7 +74,22 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         $handled = $this->bus->dispatch($message)->last(HandledStamp::class);
         $result = $handled?->getResult();
         $offers = is_array($result) ? ($result['offers'] ?? null) : null;
-        $offer = is_array($offers) && array_is_list($offers) && 1 === count($offers) ? $offers[0] : null;
+        $offer = null;
+        $validatedOffers = [];
+        if (is_array($offers) && array_is_list($offers)) {
+            foreach ($offers as $candidate) {
+                if (!is_array($candidate) || !is_int($candidate['quantity'] ?? null) || !is_int($candidate['total'] ?? null) || $candidate['quantity'] < 1 || $candidate['total'] < 1) {
+                    throw new \RuntimeException('Le devis Label Express est indisponible.');
+                }
+                $validatedOffers[] = ['quantity' => $candidate['quantity'], 'total' => $candidate['total']];
+                if ($candidate['quantity'] === $message->quantity) {
+                    if (null !== $offer) {
+                        throw new \RuntimeException('Le devis Label Express est indisponible.');
+                    }
+                    $offer = $candidate;
+                }
+            }
+        }
         if (
             !is_array($result) || 'EUR' !== ($result['currency'] ?? null) ||
             $message->quantity !== ($result['selected_quantity'] ?? null) ||
@@ -103,6 +130,6 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
             new QuoteTrace(QuoteSource::LabelExpressApi, 'labelexpress', $mapping->supplierProduct()->code(), $mapping->version(), null, bin2hex(random_bytes(16)), $at),
         );
 
-        return $snapshot->withSourcingRoute($route->id(), $route->priority());
+        return ['snapshot' => $snapshot->withSourcingRoute($route->id(), $route->priority()), 'offers' => $validatedOffers];
     }
 }

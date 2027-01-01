@@ -15,6 +15,7 @@ final readonly class CalculateLabelExpressBasicQuote
         public string $printingType,
         public string $shape,
         public ?string $corner,
+        public bool $includeQuantityOffers = false,
     ) {
     }
 }

@@ -38,6 +38,7 @@ final readonly class CalculateLabelExpressBasicQuoteHandler
             $message->corner,
             $this->token,
             $this->pricingPolicy->get(),
+            $message->includeQuantityOffers,
         );
     }
 }

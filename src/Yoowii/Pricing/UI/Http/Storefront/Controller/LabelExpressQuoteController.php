@@ -20,6 +20,7 @@ use Sylius\Component\Core\Repository\ProductRepositoryInterface;
 use Sylius\Component\Currency\Context\CurrencyContextInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -74,14 +75,27 @@ final class LabelExpressQuoteController extends AbstractController
             if (!is_array($data) || !is_int($data['width'] ?? null) || !is_int($data['height'] ?? null) || !is_int($data['quantity'] ?? null) || !is_string($data['material'] ?? null) || !is_string($data['printing_type'] ?? null) || !is_string($data['shape'] ?? null) || (!is_string($data['corner'] ?? null) && null !== ($data['corner'] ?? null))) {
                 throw new \InvalidArgumentException('Les données du configurateur sont invalides.');
             }
-            $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null);
-            $snapshot = $creator->create($productCode, $definitionCode, $mapping, $sourcing->route(), $message, $now);
+            $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null, $request->isXmlHttpRequest());
+            $priced = $creator->createWithOffers($productCode, $definitionCode, $mapping, $sourcing->route(), $message, $now);
+            $snapshot = $priced['snapshot'];
             $token = $quoteStore->issue($variant->getCode(), $definitionCode, $snapshot, $now);
+
+            if ($request->isXmlHttpRequest()) {
+                $html = $this->renderView('shop/product/show/_print_quote.html.twig', ['pricing_snapshot' => $snapshot, 'quote_token' => $token]);
+
+                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
+            }
 
             return $this->redirectToRoute('sylius_shop_product_show', ['slug' => $product->getSlug(), '_locale' => $request->getLocale(), 'print_quote' => $token, '_fragment' => 'yoowii-print-configurator']);
         } catch (\InvalidArgumentException|\DomainException $exception) {
+            if ($request->isXmlHttpRequest()) {
+                return new JsonResponse(['error' => $exception->getMessage()], Response::HTTP_BAD_REQUEST, ['Cache-Control' => 'no-store']);
+            }
             $this->addFlash('danger', $exception->getMessage());
         } catch (\Throwable) {
+            if ($request->isXmlHttpRequest()) {
+                return new JsonResponse(['error' => 'Le prix ne peut pas être calculé pour le moment.'], Response::HTTP_SERVICE_UNAVAILABLE, ['Cache-Control' => 'no-store']);
+            }
             $this->addFlash('danger', 'Le prix ne peut pas être calculé pour le moment.');
         }
 

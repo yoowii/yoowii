@@ -13,31 +13,39 @@ scripts = ['label-calculator-application.min.js', 'label-fields.min.js', 'label-
 fields = ''.join(f'<input name="quote[{name}]">' for name in ['width', 'height', 'quantity', 'material', 'printing_type', 'shape', 'corner'])
 test = '''<script>
 window.addEventListener('error', event => { document.getElementById('result').textContent = 'ERROR ' + event.message; });
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
  try {
-  const button = document.querySelector('[data-label-calculate]');
   const fail = text => { throw new Error(text); };
-  if (button.disabled) fail('initialisation: ' + document.querySelector('[data-label-message]').textContent);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   if (!document.querySelector('#file-quantity-2').disabled || !document.querySelector('#application-method-auto').disabled || !document.querySelector('#carton').disabled) fail('unsupported options enabled');
   if (document.querySelector('#type-advanced').getAttribute('aria-disabled') !== 'true') fail('advanced tab enabled');
-  document.querySelector('#width').value = '30'; document.querySelector('#height').value = '30'; document.querySelector('#cost').value = '12000';
-  document.querySelector('#cost').dispatchEvent(new Event('input', {bubbles:true}));
-  let submitted = false;
-  const form = document.querySelector('[data-label-quote-form]');
-  form.addEventListener('submit', event => { event.preventDefault(); submitted = true; });
-  button.click();
-  const data = new FormData(form);
-  if (!submitted || data.get('quote[width]') !== '30' || data.get('quote[quantity]') !== '12000' || data.get('quote[material]') !== 'CL_PPKS' || data.get('quote[shape]') !== 'CL_KWADRAT_PROSTOKAT') fail('wrong quote payload: ' + document.querySelector('[data-label-message]').textContent);
+  let state = null; document.addEventListener('yoowii:configuration-update', e => { state = e.detail; });
+  const requests = []; window.fetch = (url, opts) => new Promise(resolve => { requests.push({ data: new FormData(document.querySelector('[data-label-quote-form]')), resolve }); });
+  const input = (selector, value) => { const el = document.querySelector(selector); el.value = value; el.dispatchEvent(new Event('input', {bubbles:true})); };
+  input('#width', '30'); input('#height', '30'); input('#cost', '12000');
+  await wait(600);
+  if (requests.length !== 1 || requests[0].data.get('quote[width]') !== '30' || requests[0].data.get('quote[quantity]') !== '12000' || !state || state.context !== 'ctx') fail('first request or summary');
+  input('#cost', '500');
+  if (document.querySelector('[data-label-quote]').textContent) fail('stale quote not cleared');
+  await wait(600);
+  if (requests.length !== 2 || requests[1].data.get('quote[quantity]') !== '500') fail('second request');
+  const answer = quantity => ({ok:true, json:async () => ({selected_quantity:quantity, quote_html:'<span>devis '+quantity+'</span>', offers:[{quantity,total:6042},{quantity:1000,total:10000}]})});
+  requests[1].resolve(answer(500)); await wait(10);
+  requests[0].resolve(answer(12000)); await wait(10);
+  if (!document.querySelector('[data-label-quote]').textContent.includes('500') || document.querySelector('[data-label-quote]').textContent.includes('12000')) fail('out of order response');
+  if (!document.querySelector('[data-label-offers]').textContent.includes('Tarifs avantageux')) fail('missing offers');
+  input('#cost', '499'); await wait(600);
+  if (requests.length !== 2 || document.querySelector('[data-label-quote]').textContent) fail('invalid quantity was quoted');
   document.getElementById('result').textContent = 'PASS';
  } catch (error) { document.getElementById('result').textContent = 'FAIL ' + error.message; }
 });
 </script>'''
-page = '<!doctype html><html><body><pre id="result">PENDING</pre><div data-label-express><div class="yoowii-label-vendor">' + markup + '</div><aside><ul data-label-summary></ul><p data-label-message></p><button data-label-calculate disabled>Calculer</button></aside></div><form data-label-quote-form>' + fields + '</form>' + ''.join('<script defer src="' + html.escape((assets / name).as_uri()) + '"></script>' for name in scripts) + test + '</body></html>'
+page = '<!doctype html><html><body><pre id="result">PENDING</pre><div data-label-express data-label-context="ctx"><div class="yoowii-label-vendor">' + markup + '</div><section><p data-label-message></p><div data-label-quote></div><div data-label-offers></div></section></div><form data-label-quote-form action="/quote">' + fields + '</form>' + ''.join('<script defer src="' + html.escape((assets / name).as_uri()) + '"></script>' for name in scripts) + test + '</body></html>'
 with tempfile.TemporaryDirectory() as temp:
     fixture = Path(temp) / 'fixture.html'
     fixture.write_text(page)
-    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
+    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--virtual-time-budget=4000', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
     if '<pre id="result">PASS</pre>' not in result.stdout:
         start = result.stdout.find('<pre id="result">')
         raise SystemExit('Label Express browser test failed: ' + result.stdout[start:start + 350])
-    print('PASS: Label Express form initializes and submits the supported configuration')
+    print('PASS: Label Express form calculates automatically and rejects stale responses')

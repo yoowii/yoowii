@@ -246,6 +246,7 @@ final class PrintProductConfiguratorController extends AbstractController
                 'stored_quote' => $storedQuote,
                 'quote_token' => null !== $storedQuote ? $quoteToken : null,
                 'embedded_product_page' => $embeddedProductPage,
+                'configuration_context' => $configurationContext ?? 'print-' . $productCode,
             ]);
         }
         $prescriptMapping = $driver->usesSupplierDocument()

@@ -3,55 +3,21 @@
         <h2 class="font-display text-2xl font-bold text-base-content">Composez vos étiquettes</h2>
         <p class="mt-2 text-sm text-base-content/70">Étiquettes en bobine, application manuelle et un seul fichier d’impression.</p>
     </header>
-
     {% if not available %}
         <div class="alert alert-warning" role="alert">Ce configurateur est disponible uniquement en euros.</div>
-    {% elseif stored_quote and quote_token %}
-        {% set options = stored_quote.pricingSnapshot.configuration.options %}
-        {% set materials = {'CL_PPKS': 'Papier blanc mi-brillant, colle standard', 'CL_PPKM': 'Papier blanc mi-brillant, colle forte', 'CL_PPBKS': 'Film PP blanc, colle standard', 'CL_PPBKM': 'Film PP blanc, colle forte', 'CL_PPTKS': 'Film PP transparent, colle standard'} %}
-        {% set shapes = {'CL_KWADRAT_PROSTOKAT': 'Carré / rectangle', 'CL_KOLO_OWAL': 'Cercle / ovale', 'CL_DOWOLNY': 'Forme libre'} %}
-        {% set printing = {'printcmyk': 'CMYK', 'printwhite': 'Blanc', 'printcmyk-white': 'CMYK + blanc'} %}
-        {% set corners = {'CORNER_ROUNDED': 'Coins arrondis', 'CORNER_STRAIGHT': 'Coins droits'} %}
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <section class="card border border-base-300 bg-base-100">
-                <div class="card-body gap-3 p-5">
-                    <h3 class="card-title">Votre configuration</h3>
-                    <dl class="space-y-2 text-sm">
-                        <div><dt class="inline font-semibold">Dimensions :</dt> <dd class="inline">{{ options.width }} × {{ options.height }} mm</dd></div>
-                        <div><dt class="inline font-semibold">Quantité :</dt> <dd class="inline">{{ options.quantity }} exemplaires</dd></div>
-                        <div><dt class="inline font-semibold">Matériau :</dt> <dd class="inline">{{ materials[options.material_type]|default(options.material_type) }}</dd></div>
-                        <div><dt class="inline font-semibold">Impression :</dt> <dd class="inline">{{ printing[options.type_of_printing]|default(options.type_of_printing) }}</dd></div>
-                        <div><dt class="inline font-semibold">Forme :</dt> <dd class="inline">{{ shapes[options.shape]|default(options.shape) }}</dd></div>
-                        {% if options.corner_type %}<div><dt class="inline font-semibold">Coins :</dt> <dd class="inline">{{ corners[options.corner_type]|default(options.corner_type) }}</dd></div>{% endif %}
-                        <div><dt class="inline font-semibold">Fichier :</dt> <dd class="inline">1 motif</dd></div>
-                        <div><dt class="inline font-semibold">Application :</dt> <dd class="inline">Manuelle</dd></div>
-                        <div><dt class="inline font-semibold">Conditionnement :</dt> <dd class="inline">En bobine</dd></div>
-                        <div><dt class="inline font-semibold">Finition :</dt> <dd class="inline">Sans</dd></div>
-                    </dl>
-                    <a class="btn btn-outline btn-sm mt-2" href="{{ path('sylius_shop_product_show', {slug: product.slug, _locale: app.request.locale, _fragment: 'yoowii-print-configurator'}) }}">Modifier la configuration</a>
-                </div>
-            </section>
-            <aside class="card border border-base-300 bg-base-100 shadow-sm">
-                <div class="card-body p-5">
-                    <h3 class="card-title">Votre prix</h3>
-                    {% include 'shop/product/show/_print_quote.html.twig' with {pricing_snapshot: stored_quote.pricingSnapshot, quote_token: quote_token} only %}
-                </div>
-            </aside>
-        </div>
     {% else %}
         <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/supplier.css') }}">
         <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/yoowii.css') }}">
         <p class="mb-4 text-sm">Devis disponible pour un fichier, en bobine et en application manuelle. Les autres options seront disponibles prochainement.</p>
-        <div class="yoowii-label-layout" data-label-express>
+        <div data-label-express data-label-context="{{ configuration_context|default('') }}">
             <div class="yoowii-label-vendor">
                 {% include 'shop/product/show/_labelexpress_supplier_form.html.twig' %}
             </div>
-            <aside class="yoowii-label-summary" aria-live="polite">
-                <h3>Votre choix</h3>
-                <ul data-label-summary></ul>
-                <p data-label-message role="status"></p>
-                <button type="button" class="btn btn-primary w-full" data-label-calculate disabled>Calculer mon prix</button>
-            </aside>
+            <section class="yoowii-label-pricing" aria-live="polite">
+                <p data-label-message role="status">Complétez les dimensions et la quantité pour calculer votre prix.</p>
+                <div data-label-quote></div>
+                <div data-label-offers></div>
+            </section>
         </div>
         <noscript><p>Activez JavaScript pour utiliser le configurateur d’étiquettes.</p></noscript>
         {{ form_start(form, {attr: {hidden: 'hidden', novalidate: 'novalidate', 'data-label-quote-form': ''}}) }}

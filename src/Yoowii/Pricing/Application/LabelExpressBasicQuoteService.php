@@ -28,10 +28,19 @@ final readonly class LabelExpressBasicQuoteService
         ?string $corner,
         string $token,
         PrintPricingPolicy $policy,
+        bool $includeQuantityOffers = false,
     ): array {
         $request = $this->builder->build($dimensions, $designs, $material, $printingType, $shape, $corner);
         $quantity = $request['quantity'];
-        $prices = $this->gateway->quote($request['parameters'], [$quantity], $token, 'EUR');
+        $quantities = [$quantity];
+        if ($includeQuantityOffers) {
+            foreach ([2, 5, 10] as $factor) {
+                if ($quantity <= intdiv(1000000, $factor)) {
+                    $quantities[] = $quantity * $factor;
+                }
+            }
+        }
+        $prices = $this->gateway->quote($request['parameters'], $quantities, $token, 'EUR');
 
         return $this->retailCalculator->calculate($quantity, $prices, $policy);
     }

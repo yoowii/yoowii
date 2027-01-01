@@ -71,6 +71,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
 use Symfony\Component\Security\Csrf\TokenStorage\SessionTokenStorage;
 use Symfony\Component\Validator\Validation;
+use Twig\Environment;
 
 final class LabelExpressQuoteControllerTest extends TestCase
 {
@@ -84,7 +85,17 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $this->exercise(false);
     }
 
-    private function exercise(bool $validCsrf): void
+    public function testAjaxQuoteReturnsRetailOffersAndAnAuthoritativeCartQuote(): void
+    {
+        $this->exercise(true, true);
+    }
+
+    public function testAjaxInvalidCsrfNeverCallsTheSupplier(): void
+    {
+        $this->exercise(false, true);
+    }
+
+    private function exercise(bool $validCsrf, bool $ajax = false): void
     {
         $at = new \DateTimeImmutable('-1 day');
         $providerProduct = new SupplierProduct(new PrintSupplier('labelexpress', 'Label Express', SupplierIntegrationMode::Api), 'LABEL-1', 'Étiquettes');
@@ -103,7 +114,13 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $resolver = new StorefrontPrintSourcingResolver($routes, new FixedSupplierRouter(), $entityManager, $registry);
 
         $gateway = $this->createMock(LabelExpressSupplierPriceGateway::class);
-        $gateway->expects($validCsrf ? self::once() : self::never())->method('quote')->willReturn([new LabelExpressSupplierPrice(12000, 15209, 'EUR')]);
+        $supplierPrices = [new LabelExpressSupplierPrice(12000, 15209, 'EUR')];
+        if ($ajax) {
+            $supplierPrices[] = new LabelExpressSupplierPrice(24000, 22000, 'EUR');
+            $supplierPrices[] = new LabelExpressSupplierPrice(60000, 45000, 'EUR');
+            $supplierPrices[] = new LabelExpressSupplierPrice(120000, 80000, 'EUR');
+        }
+        $gateway->expects($validCsrf ? self::once() : self::never())->method('quote')->willReturn($supplierPrices);
         $builder = new LabelExpressBasicQuoteRequestBuilder(new LabelExpressConfigurationValidator(new LabelExpressLabelOptions()), new LabelExpressFinishingValidator(), new LabelExpressRollValidator(), new LabelExpressWebApiRules());
         $policy = new RetailPrintPricingPolicyProvider('retail-v1', 3500, 1200, 0);
         $handler = new CalculateLabelExpressBasicQuoteHandler(new LabelExpressBasicQuoteService($builder, $gateway, new LabelExpressRetailPriceCalculator()), $policy, 'server-token');
@@ -128,6 +145,9 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $currency->method('getCurrencyCode')->willReturn('EUR');
 
         $request = Request::create('/fr_FR/products/LABELS/labelexpress/quote', 'POST');
+        if ($ajax) {
+            $request->headers->set('X-Requested-With', 'XMLHttpRequest');
+        }
         $request->setSession(new Session(new MockArraySessionStorage()));
         $stack = new RequestStack();
         $stack->push($request);
@@ -154,13 +174,27 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $container = new Container();
         $container->set('form.factory', $factory);
         $container->set('router', $router);
+        $twig = $this->createMock(Environment::class);
+        $twig->method('render')->willReturnCallback(static function (string $template, array $parameters = []) use (&$quoteToken): string {
+            $quoteToken = $parameters['quote_token'] ?? null;
+
+            return '<form>Ajouter au panier</form>';
+        });
+        $container->set('twig', $twig);
         $container->set('request_stack', $stack);
         $controller = new LabelExpressQuoteController();
         $controller->setContainer($container);
 
         $response = $controller('LABELS', $request, $products, $channel, $currency, $resolver, $creator, $store);
 
-        self::assertSame(302, $response->getStatusCode());
+        self::assertSame($ajax ? ($validCsrf ? 200 : 400) : 302, $response->getStatusCode());
+        if ($ajax && $validCsrf) {
+            $json = json_decode((string) $response->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+            self::assertSame(12000, $json['selected_quantity']);
+            self::assertSame(20533, $json['offers'][0]['total']);
+            self::assertCount(4, $json['offers']);
+            self::assertStringContainsString('Ajouter au panier', $json['quote_html']);
+        }
         if (!$validCsrf) {
             self::assertNull($quoteToken);
             self::assertSame([], $request->getSession()->get('yoowii.print_quotes', []));
