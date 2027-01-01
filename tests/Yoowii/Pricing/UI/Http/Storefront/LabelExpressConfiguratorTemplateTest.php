@@ -16,7 +16,7 @@ final class LabelExpressConfiguratorTemplateTest extends TestCase
     {
         $loader = new ArrayLoader();
         $twig = new Environment($loader);
-        foreach (['path', 'form_start', 'form_errors', 'form_row', 'form_end'] as $name) {
+        foreach (['path', 'form_start', 'form_errors', 'form_row', 'form_end', 'form_widget', 'asset'] as $name) {
             $twig->addFunction(new TwigFunction($name, static fn (): string => ''));
         }
         $root = dirname(__DIR__, 6);
@@ -27,4 +27,17 @@ final class LabelExpressConfiguratorTemplateTest extends TestCase
             self::assertNotEmpty($twig->compileSource(new Source($contents, $path)));
         }
     }
+
+    public function testTheReusedSupplierMarkupDoesNotSubmitToMagento(): void
+    {
+        $root = dirname(__DIR__, 6);
+        $fallback = file_get_contents($root . '/templates/shop/product/show/_labelexpress_supplier_form.html.twig');
+        $theme = file_get_contents($root . '/themes/YoowiiTheme/templates/shop/product/show/_labelexpress_supplier_form.html.twig');
+        self::assertIsString($fallback);
+        self::assertSame($fallback, $theme);
+        self::assertStringContainsString('id="product-calculator"', $fallback);
+        self::assertStringNotContainsString('checkout/cart/add', $fallback);
+        self::assertStringNotContainsString('name="form_key"', $fallback);
+    }
+
 }

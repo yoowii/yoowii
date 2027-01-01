@@ -39,19 +39,32 @@
             </aside>
         </div>
     {% else %}
-        {{ form_start(form, {attr: {class: 'space-y-5'}}) }}
-            {{ form_errors(form) }}
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div>{{ form_row(form.width) }}</div>
-                <div>{{ form_row(form.height) }}</div>
+        <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/supplier.css') }}">
+        <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/yoowii.css') }}">
+        <p class="mb-4 text-sm">Devis disponible pour un fichier, en bobine et en application manuelle. Les autres options seront disponibles prochainement.</p>
+        <div class="yoowii-label-layout" data-label-express>
+            <div class="yoowii-label-vendor">
+                {% include 'shop/product/show/_labelexpress_supplier_form.html.twig' %}
             </div>
-            <p class="text-sm text-base-content/70">Chaque côté doit mesurer entre 20 et 1 000 mm ; le plus petit côté ne peut pas dépasser 320 mm.</p>
-            <div>{{ form_row(form.quantity) }}</div>
-            <div>{{ form_row(form.material) }}</div>
-            <div>{{ form_row(form.printing_type) }}<p class="mt-1 text-sm text-base-content/70">Les impressions avec blanc dépendent du matériau choisi.</p></div>
-            <div>{{ form_row(form.shape) }}</div>
-            <div>{{ form_row(form.corner) }}<p class="mt-1 text-sm text-base-content/70">À renseigner pour une forme carrée ou rectangulaire uniquement.</p></div>
-            <button type="submit" class="btn btn-primary btn-lg">Calculer mon prix</button>
+            <aside class="yoowii-label-summary" aria-live="polite">
+                <h3>Votre choix</h3>
+                <ul data-label-summary></ul>
+                <p data-label-message role="status"></p>
+                <button type="button" class="btn btn-primary w-full" data-label-calculate disabled>Calculer mon prix</button>
+            </aside>
+        </div>
+        <noscript><p>Activez JavaScript pour utiliser le configurateur d’étiquettes.</p></noscript>
+        {{ form_start(form, {attr: {hidden: 'hidden', novalidate: 'novalidate', 'data-label-quote-form': ''}}) }}
+            {{ form_errors(form) }}
+            {{ form_widget(form.width) }}{{ form_widget(form.height) }}{{ form_widget(form.quantity) }}
+            {{ form_widget(form.material) }}{{ form_widget(form.printing_type) }}{{ form_widget(form.shape) }}{{ form_widget(form.corner) }}
         {{ form_end(form) }}
+        <script defer src="{{ asset('yoowii/labelexpress/label-calculator-application.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-fields.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-file-list.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-calculator.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-calculator-24h.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/supplier-config.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/yoowii-adapter.js') }}"></script>
     {% endif %}
 </div>

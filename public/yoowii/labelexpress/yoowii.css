@@ -1,0 +1,10 @@
+.yoowii-label-layout{display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1024px){.yoowii-label-layout{grid-template-columns:minmax(0,1fr) 19rem;align-items:start}}
+.yoowii-label-vendor{min-width:0}
+.yoowii-label-summary{border:1px solid #ddd;border-radius:.5rem;padding:1rem;background:#fff}
+.yoowii-label-summary h3{font-weight:700;font-size:1.15rem;margin-bottom:.75rem}
+.yoowii-label-summary li{font-size:.875rem;line-height:1.6}
+.yoowii-label-summary [data-label-message]{color:#a83131;margin:.75rem 0}
+.yoowii-label-vendor .type-tab[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.yoowii-label-vendor input:disabled+label{opacity:.55;cursor:not-allowed}
+.yoowii-label-vendor #modal-form{display:none}

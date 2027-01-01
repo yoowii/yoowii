@@ -127,6 +127,9 @@ jobs:
             - name: Verify Happy CMS publication buttons in Chromium
               run: bash scripts/ci/test-happy-publication-buttons.sh
 
+            - name: Verify Label Express configurator in Chromium
+              run: python3 scripts/ci/test-labelexpress-form.py
+
             - name: Verify Happy CMS media CSRF transport
               run: node tests/browser/happy-media-csrf.test.cjs
 
