@@ -6,9 +6,12 @@ namespace App\Yoowii\Sourcing\Application;
 
 use App\Entity\Product\Product;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
+use App\Yoowii\Sourcing\Domain\Model\SupplierProduct;
 use App\Yoowii\Sourcing\Domain\Model\SupplierProductMappingVersion;
+use App\Yoowii\Sourcing\Domain\Model\SupplierRoute;
 use App\Yoowii\Sourcing\Domain\Repository\SupplierRouteRepository;
 use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
@@ -26,8 +29,18 @@ final readonly class LabelExpressPublicationService
     /** Returns false when this mapping was already published. */
     public function publish(SupplierProductMappingVersion $mapping, \DateTimeImmutable $now): bool
     {
-        $this->assertState($mapping, $now);
-        if (null !== $mapping->publishedAt()) {
+        $mappingId = $mapping->id();
+        $supplierProductId = $mapping->supplierProduct()->id();
+        if (null === $mappingId || null === $supplierProductId) {
+            throw new \DomainException('Le mapping et la référence fournisseur doivent être enregistrés.');
+        }
+        $this->assertState($this->entityManager, $mapping, $this->routes->findCandidates($mapping->yoowiiProductCode(), $now), $now);
+        $connection = $this->entityManager->getConnection();
+        $state = $connection->fetchAssociative('SELECT active, published_at, archived_at FROM yoowii_supplier_product_mapping_version WHERE id = ?', [$mappingId]);
+        if (!is_array($state) || !in_array($state['active'] ?? null, [1, '1', true], true) || null !== ($state['archived_at'] ?? null)) {
+            throw new \DomainException('Le mapping doit être actif et non archivé.');
+        }
+        if (null !== ($state['published_at'] ?? null)) {
             return false;
         }
 
@@ -43,43 +56,42 @@ final readonly class LabelExpressPublicationService
         }
 
         // Serialize publications for the same supplier reference; never hold this lock during the HTTP call.
-        return $this->entityManager->wrapInTransaction(function () use ($mapping): bool {
-            $this->entityManager->lock($mapping->supplierProduct(), LockMode::PESSIMISTIC_WRITE);
-            $this->entityManager->refresh($mapping, LockMode::PESSIMISTIC_WRITE);
-            $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-            $this->assertState($mapping, $now, true);
-            if (null !== $mapping->publishedAt()) {
-                return false;
-            }
-            $mapping->markPublished($now);
+        return $connection->transactional(function () use ($connection, $mappingId, $supplierProductId): bool {
+            // A fresh unit of work reads current rows without refreshing readonly entity properties.
+            $fresh = new EntityManager($connection, $this->entityManager->getConfiguration());
+            try {
+                $supplierProduct = $fresh->find(SupplierProduct::class, $supplierProductId, LockMode::PESSIMISTIC_WRITE);
+                $current = $fresh->find(SupplierProductMappingVersion::class, $mappingId, LockMode::PESSIMISTIC_WRITE);
+                if (!$supplierProduct instanceof SupplierProduct || !$current instanceof SupplierProductMappingVersion || $current->supplierProduct() !== $supplierProduct) {
+                    throw new \DomainException('Le mapping ou sa référence fournisseur est indisponible.');
+                }
+                $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+                /** @var list<SupplierRoute> $routes */
+                $routes = $fresh->getRepository(SupplierRoute::class)->findBy(['yoowiiProductCode' => $current->yoowiiProductCode()]);
+                $this->assertState($fresh, $current, $routes, $now);
+                if (null !== $current->publishedAt()) {
+                    return false;
+                }
+                $current->markPublished($now);
+                $fresh->flush();
 
-            return true;
+                return true;
+            } finally {
+                $fresh->close();
+            }
         });
     }
 
-    private function assertState(SupplierProductMappingVersion $mapping, \DateTimeImmutable $now, bool $refresh = false): void
+    /** @param list<SupplierRoute> $routes */
+    private function assertState(EntityManagerInterface $manager, SupplierProductMappingVersion $mapping, array $routes, \DateTimeImmutable $now): void
     {
-        $product = $this->entityManager->getRepository(Product::class)->findOneBy(['code' => $mapping->yoowiiProductCode()]);
+        $product = $manager->getRepository(Product::class)->findOneBy(['code' => $mapping->yoowiiProductCode()]);
         /** @var list<SupplierProductMappingVersion> $mappings */
-        $mappings = $this->entityManager->getRepository(SupplierProductMappingVersion::class)->findBy([
+        $mappings = $manager->getRepository(SupplierProductMappingVersion::class)->findBy([
             'supplierProduct' => $mapping->supplierProduct(),
             'yoowiiProductCode' => $mapping->yoowiiProductCode(),
             'active' => true,
         ]);
-        $routes = $this->routes->findCandidates($mapping->yoowiiProductCode(), $now);
-        if ($refresh) {
-            $this->entityManager->refresh($mapping->supplierProduct());
-            $this->entityManager->refresh($mapping->supplierProduct()->supplier());
-            if ($product instanceof Product) {
-                $this->entityManager->refresh($product);
-            }
-            foreach ($mappings as $candidate) {
-                $this->entityManager->refresh($candidate);
-            }
-            foreach ($routes as $route) {
-                $this->entityManager->refresh($route);
-            }
-        }
         $this->policy->assertPublishable($mapping, $product instanceof Product ? $product : null, $routes, $mappings, $now);
     }
 }
