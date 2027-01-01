@@ -9,6 +9,7 @@ use App\Entity\Product\ProductVariant;
 use App\Yoowii\Commerce\Domain\FulfillmentType;
 use App\Yoowii\Pricing\Application\BuiltInPrintProductDefinitionRegistry;
 use App\Yoowii\Pricing\Application\Configurator\PrintConfiguratorDriverRegistry;
+use App\Yoowii\Pricing\Application\LabelExpressQuoteContext;
 use App\Yoowii\Pricing\Application\PrintConfigurationCatalog;
 use App\Yoowii\Pricing\Application\PrintQuoteService;
 use App\Yoowii\Pricing\Application\PublishedConfiguratorValues;
@@ -25,6 +26,7 @@ use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
 use App\Yoowii\Pricing\Domain\Print\ConfiguratorKind;
 use App\Yoowii\Pricing\Domain\Print\PrescriptSummaryProfile;
 use App\Yoowii\Pricing\UI\Http\Storefront\Form\PrintConfiguratorType;
+use App\Yoowii\Pricing\UI\Http\Storefront\Form\LabelExpressBasicConfiguratorType;
 use App\Yoowii\Sourcing\Application\RealisaprintInitialDisplayStateBuilder;
 use App\Yoowii\Sourcing\Domain\Model\SupplierProductMappingVersion;
 use Psr\Log\LoggerInterface;
@@ -223,6 +225,29 @@ final class PrintProductConfiguratorController extends AbstractController
         $sourcing = $sourcingResolver->resolve($productCode, $now);
         $definitionCode = $this->resolvedDefinitionCode($product, $sourcing);
         $driver = $driverRegistry->get($sourcing->configuratorDriver());
+        if ('labelexpress_labels' === $driver->code()) {
+            $mapping = $sourcing->mapping();
+            if (!$mapping instanceof SupplierProductMappingVersion || 'labelexpress' !== $mapping->supplierProduct()->supplier()->code()) {
+                throw new \DomainException('Le configurateur Label Express est indisponible.');
+            }
+            $form = $this->createForm(LabelExpressBasicConfiguratorType::class, null, [
+                'action' => $this->generateUrl('yoowii_shop_labelexpress_quote', ['productCode' => $productCode, '_locale' => $request->getLocale()]),
+                'csrf_token_id' => LabelExpressQuoteContext::csrfId($productCode, $mapping, $sourcing->route()),
+            ]);
+            $storedQuote = $this->matchingQuote($quoteToken, $product, $definitionCode, $quoteStore, $now);
+            if (null !== $storedQuote && 'print.labelexpress_basic' !== $storedQuote->pricingSnapshot()->toArray()['calculator']) {
+                $storedQuote = null;
+            }
+
+            return $this->render('shop/product/show/labelexpress_basic_configurator.html.twig', [
+                'product' => $product,
+                'form' => $form->createView(),
+                'available' => 'EUR' === $currencyContext->getCurrencyCode(),
+                'stored_quote' => $storedQuote,
+                'quote_token' => null !== $storedQuote ? $quoteToken : null,
+                'embedded_product_page' => $embeddedProductPage,
+            ]);
+        }
         $prescriptMapping = $driver->usesSupplierDocument()
             ? $sourcing->mapping()
             : null;
@@ -608,3 +633,4 @@ final class PrintProductConfiguratorController extends AbstractController
         return $this->redirectToProduct($product, $request);
     }
 }
+

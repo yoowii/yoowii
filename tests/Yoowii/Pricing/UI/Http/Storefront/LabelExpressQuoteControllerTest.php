@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Yoowii\Pricing\UI\Http\Storefront;
+
+use App\Entity\Product\Product;
+use App\Entity\Product\ProductVariant;
+use App\Yoowii\Commerce\Domain\FulfillmentType;
+use App\Yoowii\Pricing\Application\Configurator\MatrixPrintConfiguratorDriver;
+use App\Yoowii\Pricing\Application\Configurator\PrintConfiguratorDriverRegistry;
+use App\Yoowii\Pricing\Application\Configurator\RealisaprintClassicConfiguratorDriver;
+use App\Yoowii\Pricing\Application\Configurator\RealisaprintPrescriptConfiguratorDriver;
+use App\Yoowii\Pricing\Application\LabelExpressBasicPricingSnapshotCreator;
+use App\Yoowii\Pricing\Application\LabelExpressBasicQuoteRequestBuilder;
+use App\Yoowii\Pricing\Application\LabelExpressBasicQuoteService;
+use App\Yoowii\Pricing\Application\LabelExpressConfigurationValidator;
+use App\Yoowii\Pricing\Application\LabelExpressFinishingValidator;
+use App\Yoowii\Pricing\Application\LabelExpressLabelOptions;
+use App\Yoowii\Pricing\Application\LabelExpressQuoteContext;
+use App\Yoowii\Pricing\Application\LabelExpressRetailPriceCalculator;
+use App\Yoowii\Pricing\Application\LabelExpressRollValidator;
+use App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway;
+use App\Yoowii\Pricing\Application\LabelExpressWebApiRules;
+use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
+use App\Yoowii\Pricing\Application\MessageHandler\CalculateLabelExpressBasicQuoteHandler;
+use App\Yoowii\Pricing\Application\Quote\PrintQuoteStore;
+use App\Yoowii\Pricing\Application\RetailPrintPricingPolicyProvider;
+use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelExpressSupplierPrice;
+use App\Yoowii\Pricing\Domain\PricingSnapshot;
+use App\Yoowii\Pricing\UI\Http\Storefront\Controller\LabelExpressQuoteController;
+use App\Yoowii\Pricing\UI\Http\Storefront\Form\LabelExpressBasicConfiguratorType;
+use App\Yoowii\Sourcing\Domain\FixedSupplierRouter;
+use App\Yoowii\Sourcing\Domain\Model\PrintSupplier;
+use App\Yoowii\Sourcing\Domain\Model\SupplierProduct;
+use App\Yoowii\Sourcing\Domain\Model\SupplierProductMappingVersion;
+use App\Yoowii\Sourcing\Domain\Model\SupplierRoute;
+use App\Yoowii\Sourcing\Domain\Repository\SupplierRouteRepository;
+use App\Yoowii\Sourcing\Domain\SupplierIntegrationMode;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
+use PHPUnit\Framework\TestCase;
+use Sylius\Component\Channel\Context\ChannelContextInterface;
+use Sylius\Component\Core\Model\Channel;
+use Sylius\Component\Core\Repository\ProductRepositoryInterface;
+use Sylius\Component\Currency\Context\CurrencyContextInterface;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Component\Form\Extension\Csrf\CsrfExtension;
+use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
+use Symfony\Component\Form\Forms;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Messenger\Handler\HandlersLocator;
+use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\Middleware\HandleMessageMiddleware;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Csrf\CsrfTokenManager;
+use Symfony\Component\Security\Csrf\TokenStorage\SessionTokenStorage;
+use Symfony\Component\Validator\Validation;
+
+final class LabelExpressQuoteControllerTest extends TestCase
+{
+    public function testValidFormIssuesAnAuthoritativeSnapshot(): void
+    {
+        $this->exercise(true);
+    }
+
+    public function testTokenFromAnotherRouteNeverCallsTheSupplierOrIssuesAQuote(): void
+    {
+        $this->exercise(false);
+    }
+
+    private function exercise(bool $validCsrf): void
+    {
+        $at = new \DateTimeImmutable('-1 day');
+        $providerProduct = new SupplierProduct(new PrintSupplier('labelexpress', 'Label Express', SupplierIntegrationMode::Api), 'LABEL-1', 'Étiquettes');
+        $route = new SupplierRoute('LABELS', $providerProduct, 1, $at);
+        $mapping = new SupplierProductMappingVersion($providerProduct, 'LABELS', 'v1', ['yoowii' => ['configurator_driver' => 'labelexpress_labels']], $at);
+        $mapping->markPublished($at);
+        (new \ReflectionProperty(SupplierRoute::class, 'id'))->setValue($route, 42);
+        (new \ReflectionProperty(SupplierProductMappingVersion::class, 'id'))->setValue($mapping, 15);
+        $routes = $this->createMock(SupplierRouteRepository::class);
+        $routes->method('findCandidates')->willReturn([$route]);
+        $mappingRepository = $this->createMock(EntityRepository::class);
+        $mappingRepository->method('findBy')->willReturn([$mapping]);
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->method('getRepository')->willReturn($mappingRepository);
+        $registry = new PrintConfiguratorDriverRegistry(new MatrixPrintConfiguratorDriver(), new RealisaprintClassicConfiguratorDriver(), new RealisaprintPrescriptConfiguratorDriver());
+        $resolver = new StorefrontPrintSourcingResolver($routes, new FixedSupplierRouter(), $entityManager, $registry);
+
+        $gateway = $this->createMock(LabelExpressSupplierPriceGateway::class);
+        $gateway->expects($validCsrf ? self::once() : self::never())->method('quote')->willReturn([new LabelExpressSupplierPrice(12000, 15209, 'EUR')]);
+        $builder = new LabelExpressBasicQuoteRequestBuilder(new LabelExpressConfigurationValidator(new LabelExpressLabelOptions()), new LabelExpressFinishingValidator(), new LabelExpressRollValidator(), new LabelExpressWebApiRules());
+        $policy = new RetailPrintPricingPolicyProvider('retail-v1', 3500, 1200, 0);
+        $handler = new CalculateLabelExpressBasicQuoteHandler(new LabelExpressBasicQuoteService($builder, $gateway, new LabelExpressRetailPriceCalculator()), $policy, 'server-token');
+        $bus = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([CalculateLabelExpressBasicQuote::class => [$handler]]))]);
+        $creator = new LabelExpressBasicPricingSnapshotCreator($bus, $builder, $policy);
+        $store = $this->createMock(PrintQuoteStore::class);
+        $store->expects($validCsrf ? self::once() : self::never())->method('issue')->willReturnCallback(static function (string $variantCode, string $definitionCode, PricingSnapshot $snapshot): string {
+            self::assertSame('LABELS_VARIANT', $variantCode);
+            self::assertSame('PRINT_LABELS', $definitionCode);
+            self::assertSame(20533, $snapshot->unitPrice());
+
+            return str_repeat('a', 43);
+        });
+
+        $currentChannel = new Channel();
+        $product = new Product();
+        $product->setCurrentLocale('fr_FR');
+        $product->setFallbackLocale('fr_FR');
+        $product->setSlug('etiquettes');
+        $product->setFulfillmentType(FulfillmentType::Print);
+        $product->setPrintDefinitionCode('PRINT_LABELS');
+        $product->addChannel($currentChannel);
+        $variant = new ProductVariant();
+        $variant->setCode('LABELS_VARIANT');
+        $product->addVariant($variant);
+        $products = $this->createMock(ProductRepositoryInterface::class);
+        $products->method('findOneByChannelAndCode')->willReturn($product);
+        $channel = $this->createMock(ChannelContextInterface::class);
+        $channel->method('getChannel')->willReturn($currentChannel);
+        $currency = $this->createMock(CurrencyContextInterface::class);
+        $currency->method('getCurrencyCode')->willReturn('EUR');
+
+        $request = Request::create('/fr_FR/products/LABELS/labelexpress/quote', 'POST');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $stack = new RequestStack();
+        $stack->push($request);
+        $csrf = new CsrfTokenManager(null, new SessionTokenStorage($stack));
+        $factory = Forms::createFormFactoryBuilder()
+            ->addExtension(new CsrfExtension($csrf))
+            ->addExtension(new ValidatorExtension(Validation::createValidator()))
+            ->addType(new LabelExpressBasicConfiguratorType(new LabelExpressLabelOptions()))
+            ->getFormFactory();
+        $csrfId = LabelExpressQuoteContext::csrfId('LABELS', $mapping, $route);
+        $form = $factory->create(LabelExpressBasicConfiguratorType::class, null, ['csrf_token_id' => $csrfId]);
+        $request->request->set($form->getName(), ['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED', '_token' => $csrf->getToken($validCsrf ? $csrfId : 'labelexpress_quote_LABELS_99_15')->getValue()]);
+        $router = $this->createMock(UrlGeneratorInterface::class);
+        $router->method('generate')->willReturn('/product');
+        $container = new Container();
+        $container->set('form.factory', $factory);
+        $container->set('router', $router);
+        $container->set('request_stack', $stack);
+        $controller = new LabelExpressQuoteController();
+        $controller->setContainer($container);
+
+        $response = $controller('LABELS', $request, $products, $channel, $currency, $resolver, $creator, $store);
+
+        self::assertSame(302, $response->getStatusCode());
+    }
+}

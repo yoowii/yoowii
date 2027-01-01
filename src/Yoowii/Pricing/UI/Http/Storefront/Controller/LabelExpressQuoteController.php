@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Yoowii\Pricing\UI\Http\Storefront\Controller;
+
+use App\Entity\Product\Product;
+use App\Entity\Product\ProductVariant;
+use App\Yoowii\Commerce\Domain\FulfillmentType;
+use App\Yoowii\Pricing\Application\LabelExpressBasicPricingSnapshotCreator;
+use App\Yoowii\Pricing\Application\LabelExpressQuoteContext;
+use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
+use App\Yoowii\Pricing\Application\Quote\PrintQuoteStore;
+use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
+use App\Yoowii\Pricing\UI\Http\Storefront\Form\LabelExpressBasicConfiguratorType;
+use App\Yoowii\Sourcing\Domain\Model\SupplierProductMappingVersion;
+use Sylius\Component\Channel\Context\ChannelContextInterface;
+use Sylius\Component\Core\Model\ChannelInterface as CoreChannelInterface;
+use Sylius\Component\Core\Repository\ProductRepositoryInterface;
+use Sylius\Component\Currency\Context\CurrencyContextInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class LabelExpressQuoteController extends AbstractController
+{
+    /** @param ProductRepositoryInterface<Product> $products */
+    #[Route('/products/{productCode}/labelexpress/quote', name: 'yoowii_shop_labelexpress_quote', requirements: ['productCode' => '[A-Za-z0-9._-]+'], methods: ['POST'])]
+    public function __invoke(
+        string $productCode,
+        Request $request,
+        ProductRepositoryInterface $products,
+        ChannelContextInterface $channel,
+        CurrencyContextInterface $currency,
+        StorefrontPrintSourcingResolver $resolver,
+        LabelExpressBasicPricingSnapshotCreator $creator,
+        PrintQuoteStore $quoteStore,
+    ): Response {
+        $currentChannel = $channel->getChannel();
+        if (!$currentChannel instanceof CoreChannelInterface) {
+            throw new \LogicException('The configured channel must be a Sylius core channel.');
+        }
+        $product = $products->findOneByChannelAndCode($currentChannel, $productCode);
+        if (!$product instanceof Product || !$product->isEnabled() || !$product->hasChannel($currentChannel) || FulfillmentType::Print !== $product->getFulfillmentType()) {
+            throw $this->createNotFoundException();
+        }
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        try {
+            if ('EUR' !== $currency->getCurrencyCode()) {
+                throw new \DomainException('Ce devis est disponible uniquement en euros.');
+            }
+            $sourcing = $resolver->resolve($productCode, $now);
+            $mapping = $sourcing->mapping();
+            if ('labelexpress_labels' !== $sourcing->configuratorDriver() || !$mapping instanceof SupplierProductMappingVersion) {
+                throw new \DomainException('Le configurateur Label Express est indisponible.');
+            }
+            $definitionCode = $sourcing->definitionCode() ?? $product->getPrintDefinitionCode();
+            $variant = $product->getEnabledVariants()->first();
+            if (!is_string($definitionCode) || !$variant instanceof ProductVariant || !$variant->isEnabled() || null === $variant->getCode()) {
+                throw new \DomainException('Le produit configuré est indisponible.');
+            }
+            $form = $this->createForm(LabelExpressBasicConfiguratorType::class, null, [
+                'csrf_token_id' => LabelExpressQuoteContext::csrfId($productCode, $mapping, $sourcing->route()),
+            ]);
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new \InvalidArgumentException('Vérifiez les champs du configurateur et réessayez.');
+            }
+            $data = $form->getData();
+            if (!is_array($data) || !is_int($data['width'] ?? null) || !is_int($data['height'] ?? null) || !is_int($data['quantity'] ?? null) || !is_string($data['material'] ?? null) || !is_string($data['printing_type'] ?? null) || !is_string($data['shape'] ?? null) || (!is_string($data['corner'] ?? null) && null !== ($data['corner'] ?? null))) {
+                throw new \InvalidArgumentException('Les données du configurateur sont invalides.');
+            }
+            $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null);
+            $snapshot = $creator->create($productCode, $definitionCode, $mapping, $sourcing->route(), $message, $now);
+            $token = $quoteStore->issue($variant->getCode(), $definitionCode, $snapshot, $now);
+
+            return $this->redirectToRoute('sylius_shop_product_show', ['slug' => $product->getSlug(), '_locale' => $request->getLocale(), 'print_quote' => $token, '_fragment' => 'yoowii-print-configurator']);
+        } catch (\InvalidArgumentException|\DomainException $exception) {
+            $this->addFlash('danger', $exception->getMessage());
+        } catch (\Throwable) {
+            $this->addFlash('danger', 'Le prix ne peut pas être calculé pour le moment.');
+        }
+
+        return $this->redirectToRoute('sylius_shop_product_show', ['slug' => $product->getSlug(), '_locale' => $request->getLocale(), '_fragment' => 'yoowii-print-configurator']);
+    }
+}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Yoowii\Pricing\Application\Configurator;
 
-/** Not registered until the storefront and authoritative quote path are implemented. */
+/** Dedicated basic-label storefront; advanced supplier modes are not exposed yet. */
 final class LabelExpressLabelsConfiguratorDriver implements PrintConfiguratorDriver
 {
     public function code(): string
@@ -32,3 +32,4 @@ final class LabelExpressLabelsConfiguratorDriver implements PrintConfiguratorDri
         return false;
     }
 }
+

@@ -24,6 +24,7 @@ final class PrintConfiguratorDriverRegistryTest extends TestCase
         self::assertTrue($registry->get('realisaprint_classic')->usesSupplierRefresh());
         self::assertTrue($registry->get('realisaprint_prescript')->usesSupplierDocument());
         self::assertSame('realisaprint-classic', $registry->get('realisaprint_classic')->presentationMode());
+        self::assertSame('labelexpress-labels', $registry->get('labelexpress_labels')->presentationMode());
     }
 
     public function testItRejectsAnUninstalledDriver(): void
@@ -38,3 +39,4 @@ final class PrintConfiguratorDriverRegistryTest extends TestCase
         $registry->get('future_supplier_api');
     }
 }
+

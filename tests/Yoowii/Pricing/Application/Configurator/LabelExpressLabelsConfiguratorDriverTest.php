@@ -24,7 +24,7 @@ final class LabelExpressLabelsConfiguratorDriverTest extends TestCase
         self::assertFalse($driver->usesSupplierRefresh());
     }
 
-    public function testTheDriverCannotBeResolvedBeforeTheQuotePathExists(): void
+    public function testTheDriverIsResolvedIndependently(): void
     {
         $registry = new PrintConfiguratorDriverRegistry(
             new MatrixPrintConfiguratorDriver(),
@@ -32,7 +32,7 @@ final class LabelExpressLabelsConfiguratorDriverTest extends TestCase
             new RealisaprintPrescriptConfiguratorDriver(),
         );
 
-        $this->expectException(\DomainException::class);
-        $registry->get('labelexpress_labels');
+        self::assertSame('labelexpress-labels', $registry->get('labelexpress_labels')->presentationMode());
     }
 }
+
