@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Yoowii\Pricing\UI\Http\Storefront;
 
+use App\Yoowii\Pricing\Application\LabelExpressBasicPricingSnapshotCreator;
+use App\Yoowii\Pricing\Application\LabelExpressBasicQuoteService;
+use App\Yoowii\Pricing\Application\LabelExpressExtendedQuoteRequestBuilder;
 use App\Yoowii\Pricing\UI\Http\Storefront\Controller\LabelExpressQuoteController;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface;
@@ -34,4 +37,17 @@ final class LabelExpressQuoteControllerContainerTest extends KernelTestCase
         self::assertInstanceOf(ChannelContextInterface::class, $arguments[3]);
         self::assertInstanceOf(CurrencyContextInterface::class, $arguments[4]);
     }
+
+    public function testExtendedBuilderIsInjectedIntoPricingAndSnapshotServices(): void
+    {
+        self::bootKernel();
+        $container = static::getContainer();
+        foreach ([LabelExpressBasicQuoteService::class, LabelExpressBasicPricingSnapshotCreator::class] as $class) {
+            $service = $container->get($class);
+            self::assertInstanceOf($class, $service);
+            $builder = (new \ReflectionProperty($class, 'extendedBuilder'))->getValue($service);
+            self::assertInstanceOf(LabelExpressExtendedQuoteRequestBuilder::class, $builder);
+        }
+    }
+
 }

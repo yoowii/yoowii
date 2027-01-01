@@ -104,6 +104,14 @@ services:
         resource: '../src/Yoowii/PrintProduction/UI/Http/Admin/Controller/'
         tags: ['controller.service_arguments']
 
+    App\Yoowii\Pricing\Application\LabelExpressBasicQuoteService:
+        arguments:
+            $extendedBuilder: '@App\Yoowii\Pricing\Application\LabelExpressExtendedQuoteRequestBuilder'
+
+    App\Yoowii\Pricing\Application\LabelExpressBasicPricingSnapshotCreator:
+        arguments:
+            $extendedBuilder: '@App\Yoowii\Pricing\Application\LabelExpressExtendedQuoteRequestBuilder'
+
     App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway:
         alias: App\Yoowii\Pricing\Infrastructure\Http\LabelExpressLegacyPriceClient
 

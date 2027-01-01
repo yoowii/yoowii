@@ -51,6 +51,7 @@ window.addEventListener('DOMContentLoaded', async () => {
    if (requests.length !== before + 1) fail('no quote for ' + expected + ': ' + document.querySelector('[data-label-message]').textContent);
    const payload = JSON.parse(requests.at(-1).data.get('quote[extended]'));
    if (payload.mode !== expected || payload.special_foil !== 'none') fail('incorrect configuration for ' + expected);
+   if (!document.querySelector('#file-quantity-2').disabled || !document.querySelector('#treatment-foil-3d').disabled) fail('unsupported options enabled for ' + expected);
    if (expected === 'sheets' && (payload.sheet_size !== '1' || payload.application !== null)) fail('incorrect A6 configuration');
    requests.at(-1).resolve(answer(500)); await wait(10);
   }
