@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Yoowii\Sourcing\Application;
 
+use App\Yoowii\Pricing\Application\Configurator\MatrixPrintConfiguratorDriver;
+use App\Yoowii\Pricing\Application\Configurator\PrintConfiguratorDriverRegistry;
+use App\Yoowii\Pricing\Application\Configurator\RealisaprintClassicConfiguratorDriver;
+use App\Yoowii\Pricing\Application\Configurator\RealisaprintPrescriptConfiguratorDriver;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
+use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
 use App\Yoowii\Sourcing\Application\LabelExpressPublicationPolicy;
 use App\Yoowii\Sourcing\Application\LabelExpressPublicationService;
 use App\Yoowii\Sourcing\Domain\FixedSupplierRouter;
@@ -89,11 +94,18 @@ final class LabelExpressPublicationMysqlIntegrationTest extends KernelTestCase
             $firstPublication = null;
             $secondPublication = null;
             $busA = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([
-                CalculateLabelExpressBasicQuote::class => [static function () use (&$calls, &$nestedError, &$firstPublication, &$secondPublication, $publisherB, $secondOther, $now): array {
+                CalculateLabelExpressBasicQuote::class => [static function () use (&$calls, &$nestedError, &$firstPublication, &$secondPublication, $publisherB, $secondOther, $other, $code, $now): array {
                     ++$calls;
                     try {
+                        $mappingId = $secondOther->id();
                         $firstPublication = $publisherB->publish($secondOther, $now);
-                        $secondPublication = $publisherB->publish($secondOther, $now);
+                        $other->clear();
+                        $reloaded = $other->find(SupplierProductMappingVersion::class, $mappingId);
+                        self::assertInstanceOf(SupplierProductMappingVersion::class, $reloaded);
+                        $secondPublication = $publisherB->publish($reloaded, $now);
+                        $registry = new PrintConfiguratorDriverRegistry(new MatrixPrintConfiguratorDriver(), new RealisaprintClassicConfiguratorDriver(), new RealisaprintPrescriptConfiguratorDriver());
+                        $resolver = new StorefrontPrintSourcingResolver(new DoctrineSupplierRouteRepository($other), new FixedSupplierRouter(), $other, $registry);
+                        self::assertSame('labelexpress_labels', $resolver->resolve($code, $now)->configuratorDriver());
                     } catch (\Throwable $exception) {
                         $nestedError = $exception;
                     }
