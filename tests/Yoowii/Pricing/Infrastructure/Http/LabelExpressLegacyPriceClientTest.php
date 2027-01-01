@@ -24,7 +24,14 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         self::assertSame('POST', $response->getRequestMethod());
         self::assertSame('https://labelexpress.eu/en/label/index/webapi', $response->getRequestUrl());
         $options = $response->getRequestOptions();
-        self::assertSame('width=60&height=40&material_type=CL_PPBKS&cost%5B%5D=1500&cost%5B%5D=3000', $options['body']);
+        $headers = implode("\n", $options['headers']);
+        self::assertMatchesRegularExpression('/content-type:\s*multipart\/form-data;\s*boundary=/i', $headers);
+        self::assertStringContainsString("name=\"width\"\r\n\r\n60\r\n", $options['body']);
+        self::assertStringContainsString("name=\"height\"\r\n\r\n40\r\n", $options['body']);
+        self::assertStringContainsString("name=\"material_type\"\r\n\r\nCL_PPBKS\r\n", $options['body']);
+        self::assertSame(2, substr_count($options['body'], 'name="cost[]"'));
+        self::assertStringContainsString("name=\"cost[]\"\r\n\r\n1500\r\n", $options['body']);
+        self::assertStringContainsString("name=\"cost[]\"\r\n\r\n3000\r\n", $options['body']);
         self::assertSame(0, $options['max_redirects']);
     }
 
@@ -33,6 +40,17 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         $client = new LabelExpressLegacyPriceClient(new MockHttpClient(new MockResponse('[{"quantity":500,"price":{"amount":10}}]')));
         $this->expectException(\RuntimeException::class);
         $client->quote([], [1500], 'test-token', 'EUR');
+    }
+
+    public function testSupplierMultiQuantityResponseWithResolutionAndWeightIsAccepted(): void
+    {
+        $response = new MockResponse('[{"quantity":500,"resolution_value":"standard","price":{"amount":129.4,"currency":"EUR"},"weight":2.04},{"quantity":1000,"resolution_value":"standard","price":{"amount":141.37,"currency":"EUR"},"weight":2.08},{"quantity":4000,"resolution_value":"standard","price":{"amount":217.95,"currency":"EUR"},"weight":2.32}]');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient($response));
+
+        $prices = $client->quote([], [500, 1000, 4000], 'test-token', 'EUR');
+
+        self::assertSame([500, 1000, 4000], array_map(static fn ($price) => $price->quantity(), $prices));
+        self::assertSame([12940, 14137, 21795], array_map(static fn ($price) => $price->amount(), $prices));
     }
 
     public function testWebApiRejectsQuantitiesBelowItsDocumentedMinimum(): void

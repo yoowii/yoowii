@@ -6,6 +6,7 @@ namespace App\Yoowii\Pricing\Infrastructure\Http;
 
 use App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelExpressSupplierPrice;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /** Experimental adapter for the endpoint used by the legacy WordPress integration. */
@@ -35,7 +36,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
             if (!is_string($key) || !in_array($key, self::FIELDS, true) || (!is_string($value) && !is_int($value))) {
                 throw new \InvalidArgumentException('Un paramètre fournisseur est invalide.');
             }
-            $parts[] = rawurlencode($key) . '=' . rawurlencode((string) $value);
+            $parts[] = [$key => (string) $value];
         }
         $requested = [];
         foreach ($quantities as $quantity) {
@@ -43,18 +44,18 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
                 throw new \InvalidArgumentException('Les quantités demandées sont invalides.');
             }
             $requested[$quantity] = true;
-            $parts[] = 'cost%5B%5D=' . $quantity;
+            $parts[] = ['cost[]' => (string) $quantity];
         }
 
         try {
+            $form = new FormDataPart($parts);
             $response = $this->http->request('POST', self::ENDPOINT, [
-                'headers' => [
+                'headers' => array_merge($form->getPreparedHeaders()->toArray(), [
                     'Accept' => 'application/json',
-                    'Content-Type' => 'application/x-www-form-urlencoded',
                     'X-Requested-With' => 'XMLHttpRequest',
                     'Token' => $token,
-                ],
-                'body' => implode('&', $parts),
+                ]),
+                'body' => $form->bodyToString(),
                 'timeout' => 10,
                 'max_duration' => 20,
                 'max_redirects' => 0,

@@ -40,12 +40,12 @@ final class LabelExpressBasicQuoteRequestBuilderTest extends TestCase
             'perforation' => 'no',
             'application_method' => 'manual',
             'package' => 'thimble',
-            'thimble_radius' => 0,
+            'thimble_radius' => 76,
             'carton_count' => 0,
             'thimble_count' => 0,
             'winding_method' => 0,
             'resolution' => 'standard',
-            'resolution_value' => 'standard',
+            'resolution_value' => 0,
             'sheet_size' => '',
         ], $request['parameters']);
         self::assertSame(12000, $request['quantity']);
