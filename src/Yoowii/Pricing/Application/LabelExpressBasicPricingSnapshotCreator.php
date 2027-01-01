@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Yoowii\Pricing\Application;
+
+use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelDesignDistribution;
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelDimensions;
+use App\Yoowii\Pricing\Domain\PricingSnapshot;
+use App\Yoowii\Pricing\Domain\Quote\QuoteSource;
+use App\Yoowii\Pricing\Domain\Quote\QuoteTrace;
+use App\Yoowii\Sourcing\Domain\Model\SupplierProductMappingVersion;
+use App\Yoowii\Sourcing\Domain\Model\SupplierRoute;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\HandledStamp;
+
+/** Creates an immutable server-priced snapshot for the restricted basic calculator. */
+final readonly class LabelExpressBasicPricingSnapshotCreator
+{
+    public function __construct(
+        private MessageBusInterface $bus,
+        private LabelExpressBasicQuoteRequestBuilder $builder,
+        private RetailPrintPricingPolicyProvider $pricingPolicy,
+    ) {
+    }
+
+    public function create(
+        string $productCode,
+        string $definitionCode,
+        SupplierProductMappingVersion $mapping,
+        SupplierRoute $route,
+        CalculateLabelExpressBasicQuote $message,
+        \DateTimeImmutable $at,
+    ): PricingSnapshot {
+        $mappingConfiguration = $mapping->configurationMapping();
+        $yoowii = $mappingConfiguration['yoowii'] ?? null;
+        $definition = $mapping->printProductDefinition();
+        if (
+            1 !== preg_match('/^PRINT_[A-Z0-9_]+$/D', $definitionCode) ||
+            $mapping->yoowiiProductCode() !== $productCode ||
+            $route->yoowiiProductCode() !== $productCode ||
+            $mapping->supplierProduct() !== $route->supplierProduct() ||
+            'labelexpress' !== $mapping->supplierProduct()->supplier()->code() ||
+            !is_array($yoowii) || 'labelexpress_labels' !== ($yoowii['configurator_driver'] ?? null) ||
+            !$mapping->isEffectiveAt($at) || null === $mapping->publishedAt() || $mapping->publishedAt() > $at || null !== $mapping->archivedAt() ||
+            !$route->isEligibleFor($productCode, $at) ||
+            (null !== $definition && $definition->productCode() !== $definitionCode)
+        ) {
+            throw new \DomainException('Le sourcing Label Express est indisponible.');
+        }
+
+        // Record exactly the supplier fields used by the same validated builder as the handler.
+        $request = $this->builder->build(
+            new LabelDimensions($message->width, $message->height),
+            new LabelDesignDistribution($message->quantity, [$message->quantity]),
+            $message->material,
+            $message->printingType,
+            $message->shape,
+            $message->corner,
+        );
+        $handled = $this->bus->dispatch($message)->last(HandledStamp::class);
+        $result = $handled?->getResult();
+        $offers = is_array($result) ? ($result['offers'] ?? null) : null;
+        $offer = is_array($offers) && array_is_list($offers) && 1 === count($offers) ? $offers[0] : null;
+        if (
+            !is_array($result) || 'EUR' !== ($result['currency'] ?? null) ||
+            $message->quantity !== ($result['selected_quantity'] ?? null) ||
+            !is_array($offer) || $message->quantity !== ($offer['quantity'] ?? null) ||
+            !is_int($offer['total'] ?? null) || $offer['total'] < 1
+        ) {
+            throw new \RuntimeException('Le devis Label Express est indisponible.');
+        }
+
+        $price = $offer['total'];
+        $snapshot = new PricingSnapshot(
+            'print.labelexpress_basic',
+            sprintf('%s@%s', $this->pricingPolicy->get()->version(), $mapping->version()),
+            [
+                'product_code' => $definitionCode,
+                'options' => [
+                    'width' => $message->width,
+                    'height' => $message->height,
+                    'quantity' => $message->quantity,
+                    'material_type' => $message->material,
+                    'type_of_printing' => $message->printingType,
+                    'shape' => $message->shape,
+                    'corner_type' => $message->corner,
+                ],
+                'sourcing' => [
+                    'supplier_code' => 'labelexpress',
+                    'supplier_product_code' => $mapping->supplierProduct()->code(),
+                    'mapping_version' => $mapping->version(),
+                    'configurator' => 'labelexpress_labels',
+                    'provider_quantity' => $request['quantity'],
+                    'provider_parameters' => $request['parameters'],
+                ],
+            ],
+            ['total' => $price],
+            $price,
+            'EUR',
+            $at,
+            new QuoteTrace(QuoteSource::LabelExpressApi, 'labelexpress', $mapping->supplierProduct()->code(), $mapping->version(), null, bin2hex(random_bytes(16)), $at),
+        );
+
+        return $snapshot->withSourcingRoute($route->id(), $route->priority());
+    }
+}

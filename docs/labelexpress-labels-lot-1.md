@@ -62,3 +62,7 @@ Un essai local en multipart a reçu un HTTP 400 signalant le champ `thimble_radi
 
 
 En préproduction, `compose.preprod.yml` transmet `YOOWII_LABELEXPRESS_TOKEN` au service PHP depuis `/opt/yoowii/preprod/.env`. Après déploiement de la branche et configuration du secret sur le VPS, recréer le service PHP avec la procédure de déploiement habituelle pour qu'il reçoive la nouvelle variable. Ne pas afficher la configuration Compose résolue dans les journaux et ne jamais versionner le secret.
+
+## Snapshot du devis de base
+
+`LabelExpressBasicPricingSnapshotCreator` vérifie le fournisseur, le driver déclaré, la route et le mapping publié et effectif avant tout appel. Il utilise le handler Messenger de devis, puis crée un `PricingSnapshot` immuable avec la configuration client, les paramètres fournisseur validés, la quantité, le prix de vente, la version de marge et la route sélectionnée. La trace distingue `labelexpress_api`. Le snapshot ne contient ni identifiant secret ni coût fournisseur. Le stockage de ce snapshot dans `PrintQuoteStore` est couvert par un test de bout en bout avec une réponse fournisseur simulée ; aucun contrôleur, formulaire ou ajout panier ne l'utilise encore et le driver demeure désactivé.
