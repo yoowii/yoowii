@@ -22,6 +22,8 @@ services:
       YOOWII_HAPPY_CMS_MEDIA_DIR: /srv/sylius/var/happy-cms-media
       YOOWII_CMS_HOMEPAGE_ENABLED: ${YOOWII_CMS_HOMEPAGE_ENABLED:-1}
       MAILER_DSN: ${MAILER_DSN:-null://null}
+      # Label Express token stays in the VPS .env; never commit its value.
+      YOOWII_LABELEXPRESS_TOKEN: ${YOOWII_LABELEXPRESS_TOKEN:-}
       # Realisaprint API / Prescript; credentials remain in the VPS .env.
       YOOWII_REALISAPRINT_ENABLED: ${YOOWII_REALISAPRINT_ENABLED:-0}
       YOOWII_REALISAPRINT_BASE_URL: ${YOOWII_REALISAPRINT_BASE_URL:-https://www.realisaprint.com/api}

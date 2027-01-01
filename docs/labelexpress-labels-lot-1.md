@@ -60,3 +60,5 @@ Une fois l'accès autorisé et le secret configuré, `php bin/console yoowii:lab
 
 Un essai local en multipart a reçu un HTTP 400 signalant le champ `thimble_radius` lorsque celui-ci valait `0`. Avec `thimble_radius = 76`, comme dans un exemple fourni, `resolution = standard` et `resolution_value = 0`, la WebAPI a renvoyé HTTP 200 et l'adaptateur a accepté la réponse pour le devis de base. La commande complète a également réussi après démarrage de MySQL, nécessaire au bus Messenger local. Cette observation ne confirme pas les autres configurations ni les valeurs possibles des champs de résolution.
 
+
+En préproduction, `compose.preprod.yml` transmet `YOOWII_LABELEXPRESS_TOKEN` au service PHP depuis `/opt/yoowii/preprod/.env`. Après déploiement de la branche et configuration du secret sur le VPS, recréer le service PHP avec la procédure de déploiement habituelle pour qu'il reçoive la nouvelle variable. Ne pas afficher la configuration Compose résolue dans les journaux et ne jamais versionner le secret.
