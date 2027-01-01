@@ -14,7 +14,8 @@ final class LabelExpressConfiguratorTemplateTest extends TestCase
 {
     public function testTheFallbackAndThemeTemplatesCompile(): void
     {
-        $twig = new Environment(new ArrayLoader());
+        $loader = new ArrayLoader();
+        $twig = new Environment($loader);
         foreach (['path', 'form_start', 'form_errors', 'form_row', 'form_end'] as $name) {
             $twig->addFunction(new TwigFunction($name, static fn (): string => ''));
         }
@@ -22,6 +23,7 @@ final class LabelExpressConfiguratorTemplateTest extends TestCase
         foreach (['templates/shop/product/show/labelexpress_basic_configurator.html.twig', 'themes/YoowiiTheme/templates/shop/product/show/labelexpress_basic_configurator.html.twig'] as $path) {
             $contents = file_get_contents($root . '/' . $path);
             self::assertIsString($contents);
+            $loader->setTemplate($path, $contents);
             self::assertNotEmpty($twig->compileSource(new Source($contents, $path)));
         }
     }
