@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Yoowii\Pricing\UI\Http\Storefront;
+
+use PHPUnit\Framework\TestCase;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Source;
+use Twig\TwigFunction;
+
+final class LabelExpressConfiguratorTemplateTest extends TestCase
+{
+    public function testTheFallbackAndThemeTemplatesCompile(): void
+    {
+        $twig = new Environment(new ArrayLoader());
+        foreach (['path', 'form_start', 'form_errors', 'form_row', 'form_end'] as $name) {
+            $twig->addFunction(new TwigFunction($name, static fn (): string => ''));
+        }
+        $root = dirname(__DIR__, 6);
+        foreach (['templates/shop/product/show/labelexpress_basic_configurator.html.twig', 'themes/YoowiiTheme/templates/shop/product/show/labelexpress_basic_configurator.html.twig'] as $path) {
+            $contents = file_get_contents($root . '/' . $path);
+            self::assertIsString($contents);
+            self::assertNotEmpty($twig->compileSource(new Source($contents, $path)));
+        }
+    }
+}
