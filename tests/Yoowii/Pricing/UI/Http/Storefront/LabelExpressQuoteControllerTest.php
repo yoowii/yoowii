@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Yoowii\Pricing\UI\Http\Storefront;
 
+use App\Entity\Order\Order;
+use App\Entity\Order\OrderItem;
+use App\Entity\Order\OrderItemUnit;
 use App\Entity\Product\Product;
 use App\Entity\Product\ProductVariant;
 use App\Yoowii\Commerce\Domain\FulfillmentType;
@@ -24,11 +27,11 @@ use App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway;
 use App\Yoowii\Pricing\Application\LabelExpressWebApiRules;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
 use App\Yoowii\Pricing\Application\MessageHandler\CalculateLabelExpressBasicQuoteHandler;
-use App\Yoowii\Pricing\Application\Quote\PrintQuoteStore;
 use App\Yoowii\Pricing\Application\RetailPrintPricingPolicyProvider;
 use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelExpressSupplierPrice;
-use App\Yoowii\Pricing\Domain\PricingSnapshot;
+use App\Yoowii\Pricing\Infrastructure\Http\SessionPrintQuoteStore;
+use App\Yoowii\Pricing\UI\Http\Storefront\Controller\AddPrintQuoteToCartController;
 use App\Yoowii\Pricing\UI\Http\Storefront\Controller\LabelExpressQuoteController;
 use App\Yoowii\Pricing\UI\Http\Storefront\Form\LabelExpressBasicConfiguratorType;
 use App\Yoowii\Sourcing\Domain\FixedSupplierRouter;
@@ -43,8 +46,15 @@ use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\TestCase;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Model\Channel;
+use Sylius\Component\Core\Factory\CartItemFactoryInterface;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface;
+use Sylius\Component\Core\Repository\ProductVariantRepositoryInterface;
 use Sylius\Component\Currency\Context\CurrencyContextInterface;
+use Sylius\Component\Order\Context\CartContextInterface;
+use Sylius\Component\Order\Factory\OrderItemUnitFactory;
+use Sylius\Component\Order\Modifier\OrderItemQuantityModifier;
+use Sylius\Component\Order\Modifier\OrderModifier;
+use Sylius\Component\Order\Processor\OrderProcessorInterface;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Form\Extension\Csrf\CsrfExtension;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
@@ -64,7 +74,7 @@ use Symfony\Component\Validator\Validation;
 
 final class LabelExpressQuoteControllerTest extends TestCase
 {
-    public function testValidFormIssuesAnAuthoritativeSnapshot(): void
+    public function testValidFormStoresAnAuthoritativeQuoteAndAddsItToTheCart(): void
     {
         $this->exercise(true);
     }
@@ -99,15 +109,6 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $handler = new CalculateLabelExpressBasicQuoteHandler(new LabelExpressBasicQuoteService($builder, $gateway, new LabelExpressRetailPriceCalculator()), $policy, 'server-token');
         $bus = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([CalculateLabelExpressBasicQuote::class => [$handler]]))]);
         $creator = new LabelExpressBasicPricingSnapshotCreator($bus, $builder, $policy);
-        $store = $this->createMock(PrintQuoteStore::class);
-        $store->expects($validCsrf ? self::once() : self::never())->method('issue')->willReturnCallback(static function (string $variantCode, string $definitionCode, PricingSnapshot $snapshot): string {
-            self::assertSame('LABELS_VARIANT', $variantCode);
-            self::assertSame('PRINT_LABELS', $definitionCode);
-            self::assertSame(20533, $snapshot->unitPrice());
-
-            return str_repeat('a', 43);
-        });
-
         $currentChannel = new Channel();
         $product = new Product();
         $product->setCurrentLocale('fr_FR');
@@ -130,6 +131,7 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $request->setSession(new Session(new MockArraySessionStorage()));
         $stack = new RequestStack();
         $stack->push($request);
+        $store = new SessionPrintQuoteStore($stack, 900);
         $csrf = new CsrfTokenManager(null, new SessionTokenStorage($stack));
         $factory = Forms::createFormFactoryBuilder()
             ->addExtension(new HttpFoundationExtension())
@@ -141,7 +143,14 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $form = $factory->create(LabelExpressBasicConfiguratorType::class, null, ['csrf_token_id' => $csrfId]);
         $request->request->set($form->getName(), ['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED', '_token' => $csrf->getToken($validCsrf ? $csrfId : 'labelexpress_quote_LABELS_99_15')->getValue()]);
         $router = $this->createMock(UrlGeneratorInterface::class);
-        $router->method('generate')->willReturn('/product');
+        $quoteToken = null;
+        $router->method('generate')->willReturnCallback(static function (string $name, array $parameters = []) use (&$quoteToken): string {
+            if (is_string($parameters['print_quote'] ?? null)) {
+                $quoteToken = $parameters['print_quote'];
+            }
+
+            return '/product';
+        });
         $container = new Container();
         $container->set('form.factory', $factory);
         $container->set('router', $router);
@@ -152,5 +161,37 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $response = $controller('LABELS', $request, $products, $channel, $currency, $resolver, $creator, $store);
 
         self::assertSame(302, $response->getStatusCode());
+        if (!$validCsrf) {
+            self::assertNull($quoteToken);
+            self::assertSame([], $request->getSession()->get('yoowii.print_quotes', []));
+
+            return;
+        }
+        self::assertIsString($quoteToken);
+        $snapshot = $store->find($quoteToken, new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->pricingSnapshot();
+        self::assertSame(20533, $snapshot->unitPrice());
+        $variants = $this->createMock(ProductVariantRepositoryInterface::class);
+        $variants->method('findOneBy')->willReturn($variant);
+        $cart = new Order();
+        $cartContext = $this->createMock(CartContextInterface::class);
+        $cartContext->method('getCart')->willReturn($cart);
+        $item = new OrderItem();
+        $factory = $this->createMock(CartItemFactoryInterface::class);
+        $factory->method('createNew')->willReturn($item);
+        $quantity = new OrderItemQuantityModifier(new OrderItemUnitFactory(OrderItemUnit::class));
+        $processor = $this->createMock(OrderProcessorInterface::class);
+        $modifier = new OrderModifier($processor, $quantity);
+        $request->request->set('_token', $csrf->getToken('add_print_quote_' . $quoteToken)->getValue());
+        $cartController = new AddPrintQuoteToCartController();
+        $cartController->setContainer($container);
+        $cartResponse = $cartController($quoteToken, $request, $store, $variants, $cartContext, $factory, $quantity, $modifier, $entityManager, $csrf, $channel);
+
+        self::assertSame(302, $cartResponse->getStatusCode());
+        self::assertCount(1, $cart->getItems());
+        self::assertSame(1, $item->getQuantity());
+        self::assertSame(20533, $item->getUnitPrice());
+        self::assertSame($snapshot->toArray(), $item->getPricingSnapshot()?->toArray());
+        self::assertTrue($item->isImmutable());
+        self::assertSame([], $request->getSession()->get('yoowii.print_quotes', []));
     }
 }
