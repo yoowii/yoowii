@@ -21,7 +21,9 @@ final class LabelExpressBasicConfiguratorTypeTest extends TypeTestCase
         $form->submit(['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED']);
 
         self::assertTrue($form->isValid());
-        self::assertSame(12000, $form->getData()['quantity']);
+        $data = $form->getData();
+        self::assertIsArray($data);
+        self::assertSame(12000, $data['quantity']);
     }
 
     public function testClientPriceIsRejected(): void
