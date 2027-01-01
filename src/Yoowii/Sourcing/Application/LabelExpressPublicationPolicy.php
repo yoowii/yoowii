@@ -49,6 +49,7 @@ final readonly class LabelExpressPublicationPolicy
         if (!is_string($definitionCode) || 1 !== preg_match('/^PRINT_[A-Z0-9_]+$/D', $definitionCode) || (null !== $definition && !$definition->active())) {
             throw new \DomainException('La définition de configurateur doit être valide et active.');
         }
+
         try {
             $ranked = $this->router->rank($mapping->yoowiiProductCode(), $now, $routes);
         } catch (\DomainException) {
