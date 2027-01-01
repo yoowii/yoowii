@@ -80,6 +80,7 @@ final class LabelExpressQuoteController extends AbstractController
                 if (!is_string($data['extended']) || strlen($data['extended']) > 4096) {
                     throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
                 }
+
                 try {
                     $decoded = json_decode($data['extended'], true, 16, \JSON_THROW_ON_ERROR);
                 } catch (\JsonException) {
@@ -93,7 +94,7 @@ final class LabelExpressQuoteController extends AbstractController
                         throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
                     }
                 }
-                /** @var array<string, mixed> $decoded */
+                /** @var array<string, mixed> $extended */
                 $extended = $decoded;
             }
             $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null, $request->isXmlHttpRequest(), $extended);

@@ -21,6 +21,7 @@ final readonly class LabelExpressBasicQuoteService
 
     /**
      * @param array<string, mixed>|null $extended
+     *
      * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int}>}
      */
     public function quote(

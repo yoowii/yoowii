@@ -22,6 +22,7 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
 
     /**
      * @param array<string, mixed> $payload
+     *
      * @return array{quantity: int, parameters: array<string, int|string>}
      */
     public function buildFromPayload(array $payload, LabelDimensions $dimensions, LabelDesignDistribution $designs, string $material, string $printingType, string $shape, ?string $corner): array
@@ -40,9 +41,10 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
                 throw new \InvalidArgumentException('Une quantité ou orientation est invalide.');
             }
         }
-        /** @var array{mode: string|null, application: string|null, packaging: string|null, sheet_size: string|null, treatment: string|null, varnish_type: string|null, lamination_type: string|null, special_varnish: string|null, special_foil: string|null, perforation: string|null, carton_count: int|null, roll_count: int|null, core_diameter: int|null, orientation: int|null} $payload */
-        $mode = is_string($payload['mode']) ? LabelCalculatorMode::tryFrom($payload['mode']) : null;
-        if (null === $mode || LabelCalculatorMode::Basic === $mode || !in_array($payload['special_foil'], [null, 'none'], true)) {
+        /** @var array{mode: string|null, application: string|null, packaging: string|null, sheet_size: string|null, treatment: string|null, varnish_type: string|null, lamination_type: string|null, special_varnish: string|null, special_foil: string|null, perforation: string|null, carton_count: int|null, roll_count: int|null, core_diameter: int|null, orientation: int|null} $validated */
+        $validated = $payload;
+        $mode = is_string($validated['mode']) ? LabelCalculatorMode::tryFrom($validated['mode']) : null;
+        if (null === $mode || LabelCalculatorMode::Basic === $mode || !in_array($validated['special_foil'], [null, 'none'], true)) {
             throw new \InvalidArgumentException('Ce mode ou cette dorure ne sont pas disponibles.');
         }
         if (1 !== count($designs->quantities())) {
@@ -50,10 +52,26 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
         }
 
         return $this->build(
-            $mode, $dimensions, $designs, $material, $printingType, $shape, $corner,
-            $payload['application'], $payload['packaging'], $payload['sheet_size'], $payload['treatment'],
-            $payload['varnish_type'], $payload['lamination_type'], $payload['special_varnish'], $payload['special_foil'],
-            $payload['perforation'], $payload['carton_count'], $payload['roll_count'], $payload['core_diameter'], $payload['orientation'],
+            $mode,
+            $dimensions,
+            $designs,
+            $material,
+            $printingType,
+            $shape,
+            $corner,
+            $validated['application'],
+            $validated['packaging'],
+            $validated['sheet_size'],
+            $validated['treatment'],
+            $validated['varnish_type'],
+            $validated['lamination_type'],
+            $validated['special_varnish'],
+            $validated['special_foil'],
+            $validated['perforation'],
+            $validated['carton_count'],
+            $validated['roll_count'],
+            $validated['core_diameter'],
+            $validated['orientation'],
         );
     }
 
