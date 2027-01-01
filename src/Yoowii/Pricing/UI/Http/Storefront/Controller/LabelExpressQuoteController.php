@@ -19,36 +19,37 @@ use Sylius\Component\Core\Model\ChannelInterface as CoreChannelInterface;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface;
 use Sylius\Component\Currency\Context\CurrencyContextInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class LabelExpressQuoteController extends AbstractController
 {
-    /** @param ProductRepositoryInterface<Product> $products */
+    /** @param ProductRepositoryInterface<Product> $productRepository */
     #[Route('/products/{productCode}/labelexpress/quote', name: 'yoowii_shop_labelexpress_quote', requirements: ['productCode' => '[A-Za-z0-9._-]+'], methods: ['POST'])]
     public function __invoke(
         string $productCode,
         Request $request,
-        ProductRepositoryInterface $products,
-        ChannelContextInterface $channel,
-        CurrencyContextInterface $currency,
+        #[Autowire(service: 'sylius.repository.product')] ProductRepositoryInterface $productRepository,
+        ChannelContextInterface $channelContext,
+        CurrencyContextInterface $currencyContext,
         StorefrontPrintSourcingResolver $resolver,
         LabelExpressBasicPricingSnapshotCreator $creator,
         PrintQuoteStore $quoteStore,
     ): Response {
-        $currentChannel = $channel->getChannel();
+        $currentChannel = $channelContext->getChannel();
         if (!$currentChannel instanceof CoreChannelInterface) {
             throw new \LogicException('The configured channel must be a Sylius core channel.');
         }
-        $product = $products->findOneByChannelAndCode($currentChannel, $productCode);
+        $product = $productRepository->findOneByChannelAndCode($currentChannel, $productCode);
         if (!$product instanceof Product || !$product->isEnabled() || !$product->hasChannel($currentChannel) || FulfillmentType::Print !== $product->getFulfillmentType()) {
             throw $this->createNotFoundException();
         }
         $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
         try {
-            if ('EUR' !== $currency->getCurrencyCode()) {
+            if ('EUR' !== $currencyContext->getCurrencyCode()) {
                 throw new \DomainException('Ce devis est disponible uniquement en euros.');
             }
             $sourcing = $resolver->resolve($productCode, $now);
