@@ -103,7 +103,7 @@ final class LabelExpressPublicationMysqlIntegrationTest extends KernelTestCase
                 self::assertStringContainsString('autre version publiée', $exception->getMessage());
             }
             self::assertSame(2, $calls);
-            self::assertSame(1, (int) $otherDb->fetchOne('SELECT COUNT(*) FROM yoowii_supplier_product_mapping_version WHERE supplier_product_id = ? AND published_at IS NOT NULL AND active = 1', [$supplierProductId]));
+            self::assertEquals(1, $otherDb->fetchOne('SELECT COUNT(*) FROM yoowii_supplier_product_mapping_version WHERE supplier_product_id = ? AND published_at IS NOT NULL AND active = 1', [$supplierProductId]));
             self::assertNull($otherDb->fetchOne('SELECT published_at FROM yoowii_supplier_product_mapping_version WHERE id = ?', [$first->id()]));
             self::assertNotNull($otherDb->fetchOne('SELECT published_at FROM yoowii_supplier_product_mapping_version WHERE id = ?', [$second->id()]));
         } finally {
