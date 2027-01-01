@@ -86,6 +86,32 @@ final class LabelExpressExtendedQuoteRequestBuilderTest extends TestCase
         );
     }
 
+    public function testRejectsUndocumentedFoilColourRatherThanIgnoringIt(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->builder()->buildFromPayload([
+            'mode' => 'advanced', 'application' => 'auto', 'packaging' => 'thimble', 'sheet_size' => null,
+            'treatment' => 'lack', 'varnish_type' => null, 'lamination_type' => null, 'special_varnish' => 'none',
+            'special_foil' => 'foil-3d', 'perforation' => 'no', 'carton_count' => null,
+            'roll_count' => 0, 'core_diameter' => 76, 'orientation' => 0,
+        ], new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED');
+    }
+
+    public function testRejectsUnknownOptionsInsteadOfIgnoringThem(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->builder()->buildFromPayload(['mode' => 'advanced', 'price' => 1], new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED');
+    }
+
+    public function testRejectsAnOversizedLabelForTheSelectedSheet(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->builder()->build(
+            LabelCalculatorMode::Sheets, new LabelDimensions(200, 200), new LabelDesignDistribution(500, [500]),
+            'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null, null, null, '1', 'lack', null, null, 'none', 'none', null, null, null, null, null,
+        );
+    }
+
     private function builder(): LabelExpressExtendedQuoteRequestBuilder
     {
         return new LabelExpressExtendedQuoteRequestBuilder(

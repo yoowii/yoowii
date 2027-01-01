@@ -10,7 +10,8 @@
     const offers = root.querySelector('[data-label-offers]');
     const cart = root.querySelector('[data-label-cart]');
     const context = root.dataset.labelContext || '';
-    const materials = new Set(['CL_PPKS', 'CL_PPKM', 'CL_PPBKS', 'CL_PPBKM', 'CL_PPTKS']);
+    const materials = new Set(Object.values(calculatorMaterialList).flatMap(groups => groups.flatMap(group => group.list.map(item => item.key))).filter(code => !code.endsWith('24') && code !== 'WS_HOLO'));
+    let mode = 'basic';
     const selected = (name) => calculator.querySelector(`input[name="${name}"]:checked`)?.value || '';
     const textOf = (name) => {
         const input = calculator.querySelector(`input[name="${name}"]:checked`);
@@ -33,7 +34,16 @@
             ['printing', 'Impression', textOf('type_of_printing'), !!selected('type_of_printing')],
             ['shape', 'Forme', textOf('shape'), !!selected('shape')],
             ['corner', 'Coins', selected('shape') === 'CL_KWADRAT_PROSTOKAT' ? textOf('corner_type') : 'Sans objet', selected('shape') !== 'CL_KWADRAT_PROSTOKAT' || !!selected('corner_type')],
-            ['file', 'Fichier', '1 motif', true], ['application', 'Application', 'Manuelle', true], ['package', 'Emballage', 'En bobine', true],
+            ['mode', 'Calculateur', ({ basic: 'Base', advanced: 'Avancé', premium: 'Matériaux premium', sheets: 'Étiquettes en feuilles' })[mode], true],
+            ['file', 'Fichier', '1 motif', true],
+            ...(mode === 'sheets' ? [['sheet', 'Format de feuille', calculator.querySelector('#sheet-size').selectedOptions[0]?.textContent.trim() || '', true]] : [['application', 'Application', textOf('application_method'), !!selected('application_method')], ['package', 'Emballage', textOf('package'), !!selected('package')]]),
+            ...(mode !== 'basic' && mode !== 'premium' ? [['treatment', 'Ennoblissement', textOf('treatment'), !!selected('treatment')]] : []),
+            ...(mode !== 'basic' && mode !== 'premium' && selected('treatment') === 'painting' ? [['varnish_type', 'Type de vernis', textOf('treatment_painting_type'), !!selected('treatment_painting_type')]] : []),
+            ...(mode !== 'basic' && mode !== 'premium' && selected('treatment') === 'lamination' ? [['lamination_type', 'Type de lamination', textOf('treatment_lamination_type'), !!selected('treatment_lamination_type')]] : []),
+            ...(mode !== 'basic' ? [['special_varnish', 'Vernis sélectif', textOf('treatment_special_varnish'), !!selected('treatment_special_varnish')]] : []),
+            ...(mode !== 'basic' && mode !== 'sheets' ? [['perforation', 'Perforation', textOf('perforation'), !!selected('perforation')]] : []),
+            ...(mode !== 'basic' && mode !== 'sheets' && selected('application_method') === 'auto' ? [['roll_count', 'Nombre de rouleaux', value('thimble_count'), true], ['core_diameter', 'Diamètre du mandrin', `${value('thimble_radius')} mm`, true], ['orientation', 'Orientation', selected('winding_method'), true]] : []),
+            ...(mode !== 'basic' && mode !== 'sheets' && selected('package') === 'carton' ? [['carton_count', 'Nombre de boîtiers', value('carton_count'), true]] : []),
         ];
         document.dispatchEvent(new CustomEvent('yoowii:configuration-update', { detail: { context, steps: items.map(([code, label, value, complete]) => ({ code, label, value, complete, required: true })) } }));
     };
@@ -48,20 +58,61 @@
     };
     labelCalculator.prototype.addEvents = function () {
         this.setCurrentType('podstawowy');
+        const tabs = { podstawowy: 'basic', zaawansowany: 'advanced', specjalny: 'premium', arkusze: 'sheets' };
+        Object.entries(tabs).forEach(([supplierMode, yoowiiMode]) => {
+            const tab = document.getElementById(this.CALCULATOR_TYPES[supplierMode]);
+            tab.setAttribute('role', 'button'); tab.tabIndex = 0;
+            const activate = () => { mode = yoowiiMode; this.setCurrentType(supplierMode); disableUnsupported(); changed(); };
+            tab.addEventListener('click', activate);
+            tab.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); } });
+        });
         this.materialType.addEventListener('change', () => { this.calculator24h.check24h(); this.setMinQuantityPlaceholder(); this.definePrintingType(); });
     };
     const disableUnsupported = () => {
-        calculator.querySelectorAll('.type-tab:not(#type-primary)').forEach((tab) => { tab.setAttribute('aria-disabled', 'true'); tab.title = 'Disponible prochainement'; });
-        calculator.querySelectorAll('#file-quantity-2, #file-quantity-more, #application-method-auto, #carton').forEach((input) => { input.disabled = true; input.title = 'Disponible prochainement'; });
+        calculator.querySelectorAll('#file-quantity-2, #file-quantity-more, #treatment-foil-3d, #treatment-foil-3dmax').forEach((input) => { input.disabled = true; input.title = 'Disponible prochainement'; });
+        calculator.querySelector('#application-method-auto').disabled = mode === 'basic';
+        calculator.querySelector('#carton').disabled = mode === 'basic' || selected('application_method') === 'auto';
         calculator.querySelectorAll('#material_type option').forEach((option) => { if (option.value && !materials.has(option.value)) option.disabled = true; });
+        calculator.querySelectorAll('#carton_count option').forEach((option) => { if (Number(option.value) > 20) option.disabled = true; });
+        const finishSection = calculator.querySelector('#refinement-standard').closest('.line');
+        finishSection.style.display = mode === 'premium' ? 'none' : '';
+        if (mode === 'basic') {
+            ['treatment-lack', 'treatment-special-varnish-no', 'treatment-special-foil-no', 'perforation-no'].forEach(id => { calculator.querySelector(`#${id}`).checked = true; });
+        }
+        if (calculator.querySelector('input[name="type_of_printing"]:checked')?.disabled) calculator.querySelector('#printcmyk').checked = true;
     };
     const configuration = () => {
         const width = value('width'); const height = value('height'); const quantity = value('cost');
         const material = value('material_type'); const shape = selected('shape');
         const corner = shape === 'CL_KWADRAT_PROSTOKAT' ? selected('corner_type') : '';
         if (!/^\d+$/.test(width) || !/^\d+$/.test(height) || !/^\d+$/.test(quantity) || Number(width) < 20 || Number(height) < 20 || Number(width) > 1000 || Number(height) > 1000 || Math.min(Number(width), Number(height)) > 320 || Number(quantity) < 500 || Number(quantity) > 1000000) return null;
-        if (!materials.has(material) || selected('file_quantity') !== 'one' || selected('application_method') !== 'manual' || selected('package') !== 'thimble' || selected('treatment') !== 'lack' || selected('perforation') !== 'no' || (shape === 'CL_KWADRAT_PROSTOKAT' && !corner)) return null;
-        return { width, height, quantity, material, printing_type: selected('type_of_printing'), shape, corner };
+        if (!materials.has(material) || selected('file_quantity') !== 'one' || (shape === 'CL_KWADRAT_PROSTOKAT' && !corner)) return null;
+        const values = { width, height, quantity, material, printing_type: selected('type_of_printing'), shape, corner, extended: '' };
+        if (mode === 'basic') {
+            if (selected('application_method') !== 'manual' || selected('package') !== 'thimble') return null;
+            return values;
+        }
+        const sheets = mode === 'sheets';
+        const application = sheets ? null : selected('application_method');
+        const packaging = sheets ? null : selected('package');
+        const treatment = mode === 'premium' ? null : selected('treatment');
+        const automaticRoll = application === 'auto' && packaging === 'thimble';
+        if (automaticRoll && !selected('winding_method')) return null;
+        const extended = {
+            mode, application, packaging,
+            sheet_size: sheets ? String(Number(value('sheet-size')) + 1) : null,
+            treatment, varnish_type: treatment === 'painting' ? selected('treatment_painting_type') : null,
+            lamination_type: treatment === 'lamination' ? selected('treatment_lamination_type') : null,
+            special_varnish: selected('treatment_special_varnish'), special_foil: selected('treatment_special_foil'),
+            perforation: sheets ? null : selected('perforation'),
+            carton_count: packaging === 'carton' ? Number(value('carton_count')) : null,
+            roll_count: automaticRoll ? Number(value('thimble_count')) : null,
+            core_diameter: automaticRoll ? Number(value('thimble_radius')) : null,
+            orientation: automaticRoll ? Number(selected('winding_method')) : null,
+        };
+        if (extended.special_foil !== 'none') return null;
+        values.extended = JSON.stringify(extended);
+        return values;
     };
     const showOffers = (rows, selectedQuantity) => {
         offers.replaceChildren();
@@ -142,7 +193,6 @@
         calculator.querySelector('#kwadrat_prostokat').dispatchEvent(new Event('change', { bubbles: true }));
         changed();
     });
-    calculator.querySelectorAll('.type-tab:not(#type-primary)').forEach((tab) => tab.addEventListener('click', () => { message.textContent = 'Ce type de calculateur sera disponible prochainement.'; }));
     calculator.querySelector('#material_info_link')?.addEventListener('click', (event) => { event.preventDefault(); message.textContent = 'Les matériaux proposés sont affichés dans la liste.'; });
     window.addEventListener('load', summary, { once: true });
     changed();

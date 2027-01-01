@@ -22,6 +22,7 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         private MessageBusInterface $bus,
         private LabelExpressBasicQuoteRequestBuilder $builder,
         private RetailPrintPricingPolicyProvider $pricingPolicy,
+        private ?LabelExpressExtendedQuoteRequestBuilder $extendedBuilder = null,
     ) {
     }
 
@@ -63,14 +64,14 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         }
 
         // Record exactly the supplier fields used by the same validated builder as the handler.
-        $request = $this->builder->build(
-            new LabelDimensions($message->width, $message->height),
-            new LabelDesignDistribution($message->quantity, [$message->quantity]),
-            $message->material,
-            $message->printingType,
-            $message->shape,
-            $message->corner,
-        );
+        $dimensions = new LabelDimensions($message->width, $message->height);
+        $designs = new LabelDesignDistribution($message->quantity, [$message->quantity]);
+        if (null !== $message->extended && null === $this->extendedBuilder) {
+            throw new \LogicException('Le calcul étendu est indisponible.');
+        }
+        $request = null === $message->extended
+            ? $this->builder->build($dimensions, $designs, $message->material, $message->printingType, $message->shape, $message->corner)
+            : $this->extendedBuilder->buildFromPayload($message->extended, $dimensions, $designs, $message->material, $message->printingType, $message->shape, $message->corner);
         $handled = $this->bus->dispatch($message)->last(HandledStamp::class);
         $result = $handled?->getResult();
         $offers = is_array($result) ? ($result['offers'] ?? null) : null;
@@ -113,6 +114,7 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
                     'shape' => $message->shape,
                     'corner_type' => $message->corner,
                 ],
+                ...(null === $message->extended ? [] : ['label_express' => $message->extended]),
                 'sourcing' => [
                     'supplier_code' => 'labelexpress',
                     'supplier_product_code' => $mapping->supplierProduct()->code(),

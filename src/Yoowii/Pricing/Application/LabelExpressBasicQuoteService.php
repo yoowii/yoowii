@@ -15,10 +15,14 @@ final readonly class LabelExpressBasicQuoteService
         private LabelExpressBasicQuoteRequestBuilder $builder,
         private LabelExpressSupplierPriceGateway $gateway,
         private LabelExpressRetailPriceCalculator $retailCalculator,
+        private ?LabelExpressExtendedQuoteRequestBuilder $extendedBuilder = null,
     ) {
     }
 
-    /** @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int}>} */
+    /**
+     * @param array<string, mixed>|null $extended
+     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int}>}
+     */
     public function quote(
         LabelDimensions $dimensions,
         LabelDesignDistribution $designs,
@@ -29,8 +33,14 @@ final readonly class LabelExpressBasicQuoteService
         string $token,
         PrintPricingPolicy $policy,
         bool $includeQuantityOffers = false,
+        ?array $extended = null,
     ): array {
-        $request = $this->builder->build($dimensions, $designs, $material, $printingType, $shape, $corner);
+        if (null !== $extended && null === $this->extendedBuilder) {
+            throw new \LogicException('Le calcul étendu est indisponible.');
+        }
+        $request = null === $extended
+            ? $this->builder->build($dimensions, $designs, $material, $printingType, $shape, $corner)
+            : $this->extendedBuilder->buildFromPayload($extended, $dimensions, $designs, $material, $printingType, $shape, $corner);
         $quantity = $request['quantity'];
         $quantities = [$quantity];
         if ($includeQuantityOffers) {

@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[2]
 assets = root / 'public/yoowii/labelexpress'
 markup = (root / 'templates/shop/product/show/_labelexpress_supplier_form.html.twig').read_text()
 scripts = ['label-calculator-application.min.js', 'label-fields.min.js', 'label-file-list.min.js', 'label-calculator.min.js', 'label-calculator-24h.min.js', 'supplier-config.js', 'yoowii-adapter.js']
-fields = ''.join(f'<input name="quote[{name}]">' for name in ['width', 'height', 'quantity', 'material', 'printing_type', 'shape', 'corner'])
+fields = ''.join(f'<input name="quote[{name}]">' for name in ['width', 'height', 'quantity', 'material', 'printing_type', 'shape', 'corner', 'extended'])
 test = '''<script>
 window.addEventListener('error', event => { document.getElementById('result').textContent = 'ERROR ' + event.message; });
 window.addEventListener('DOMContentLoaded', async () => {
@@ -18,7 +18,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const fail = text => { throw new Error(text); };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   if (!document.querySelector('#file-quantity-2').disabled || !document.querySelector('#application-method-auto').disabled || !document.querySelector('#carton').disabled) fail('unsupported options enabled');
-  if (document.querySelector('#type-advanced').getAttribute('aria-disabled') !== 'true') fail('advanced tab enabled');
+  if (document.querySelector('#type-advanced').getAttribute('aria-disabled') === 'true') fail('advanced tab disabled');
   if (document.querySelector('#cost').min !== '500') fail('wrong minimum quantity');
   let state = null; document.addEventListener('yoowii:configuration-update', e => { state = e.detail; });
   const requests = []; window.fetch = (url, opts) => new Promise(resolve => { requests.push({ data: new FormData(document.querySelector('[data-label-quote-form]')), resolve }); });
@@ -43,6 +43,17 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (vendor.bottom > price.top || price.bottom > offers.top || offers.bottom > cart.top) fail('wrong visual order: ' + [vendor.bottom, price.top, price.bottom, offers.top, offers.bottom, cart.top].join(','));
   input('#cost', '499'); await wait(600);
   if (requests.length !== 2 || document.querySelector('[data-label-quote]').textContent || document.querySelector('[data-label-cart] form')) fail('invalid quantity was quoted');
+  input('#cost', '500');
+  for (const [tab, expected] of [['type-advanced', 'advanced'], ['type-special', 'premium'], ['type-sheets', 'sheets']]) {
+   const before = requests.length;
+   document.getElementById(tab).click();
+   await wait(600);
+   if (requests.length !== before + 1) fail('no quote for ' + expected + ': ' + document.querySelector('[data-label-message]').textContent);
+   const payload = JSON.parse(requests.at(-1).data.get('quote[extended]'));
+   if (payload.mode !== expected || payload.special_foil !== 'none') fail('incorrect configuration for ' + expected);
+   if (expected === 'sheets' && (payload.sheet_size !== '1' || payload.application !== null)) fail('incorrect A6 configuration');
+   requests.at(-1).resolve(answer(500)); await wait(10);
+  }
   document.getElementById('result').textContent = 'PASS';
  } catch (error) { document.getElementById('result').textContent = 'FAIL ' + error.message; }
 });
@@ -52,7 +63,7 @@ page = '<!doctype html><html><head>' + styles + '</head><body><pre id="result">P
 with tempfile.TemporaryDirectory() as temp:
     fixture = Path(temp) / 'fixture.html'
     fixture.write_text(page)
-    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--window-size=1280,900', '--virtual-time-budget=4000', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
+    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--window-size=1280,900', '--virtual-time-budget=7000', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
     if '<pre id="result">PASS</pre>' not in result.stdout:
         start = result.stdout.find('<pre id="result">')
         raise SystemExit('Label Express browser test failed: ' + result.stdout[start:start + 350])

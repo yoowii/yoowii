@@ -75,7 +75,28 @@ final class LabelExpressQuoteController extends AbstractController
             if (!is_array($data) || !is_int($data['width'] ?? null) || !is_int($data['height'] ?? null) || !is_int($data['quantity'] ?? null) || !is_string($data['material'] ?? null) || !is_string($data['printing_type'] ?? null) || !is_string($data['shape'] ?? null) || (!is_string($data['corner'] ?? null) && null !== ($data['corner'] ?? null))) {
                 throw new \InvalidArgumentException('Les données du configurateur sont invalides.');
             }
-            $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null, $request->isXmlHttpRequest());
+            $extended = null;
+            if (null !== ($data['extended'] ?? null) && '' !== $data['extended']) {
+                if (!is_string($data['extended']) || strlen($data['extended']) > 4096) {
+                    throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
+                }
+                try {
+                    $decoded = json_decode($data['extended'], true, 16, \JSON_THROW_ON_ERROR);
+                } catch (\JsonException) {
+                    throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
+                }
+                if (!is_array($decoded) || array_is_list($decoded)) {
+                    throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
+                }
+                foreach ($decoded as $key => $_value) {
+                    if (!is_string($key)) {
+                        throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
+                    }
+                }
+                /** @var array<string, mixed> $decoded */
+                $extended = $decoded;
+            }
+            $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null, $request->isXmlHttpRequest(), $extended);
             $priced = $creator->createWithOffers($productCode, $definitionCode, $mapping, $sourcing->route(), $message, $now);
             $snapshot = $priced['snapshot'];
             $token = $quoteStore->issue($variant->getCode(), $definitionCode, $snapshot, $now);

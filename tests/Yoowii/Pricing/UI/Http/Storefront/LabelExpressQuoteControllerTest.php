@@ -19,12 +19,14 @@ use App\Yoowii\Pricing\Application\LabelExpressBasicQuoteRequestBuilder;
 use App\Yoowii\Pricing\Application\LabelExpressBasicQuoteService;
 use App\Yoowii\Pricing\Application\LabelExpressConfigurationValidator;
 use App\Yoowii\Pricing\Application\LabelExpressFinishingValidator;
+use App\Yoowii\Pricing\Application\LabelExpressExtendedQuoteRequestBuilder;
 use App\Yoowii\Pricing\Application\LabelExpressLabelOptions;
 use App\Yoowii\Pricing\Application\LabelExpressQuoteContext;
 use App\Yoowii\Pricing\Application\LabelExpressRetailPriceCalculator;
 use App\Yoowii\Pricing\Application\LabelExpressRollValidator;
 use App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway;
 use App\Yoowii\Pricing\Application\LabelExpressWebApiRules;
+use App\Yoowii\Pricing\Application\LabelExpressWebApiSheetSize;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
 use App\Yoowii\Pricing\Application\MessageHandler\CalculateLabelExpressBasicQuoteHandler;
 use App\Yoowii\Pricing\Application\RetailPrintPricingPolicyProvider;
@@ -95,7 +97,30 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $this->exercise(false, true);
     }
 
-    private function exercise(bool $validCsrf, bool $ajax = false): void
+    public function testExtendedModesPreserveThePricedConfigurationInTheCart(): void
+    {
+        foreach (['advanced', 'premium', 'sheets'] as $mode) {
+            $this->exercise(true, true, [
+                'mode' => $mode,
+                'application' => 'sheets' === $mode ? null : 'auto',
+                'packaging' => 'sheets' === $mode ? null : 'thimble',
+                'sheet_size' => 'sheets' === $mode ? '3' : null,
+                'treatment' => 'premium' === $mode ? null : 'lack',
+                'varnish_type' => null,
+                'lamination_type' => null,
+                'special_varnish' => 'none',
+                'special_foil' => 'none',
+                'perforation' => 'sheets' === $mode ? null : 'no',
+                'carton_count' => null,
+                'roll_count' => 'sheets' === $mode ? null : 0,
+                'core_diameter' => 'sheets' === $mode ? null : 76,
+                'orientation' => 'sheets' === $mode ? null : 0,
+            ]);
+        }
+    }
+
+    /** @param array<string, mixed>|null $extended */
+    private function exercise(bool $validCsrf, bool $ajax = false, ?array $extended = null): void
     {
         $at = new \DateTimeImmutable('-1 day');
         $providerProduct = new SupplierProduct(new PrintSupplier('labelexpress', 'Label Express', SupplierIntegrationMode::Api), 'LABEL-1', 'Étiquettes');
@@ -123,9 +148,10 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $gateway->expects($validCsrf ? self::once() : self::never())->method('quote')->willReturn($supplierPrices);
         $builder = new LabelExpressBasicQuoteRequestBuilder(new LabelExpressConfigurationValidator(new LabelExpressLabelOptions()), new LabelExpressFinishingValidator(), new LabelExpressRollValidator(), new LabelExpressWebApiRules());
         $policy = new RetailPrintPricingPolicyProvider('retail-v1', 3500, 1200, 0);
-        $handler = new CalculateLabelExpressBasicQuoteHandler(new LabelExpressBasicQuoteService($builder, $gateway, new LabelExpressRetailPriceCalculator()), $policy, 'server-token');
+        $extendedBuilder = new LabelExpressExtendedQuoteRequestBuilder(new LabelExpressConfigurationValidator(new LabelExpressLabelOptions()), new LabelExpressFinishingValidator(), new LabelExpressRollValidator(), new LabelExpressWebApiRules(), new LabelExpressWebApiSheetSize());
+        $handler = new CalculateLabelExpressBasicQuoteHandler(new LabelExpressBasicQuoteService($builder, $gateway, new LabelExpressRetailPriceCalculator(), $extendedBuilder), $policy, 'server-token');
         $bus = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([CalculateLabelExpressBasicQuote::class => [$handler]]))]);
-        $creator = new LabelExpressBasicPricingSnapshotCreator($bus, $builder, $policy);
+        $creator = new LabelExpressBasicPricingSnapshotCreator($bus, $builder, $policy, $extendedBuilder);
         $currentChannel = new Channel();
         $product = new Product();
         $product->setCurrentLocale('fr_FR');
@@ -161,7 +187,7 @@ final class LabelExpressQuoteControllerTest extends TestCase
             ->getFormFactory();
         $csrfId = LabelExpressQuoteContext::csrfId('LABELS', $mapping, $route);
         $form = $factory->create(LabelExpressBasicConfiguratorType::class, null, ['csrf_token_id' => $csrfId]);
-        $request->request->set($form->getName(), ['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED', '_token' => $csrf->getToken($validCsrf ? $csrfId : 'labelexpress_quote_LABELS_99_15')->getValue()]);
+        $request->request->set($form->getName(), ['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => ($extended['mode'] ?? null) === 'premium' ? 'WS_PEARLY' : 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED', 'extended' => null === $extended ? '' : json_encode($extended, \JSON_THROW_ON_ERROR), '_token' => $csrf->getToken($validCsrf ? $csrfId : 'labelexpress_quote_LABELS_99_15')->getValue()]);
         $router = $this->createMock(UrlGeneratorInterface::class);
         $quoteToken = null;
         $router->method('generate')->willReturnCallback(static function (string $name, array $parameters = []) use (&$quoteToken): string {
@@ -208,6 +234,10 @@ final class LabelExpressQuoteControllerTest extends TestCase
         self::assertIsString($quoteToken);
         $snapshot = $store->find($quoteToken, new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->pricingSnapshot();
         self::assertSame(20533, $snapshot->unitPrice());
+        if (null !== $extended) {
+            $snapshotData = $snapshot->toArray();
+            self::assertSame($extended, $snapshotData['configuration']['label_express'] ?? null);
+        }
         $variants = $this->createMock(ProductVariantRepositoryInterface::class);
         $variants->method('findOneBy')->willReturn($variant);
         $cart = new Order();

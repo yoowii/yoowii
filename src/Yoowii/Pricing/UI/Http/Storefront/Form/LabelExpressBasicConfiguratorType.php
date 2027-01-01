@@ -8,6 +8,7 @@ use App\Yoowii\Pricing\Application\LabelExpressLabelOptions;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelCalculatorMode;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -24,12 +25,15 @@ final class LabelExpressBasicConfiguratorType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $materials = [];
-        foreach ($this->labelOptions->materials(LabelCalculatorMode::Basic) as $material) {
-            if (!in_array($material['code'], ['CL_PPKS24', 'CL_PPBKS24'], true)) {
-                $materials[$material['label']] = $material['code'];
+        foreach (LabelCalculatorMode::cases() as $mode) {
+            foreach ($this->labelOptions->materials($mode) as $material) {
+                if (!in_array($material['code'], ['CL_PPKS24', 'CL_PPBKS24', 'WS_HOLO'], true)) {
+                    $materials[$material['label']] = $material['code'];
+                }
             }
         }
         $builder
+            ->add('extended', HiddenType::class, ['required' => false])
             ->add('width', IntegerType::class, ['label' => 'Largeur (mm)', 'attr' => ['min' => 20, 'max' => 1000, 'class' => 'input input-bordered w-full'], 'constraints' => [new Assert\NotBlank(), new Assert\Range(min: 20, max: 1000)]])
             ->add('height', IntegerType::class, ['label' => 'Hauteur (mm)', 'attr' => ['min' => 20, 'max' => 1000, 'class' => 'input input-bordered w-full'], 'constraints' => [new Assert\NotBlank(), new Assert\Range(min: 20, max: 1000)]])
             ->add('quantity', IntegerType::class, ['label' => 'Quantité', 'attr' => ['min' => 500, 'max' => 1000000, 'class' => 'input input-bordered w-full'], 'constraints' => [new Assert\NotBlank(), new Assert\Range(min: 500, max: 1000000)]])

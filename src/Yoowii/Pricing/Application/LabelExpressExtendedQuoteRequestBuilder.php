@@ -20,6 +20,43 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     * @return array{quantity: int, parameters: array<string, int|string>}
+     */
+    public function buildFromPayload(array $payload, LabelDimensions $dimensions, LabelDesignDistribution $designs, string $material, string $printingType, string $shape, ?string $corner): array
+    {
+        $keys = ['mode', 'application', 'packaging', 'sheet_size', 'treatment', 'varnish_type', 'lamination_type', 'special_varnish', 'special_foil', 'perforation', 'carton_count', 'roll_count', 'core_diameter', 'orientation'];
+        if ([] !== array_diff(array_keys($payload), $keys) || [] !== array_diff($keys, array_keys($payload))) {
+            throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
+        }
+        foreach (array_slice($keys, 0, 10) as $key) {
+            if (null !== $payload[$key] && !is_string($payload[$key])) {
+                throw new \InvalidArgumentException('Une option du configurateur est invalide.');
+            }
+        }
+        foreach (array_slice($keys, 10) as $key) {
+            if (null !== $payload[$key] && !is_int($payload[$key])) {
+                throw new \InvalidArgumentException('Une quantité ou orientation est invalide.');
+            }
+        }
+        /** @var array{mode: string|null, application: string|null, packaging: string|null, sheet_size: string|null, treatment: string|null, varnish_type: string|null, lamination_type: string|null, special_varnish: string|null, special_foil: string|null, perforation: string|null, carton_count: int|null, roll_count: int|null, core_diameter: int|null, orientation: int|null} $payload */
+        $mode = is_string($payload['mode']) ? LabelCalculatorMode::tryFrom($payload['mode']) : null;
+        if (null === $mode || LabelCalculatorMode::Basic === $mode || !in_array($payload['special_foil'], [null, 'none'], true)) {
+            throw new \InvalidArgumentException('Ce mode ou cette dorure ne sont pas disponibles.');
+        }
+        if (1 !== count($designs->quantities())) {
+            throw new \InvalidArgumentException('Ce parcours accepte actuellement un seul motif.');
+        }
+
+        return $this->build(
+            $mode, $dimensions, $designs, $material, $printingType, $shape, $corner,
+            $payload['application'], $payload['packaging'], $payload['sheet_size'], $payload['treatment'],
+            $payload['varnish_type'], $payload['lamination_type'], $payload['special_varnish'], $payload['special_foil'],
+            $payload['perforation'], $payload['carton_count'], $payload['roll_count'], $payload['core_diameter'], $payload['orientation'],
+        );
+    }
+
     /** @return array{quantity: int, parameters: array<string, int|string>} */
     public function build(
         LabelCalculatorMode $mode,
@@ -47,6 +84,15 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
         $this->configurationValidator->validate($mode, $material, $designs->total(), $printingType, $shape, $corner, $application, $packaging, $sheetSize);
         $this->finishingValidator->validate($mode, $treatment, $varnishType, $laminationType, $specialVarnish, $specialFoil, $perforation);
         $this->rollValidator->validate($application, $packaging, $rollCount, $coreDiameter, $orientation);
+        if (LabelCalculatorMode::Sheets === $mode && null !== $sheetSize) {
+            $sheetDimensions = [[105, 148], [148, 210], [210, 297], [297, 420], [100, 100], [150, 150], [210, 210], [300, 300]];
+            [$sheetWidth, $sheetHeight] = $sheetDimensions[$this->sheetSizes->fromPublicCode($sheetSize)] ?? throw new \LogicException('Format de feuille indisponible.');
+            $width = $dimensions->width();
+            $height = $dimensions->height();
+            if (!(($width <= $sheetWidth && $height <= $sheetHeight) || ($width <= $sheetHeight && $height <= $sheetWidth))) {
+                throw new \InvalidArgumentException('Les dimensions de l’étiquette dépassent le format de la feuille.');
+            }
+        }
         if ('carton' === $packaging) {
             if (null === $cartonCount || $cartonCount < 0 || $cartonCount > 20) {
                 throw new \InvalidArgumentException('Le nombre de boîtiers est invalide.');
