@@ -54,11 +54,11 @@ final readonly class LabelExpressLocalDraftCreator
             throw new \DomainException('Une route ou un mapping utilise déjà le code de test : aucune donnée ne sera modifiée.');
         }
         $supplier = $this->entityManager->getRepository(PrintSupplier::class)->findOneBy(['code' => 'labelexpress']);
-        if (null !== $supplier && (!$supplier instanceof PrintSupplier || !$supplier->isActive() || !in_array($supplier->integrationMode(), [SupplierIntegrationMode::Api, SupplierIntegrationMode::Hybrid], true))) {
+        if (null !== $supplier && (!$supplier->isActive() || !in_array($supplier->integrationMode(), [SupplierIntegrationMode::Api, SupplierIntegrationMode::Hybrid], true))) {
             throw new \DomainException('Le fournisseur Label Express existant doit être actif en mode API.');
         }
         $reference = $supplier instanceof PrintSupplier ? $this->entityManager->getRepository(SupplierProduct::class)->findOneBy(['supplier' => $supplier, 'code' => self::SUPPLIER_PRODUCT]) : null;
-        if (null !== $reference && (!$reference instanceof SupplierProduct || !$reference->isActive())) {
+        if (null !== $reference && !$reference->isActive()) {
             throw new \DomainException('La référence fournisseur existante est inactive.');
         }
 
