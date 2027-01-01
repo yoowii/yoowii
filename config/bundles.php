@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     Symfony\Bundle\FrameworkBundle\FrameworkBundle::class => ['all' => true],
     Symfony\Bundle\MonologBundle\MonologBundle::class => ['all' => true],
@@ -70,10 +72,10 @@ return [
     Sylius\RefundPlugin\SyliusRefundPlugin::class => ['all' => true],
     Sylius\AdyenPlugin\SyliusAdyenPlugin::class => ['all' => true],
     CylleneDigital\SyliusAdvancedTaxonPlugin\CylleneDigitalSyliusAdvancedTaxonPlugin::class => ['all' => true],
-    Symfony\Cmf\Bundle\RoutingBundle\CmfRoutingBundle::class => ['happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
-    Presta\SitemapBundle\PrestaSitemapBundle::class => ['happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
-    EmilePerron\TinymceBundle\TinymceBundle::class => ['happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
-    Adeliom\SyliusEasyCrudPlugin\SyliusEasyCrudPlugin::class => ['happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
-    Adeliom\SyliusHappyCMSPlugin\SyliusHappyCMSPlugin::class => ['happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
+    Symfony\Cmf\Bundle\RoutingBundle\CmfRoutingBundle::class => ['dev' => true, 'happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
+    Presta\SitemapBundle\PrestaSitemapBundle::class => ['dev' => true, 'happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
+    EmilePerron\TinymceBundle\TinymceBundle::class => ['dev' => true, 'happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
+    Adeliom\SyliusEasyCrudPlugin\SyliusEasyCrudPlugin::class => ['dev' => true, 'happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
+    Adeliom\SyliusHappyCMSPlugin\SyliusHappyCMSPlugin::class => ['dev' => true, 'happy_poc' => true, 'happy_integration' => true, 'preprod' => true],
     Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true],
 ];

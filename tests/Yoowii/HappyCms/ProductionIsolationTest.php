@@ -42,11 +42,21 @@ final class ProductionIsolationTest extends TestCase
         self::assertStringNotContainsString('HappyCmsPocMigrations', $migrations);
     }
 
+    public function testDevRegistersCmsWithoutIsolatedMigrations(): void
+    {
+        $routes = $this->console('dev', 'debug:router');
+        self::assertStringContainsString('sylius_happy_cms_admin_page_builder', $routes);
+        $migrations = $this->console('dev', 'debug:config', 'doctrine_migrations');
+        self::assertStringNotContainsString('HappyCmsPocMigrations', $migrations);
+        self::assertStringNotContainsString('HappyCmsPreprodMigrations', $migrations);
+    }
+
     private function console(string $environment, string ...$arguments): string
     {
-        $process = new Process([PHP_BINARY, 'bin/console', ...$arguments, '--env=' . $environment, '--no-debug', '--no-ansi'], dirname(__DIR__, 3), [
+        $options = $environment === 'dev' ? [] : ['--no-debug'];
+        $process = new Process([\PHP_BINARY, 'bin/console', ...$arguments, '--env=' . $environment, ...$options, '--no-ansi'], dirname(__DIR__, 3), [
             'APP_ENV' => $environment,
-            'APP_DEBUG' => '0',
+            'APP_DEBUG' => $environment === 'dev' ? '1' : '0',
             'YOOWII_REDIS_DSN' => 'redis://127.0.0.1:6379',
             'YOOWII_HAPPY_CMS_MEDIA_DIR' => sys_get_temp_dir() . '/yoowii-happy-test-media',
         ]);

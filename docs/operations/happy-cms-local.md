@@ -1,5 +1,7 @@
 # Happy CMS — environnement local isolé
 
+> Archive historique : le bac à sable décrit ci-dessous a été retiré après copie de ses données vers le local standard. Utiliser [l'environnement local actuel](local-compose.md), pas les commandes historiques ci-dessous.
+
 Dans le dépôt principal, `compose.happy-local.yml` utilise le projet Docker `yoowii-happy-local`, le code monté depuis le dépôt et des volumes dédiés. Il expose uniquement `127.0.0.1:18086`. Le mode `preprod` est en debug pour faciliter le développement local ; ne pas exposer cet environnement. L'image PHP locale existante `yoowii-pr70-oembed-php:local` est utilisée par défaut ; `YOOWII_HAPPY_LOCAL_PHP_IMAGE` permet d'indiquer une image PHP compatible différente. Les dépendances du dépôt doivent correspondre à `composer.lock`.
 
 L'environnement a été initialisé avec des données de démonstration dans la base dédiée `yoowii_happy_local`. Pour le redémarrer sans réinitialiser ses données :

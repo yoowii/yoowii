@@ -12,7 +12,7 @@ Les migrations additives sont séparées pour les environnements de test CMS et 
 
 ## Recette locale à effectuer
 
-La composition est activée par défaut dans le Compose local et celui de préproduction lorsque le CMS y est chargé. Après application autorisée de la migration sur une base isolée, relancer le service PHP local avec `docker compose -p yoowii-happy-local -f compose.happy-local.yml up -d --no-deps php`. Cette commande recrée le conteneur PHP sans supprimer les volumes. Pour tester le repli, définir explicitement `YOOWII_CMS_HOMEPAGE_ENABLED=0` avant la recréation. Le réglage seul n'active pas le plugin en production et n'autorise aucun déploiement.
+La composition est activée par défaut dans le Compose local et celui de préproduction lorsque le CMS y est chargé. Pour le local courant, voir [la configuration locale](local-compose.md). Pour tester le repli, définir explicitement `YOOWII_CMS_HOMEPAGE_ENABLED=0` avant la recréation de PHP. Le réglage seul n'active pas le plugin en production et n'autorise aucun déploiement.
 
 1. Ouvrir `http://localhost:18086/fr_FR/` et relever les quatre sections Sylius, avec le flag à `0`.
 2. Activer `YOOWII_CMS_HOMEPAGE_ENABLED=1` sur le service PHP local. Ouvrir l'administration CMS avec un compte habilité et créer une page « Accueil Yoowii » pour le canal courant. Cocher uniquement la case **Composition de la homepage Yoowii** et enregistrer.
