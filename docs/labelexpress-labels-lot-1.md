@@ -72,3 +72,15 @@ En préproduction, `compose.preprod.yml` transmet `YOOWII_LABELEXPRESS_TOKEN` au
 Le driver `labelexpress_labels` propose un formulaire restreint : dimensions, quantité de 500 à 1 000 000, cinq matériaux de base, impression compatible et forme. Un seul motif, application manuelle, bobine et absence de finition sont imposés. Les options avancées, feuilles, 24 h et répartition de motifs ne sont pas encore disponibles. La forme rectangulaire nécessite le choix des coins ; ils ne s'appliquent pas aux autres formes. Les règles serveur restent obligatoires, y compris les compatibilités matériau/impression et dimensions.
 
 Le calcul POST vérifie produit, canal, devise EUR, route et mapping publiés, ainsi que le formulaire et le jeton CSRF lié aux identifiants de route et de mapping. Le snapshot issu de Messenger est stocké dans la session via `PrintQuoteStore`. Le devis affiché est en lecture seule ; le lien de modification abandonne l'affichage du devis et requiert un nouveau calcul. L'ajout au panier utilise le contrôleur existant et son jeton CSRF, qui consomme le devis en session et fige le snapshot. Le driver est disponible uniquement pour une route fournisseur éligible avec un mapping déclaré `yoowii.configurator_driver = labelexpress_labels` ; ce changement ne crée ni produit ni mapping et ne déploie rien.
+
+## Publication du mapping de base dans le back-office
+
+Créer d’abord un fournisseur actif de code `labelexpress` en mode API, une référence fournisseur active, un produit print Sylius actif doté d’une variante active et d’une définition valide, ainsi qu’une route active sans conflit de priorité reliant ce produit et cette référence. Le produit doit être affecté au canal voulu. Depuis **Mappings API**, créer ensuite le mapping en brouillon avec le même code produit et le JSON exact suivant :
+
+```json
+{"yoowii":{"configurator_driver":"labelexpress_labels"}}
+```
+
+L’action **Tester et publier** est réservée aux administrateurs et protégée par CSRF. Elle vérifie les prérequis, effectue un devis WebAPI réel de contrôle (30 × 30 mm, 12 000 étiquettes papier, sans commande) avec le token et la marge configurés côté serveur, puis publie seulement si le devis est valable. Aucun produit ou route n’est activé automatiquement. Une autre version publiée et active sur une période chevauchante est refusée : la désactiver manuellement après vérification. Les devis et commandes déjà créés gardent leur snapshot. La publication concurrente d’une même référence est sérialisée en base et revérifiée après le contrôle API. Un mapping déjà publié actif est traité de manière idempotente.
+
+La publication ne valide que le parcours de base, pas les combinaisons avancées, ni la configuration d’un canal, la livraison ou la commande fournisseur. Un refus réseau, un token absent ou un échec du contrôle fournisseur empêche la publication. La gestion du catalogue de produits/définitions et la recette navigateur restent à vérifier dans l’environnement cible ; aucun produit, route ou secret n’est créé par ce lot.

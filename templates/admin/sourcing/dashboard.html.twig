@@ -77,6 +77,7 @@
                 <a href="{{ path('yoowii_admin_sourcing_mapping_create') }}" class="btn btn-sm btn-primary">Ajouter</a>
             </div>
         </div>
+        <div class="card-body py-2 text-secondary small">Pour Label Express, « Tester et publier » effectue un devis de contrôle sans créer de commande, puis publie le mapping si les vérifications réussissent. Une route active peut alors rendre le configurateur visible.</div>
         <div class="table-responsive">
             <table class="table table-vcenter card-table">
                 <thead><tr><th>Produit Yoowii</th><th>Fournisseur</th><th>Référence</th><th>Version</th><th>Applicable</th><th>État</th><th></th></tr></thead>
@@ -88,10 +89,15 @@
                         <td><code>{{ mapping.supplierProduct.code }}</code></td>
                         <td>{{ mapping.version }}</td>
                         <td>{{ mapping.effectiveFrom|date('d/m/Y H:i') }}</td>
-                        <td><span class="badge {{ mapping.isEffectiveAt(now) ? 'bg-success-lt' : 'bg-secondary-lt' }}">{{ mapping.isEffectiveAt(now) ? 'Actif' : 'Inactif' }}</span></td>
+                        <td><span class="badge {{ mapping.publishedAt and mapping.isEffectiveAt(now) ? 'bg-success-lt' : 'bg-secondary-lt' }}">{{ mapping.publishedAt ? (mapping.isEffectiveAt(now) ? 'Publié' : 'Publié, inactif') : (mapping.isActive ? 'Brouillon' : 'Inactif') }}</span></td>
                         <td class="text-end">
                             {% if mapping.supplierProduct.supplier.code == 'realisaprint' %}
                                 <a href="{{ path('yoowii_admin_realisaprint_mapping_validation', {id: mapping.id}) }}" class="btn btn-sm btn-outline-primary">Valider / publier</a>
+                            {% elseif mapping.supplierProduct.supplier.code == 'labelexpress' and mapping.isActive and not mapping.publishedAt and not mapping.archivedAt %}
+                                <form class="d-inline" method="post" action="{{ path('yoowii_admin_labelexpress_mapping_publish', {id: mapping.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('publish_labelexpress_mapping_' ~ mapping.id) }}">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Tester et publier</button>
+                                </form>
                             {% endif %}
                             {% if mapping.isActive %}
                                 <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deactivate-mapping-{{ mapping.id }}">Désactiver</button>

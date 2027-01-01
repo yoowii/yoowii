@@ -55,7 +55,7 @@ final class SupplierProductMappingController extends AbstractController
 
                 return $this->renderFormPage($form);
             }
-            $this->addFlash('success', 'Le mapping versionné a été créé et activé.');
+            $this->addFlash('success', 'Le mapping versionné a été créé en brouillon. Publiez-le pour le rendre utilisable sur la boutique.');
 
             return $this->redirectToRoute('yoowii_admin_sourcing_dashboard');
         }
