@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Yoowii\Pricing\Application;
+
+use App\Yoowii\Pricing\Application\LabelExpressConfigurationValidator;
+use App\Yoowii\Pricing\Application\LabelExpressExtendedQuoteRequestBuilder;
+use App\Yoowii\Pricing\Application\LabelExpressFinishingValidator;
+use App\Yoowii\Pricing\Application\LabelExpressLabelOptions;
+use App\Yoowii\Pricing\Application\LabelExpressRollValidator;
+use App\Yoowii\Pricing\Application\LabelExpressWebApiRules;
+use App\Yoowii\Pricing\Application\LabelExpressWebApiSheetSize;
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelCalculatorMode;
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelDesignDistribution;
+use App\Yoowii\Pricing\Domain\LabelExpress\LabelDimensions;
+use PHPUnit\Framework\TestCase;
+
+final class LabelExpressExtendedQuoteRequestBuilderTest extends TestCase
+{
+    public function testAdvancedLaminationAndAutomaticRollsAreMapped(): void
+    {
+        $result = $this->builder()->build(
+            LabelCalculatorMode::Advanced, new LabelDimensions(30, 60), new LabelDesignDistribution(2500, [500, 500, 500, 500, 500]),
+            'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null, 'auto', 'thimble', null, 'lamination', null, 'matt-foil', 'none', 'none', 'no', null, 4, 76, 3,
+        );
+        self::assertSame(2500, $result['quantity']);
+        self::assertSame('more', $result['parameters']['file_quantity']);
+        self::assertSame(5, $result['parameters']['theme_count']);
+        self::assertSame('matt-foil', $result['parameters']['treatment_lamination_type']);
+        self::assertSame(4, $result['parameters']['thimble_count']);
+        self::assertSame(76, $result['parameters']['thimble_radius']);
+        self::assertSame(3, $result['parameters']['winding_method']);
+        self::assertSame(0, $result['parameters']['resolution_value']);
+    }
+
+    public function testPremiumMaterialAndSpecialFinishAreMapped(): void
+    {
+        $result = $this->builder()->build(
+            LabelCalculatorMode::Premium, new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]),
+            'WS_PEARLY', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED', 'manual', 'thimble', null, null, null, null, 'varnish-3d', 'none', 'no', null, null, null, null,
+        );
+        self::assertSame('WS_PEARLY', $result['parameters']['material_type']);
+        self::assertSame('varnish-3d', $result['parameters']['treatment_special_varnish']);
+        self::assertSame('lack', $result['parameters']['treatment']);
+    }
+
+    public function testPublicSheetCodesMapToDocumentedWebApiCodes(): void
+    {
+        $builder = $this->builder();
+        foreach (['1' => 0, '2' => 1, '3' => 2, '4' => 3, '5' => 4, '6' => 5, '7' => 6, '8' => 7] as $publicCode => $apiCode) {
+            $result = $builder->build(
+                LabelCalculatorMode::Sheets, new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]),
+                'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED', null, null, (string) $publicCode, 'lack', null, null, 'none', 'none', null, null, null, null, null,
+            );
+            self::assertSame($apiCode, $result['parameters']['sheet_size']);
+            self::assertSame('thimble', $result['parameters']['package']);
+            self::assertArrayNotHasKey('application_method', $result['parameters']);
+        }
+    }
+
+    public function testRejectsCartonWithAutomaticApplication(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->builder()->build(
+            LabelCalculatorMode::Advanced, new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]),
+            'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null, 'auto', 'carton', null, 'lack', null, null, 'none', 'none', 'no', 1, null, null, null,
+        );
+    }
+
+    public function testRejectsMoreThanThirtyDesigns(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->builder()->build(
+            LabelCalculatorMode::Advanced, new LabelDimensions(30, 30), new LabelDesignDistribution(620, array_fill(0, 31, 20)),
+            'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null, 'manual', 'thimble', null, 'lack', null, null, 'none', 'none', 'no', null, null, null, null,
+        );
+    }
+
+    public function testRejectsDesignsWithoutAnyLabels(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->builder()->build(
+            LabelCalculatorMode::Advanced, new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500, 0]),
+            'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null, 'manual', 'thimble', null, 'lack', null, null, 'none', 'none', 'no', null, null, null, null,
+        );
+    }
+
+    private function builder(): LabelExpressExtendedQuoteRequestBuilder
+    {
+        return new LabelExpressExtendedQuoteRequestBuilder(
+            new LabelExpressConfigurationValidator(new LabelExpressLabelOptions()),
+            new LabelExpressFinishingValidator(),
+            new LabelExpressRollValidator(),
+            new LabelExpressWebApiRules(),
+            new LabelExpressWebApiSheetSize(),
+        );
+    }
+}
