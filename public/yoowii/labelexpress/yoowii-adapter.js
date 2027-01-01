@@ -8,6 +8,7 @@
     const message = root.querySelector('[data-label-message]');
     const quote = root.querySelector('[data-label-quote]');
     const offers = root.querySelector('[data-label-offers]');
+    const cart = root.querySelector('[data-label-cart]');
     const context = root.dataset.labelContext || '';
     const materials = new Set(['CL_PPKS', 'CL_PPKM', 'CL_PPBKS', 'CL_PPBKM', 'CL_PPTKS']);
     const selected = (name) => calculator.querySelector(`input[name="${name}"]:checked`)?.value || '';
@@ -16,7 +17,7 @@
         return input?.id ? calculator.querySelector(`label[for="${input.id}"]`)?.textContent.trim() || input.value : '';
     };
     const value = (id) => calculator.querySelector(`#${id}`).value;
-    const clear = () => { quote.replaceChildren(); offers.replaceChildren(); };
+    const clear = () => { quote.replaceChildren(); offers.replaceChildren(); cart.replaceChildren(); };
     let sequence = 0;
     let pending = null;
     let timer = null;
@@ -96,6 +97,12 @@
             if (version !== sequence) return;
             if (!response.ok || typeof data.quote_html !== 'string' || data.selected_quantity !== Number(values.quantity)) throw new Error(data.error || 'Le prix ne peut pas être calculé pour le moment.');
             quote.innerHTML = data.quote_html;
+            const cartForm = quote.querySelector('.yoowii-print-quote > form');
+            if (!cartForm) throw new Error('Le devis ne peut pas être ajouté au panier.');
+            const title = document.createElement('h3');
+            title.textContent = 'Prix étiquette';
+            quote.prepend(title);
+            cart.replaceChildren(cartForm);
             showOffers(data.offers, data.selected_quantity);
             message.textContent = '';
         } catch (error) {

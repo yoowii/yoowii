@@ -30,23 +30,30 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (document.querySelector('[data-label-quote]').textContent) fail('stale quote not cleared');
   await wait(600);
   if (requests.length !== 2 || requests[1].data.get('quote[quantity]') !== '500') fail('second request');
-  const answer = quantity => ({ok:true, json:async () => ({selected_quantity:quantity, quote_html:'<span>devis '+quantity+'</span>', offers:[{quantity,total:6042},{quantity:1000,total:10000}]})});
+  const answer = quantity => ({ok:true, json:async () => ({selected_quantity:quantity, quote_html:'<div class="yoowii-print-quote"><div>devis '+quantity+'</div><form method="post" action="/panier"><input name="_token" value="test-csrf"><button>Ajouter au panier</button></form></div>', offers:[{quantity,total:6042},{quantity:1000,total:10000}]})});
   requests[1].resolve(answer(500)); await wait(10);
   requests[0].resolve(answer(12000)); await wait(10);
   if (!document.querySelector('[data-label-quote]').textContent.includes('500') || document.querySelector('[data-label-quote]').textContent.includes('12000')) fail('out of order response');
   if (!document.querySelector('[data-label-offers]').textContent.includes('Tarifs avantageux')) fail('missing offers');
+  if (document.querySelector('[data-label-cart] form input[name="_token"]')?.value !== 'test-csrf') fail('cart or csrf token missing');
+  const vendor = document.querySelector('.yoowii-label-vendor').getBoundingClientRect();
+  const price = document.querySelector('[data-label-quote]').getBoundingClientRect();
+  const offers = document.querySelector('[data-label-offers]').getBoundingClientRect();
+  const cart = document.querySelector('[data-label-cart]').getBoundingClientRect();
+  if (vendor.bottom > price.top || price.bottom > offers.top || offers.bottom > cart.top) fail('wrong visual order: ' + [vendor.bottom, price.top, price.bottom, offers.top, offers.bottom, cart.top].join(','));
   input('#cost', '499'); await wait(600);
-  if (requests.length !== 2 || document.querySelector('[data-label-quote]').textContent) fail('invalid quantity was quoted');
+  if (requests.length !== 2 || document.querySelector('[data-label-quote]').textContent || document.querySelector('[data-label-cart] form')) fail('invalid quantity was quoted');
   document.getElementById('result').textContent = 'PASS';
  } catch (error) { document.getElementById('result').textContent = 'FAIL ' + error.message; }
 });
 </script>'''
-page = '<!doctype html><html><body><pre id="result">PENDING</pre><div data-label-express data-label-context="ctx"><div class="yoowii-label-vendor">' + markup + '</div><section><p data-label-message></p><div data-label-quote></div><div data-label-offers></div></section></div><form data-label-quote-form action="/quote">' + fields + '</form>' + ''.join('<script defer src="' + html.escape((assets / name).as_uri()) + '"></script>' for name in scripts) + test + '</body></html>'
+styles = ''.join('<link rel="stylesheet" href="' + html.escape((assets / name).as_uri()) + '">' for name in ['supplier.css', 'yoowii.css'])
+page = '<!doctype html><html><head>' + styles + '</head><body><pre id="result">PENDING</pre><div data-label-express data-label-context="ctx"><div class="yoowii-label-vendor">' + markup + '</div><section class="yoowii-label-pricing"><p data-label-message></p><div data-label-quote></div><div data-label-offers></div><div data-label-cart></div></section></div><form data-label-quote-form action="/quote">' + fields + '</form>' + ''.join('<script defer src="' + html.escape((assets / name).as_uri()) + '"></script>' for name in scripts) + test + '</body></html>'
 with tempfile.TemporaryDirectory() as temp:
     fixture = Path(temp) / 'fixture.html'
     fixture.write_text(page)
-    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--virtual-time-budget=4000', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
+    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--window-size=1280,900', '--virtual-time-budget=4000', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
     if '<pre id="result">PASS</pre>' not in result.stdout:
         start = result.stdout.find('<pre id="result">')
         raise SystemExit('Label Express browser test failed: ' + result.stdout[start:start + 350])
-    print('PASS: Label Express form calculates automatically and rejects stale responses')
+    print('PASS: Label Express form displays calculator, price, offers and cart in order and rejects stale responses')

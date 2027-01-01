@@ -1,4 +1,5 @@
-.yoowii-label-vendor{min-width:0}
+.yoowii-label-vendor{display:flow-root;min-width:0}
+.yoowii-label-vendor .product-add-form{float:none;width:100%}
 .yoowii-label-vendor .type-tab[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 .yoowii-label-vendor input:disabled+label{opacity:.55;cursor:not-allowed}
 .yoowii-label-vendor #modal-form{display:none}
@@ -8,3 +9,6 @@
 .yoowii-label-pricing table{border-collapse:collapse;width:100%;margin-top:.75rem;font-size:.875rem}
 .yoowii-label-pricing th,.yoowii-label-pricing td{text-align:left;padding:.5rem;border-bottom:1px solid #ddd}
 .yoowii-label-pricing button[data-quantity]{text-decoration:underline;cursor:pointer}
+
+.yoowii-label-pricing [data-label-cart]{margin-top:1rem}
+.yoowii-label-pricing [data-label-quote] h3,.yoowii-label-pricing [data-label-offers] h3{font-weight:700}
