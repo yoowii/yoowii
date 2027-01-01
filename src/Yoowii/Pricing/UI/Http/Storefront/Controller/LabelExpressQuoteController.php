@@ -31,7 +31,8 @@ final class LabelExpressQuoteController extends AbstractController
     public function __invoke(
         string $productCode,
         Request $request,
-        #[Autowire(service: 'sylius.repository.product')] ProductRepositoryInterface $productRepository,
+        #[Autowire(service: 'sylius.repository.product')]
+        ProductRepositoryInterface $productRepository,
         ChannelContextInterface $channelContext,
         CurrencyContextInterface $currencyContext,
         StorefrontPrintSourcingResolver $resolver,
