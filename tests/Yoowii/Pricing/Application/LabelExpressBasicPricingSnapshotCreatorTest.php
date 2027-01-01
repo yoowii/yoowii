@@ -51,12 +51,18 @@ final class LabelExpressBasicPricingSnapshotCreatorTest extends TestCase
         self::assertSame(20533, $snapshot->unitPrice());
         self::assertSame(['total' => 20533], $data['price_breakdown']);
         self::assertSame('retail-v1@v1', $data['pricing_version']);
-        self::assertSame('labelexpress_api', $data['quote_trace']['source']);
-        self::assertSame('labelexpress', $data['configuration']['sourcing']['supplier_code']);
-        self::assertSame('LABEL-1', $data['configuration']['sourcing']['supplier_product_code']);
-        self::assertSame(2, $data['configuration']['sourcing']['route_priority']);
-        self::assertSame(12000, $data['configuration']['sourcing']['provider_quantity']);
-        self::assertSame(76, $data['configuration']['sourcing']['provider_parameters']['thimble_radius']);
+        $trace = $data['quote_trace'] ?? null;
+        self::assertIsArray($trace);
+        self::assertSame('labelexpress_api', $trace['source']);
+        $sourcing = $data['configuration']['sourcing'] ?? null;
+        self::assertIsArray($sourcing);
+        self::assertSame('labelexpress', $sourcing['supplier_code']);
+        self::assertSame('LABEL-1', $sourcing['supplier_product_code']);
+        self::assertSame(2, $sourcing['route_priority']);
+        self::assertSame(12000, $sourcing['provider_quantity']);
+        $parameters = $sourcing['provider_parameters'] ?? null;
+        self::assertIsArray($parameters);
+        self::assertSame(76, $parameters['thimble_radius']);
         self::assertStringNotContainsString('server-token', json_encode($data, \JSON_THROW_ON_ERROR));
 
         $request = Request::create('/');
