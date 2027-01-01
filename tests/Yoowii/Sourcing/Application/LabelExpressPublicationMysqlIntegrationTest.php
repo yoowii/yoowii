@@ -85,23 +85,37 @@ final class LabelExpressPublicationMysqlIntegrationTest extends KernelTestCase
             ]))]);
             $policy = new LabelExpressPublicationPolicy(new FixedSupplierRouter());
             $publisherB = new LabelExpressPublicationService($other, new DoctrineSupplierRouteRepository($other), $policy, $busB);
+            $nestedError = null;
+            $firstPublication = null;
+            $secondPublication = null;
             $busA = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([
-                CalculateLabelExpressBasicQuote::class => [static function () use (&$calls, $publisherB, $secondOther, $now): array {
+                CalculateLabelExpressBasicQuote::class => [static function () use (&$calls, &$nestedError, &$firstPublication, &$secondPublication, $publisherB, $secondOther, $now): array {
                     ++$calls;
-                    self::assertTrue($publisherB->publish($secondOther, $now));
-                    self::assertFalse($publisherB->publish($secondOther, $now));
+                    try {
+                        $firstPublication = $publisherB->publish($secondOther, $now);
+                        $secondPublication = $publisherB->publish($secondOther, $now);
+                    } catch (\Throwable $exception) {
+                        $nestedError = $exception;
+                    }
 
                     return ['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533]]];
                 }],
             ]))]);
             $publisherA = new LabelExpressPublicationService($em, new DoctrineSupplierRouteRepository($em), $policy, $busA);
 
+            $outerError = null;
             try {
                 $publisherA->publish($first, $now);
-                self::fail('A competing published mapping must block publication.');
-            } catch (\DomainException $exception) {
-                self::assertStringContainsString('autre version publiée', $exception->getMessage());
+            } catch (\Throwable $exception) {
+                $outerError = $exception;
             }
+            if ($nestedError instanceof \Throwable) {
+                throw $nestedError;
+            }
+            self::assertTrue($firstPublication);
+            self::assertFalse($secondPublication);
+            self::assertInstanceOf(\DomainException::class, $outerError);
+            self::assertStringContainsString('autre version publiée', $outerError->getMessage());
             self::assertSame(2, $calls);
             self::assertEquals(1, $otherDb->fetchOne('SELECT COUNT(*) FROM yoowii_supplier_product_mapping_version WHERE supplier_product_id = ? AND published_at IS NOT NULL AND active = 1', [$supplierProductId]));
             self::assertNull($otherDb->fetchOne('SELECT published_at FROM yoowii_supplier_product_mapping_version WHERE id = ?', [$first->id()]));
