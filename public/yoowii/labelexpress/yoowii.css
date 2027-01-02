@@ -83,7 +83,25 @@
 
 /* Répartition des motifs, limitée au configurateur Label Express. */
 .yoowii-label-vendor .yoowii-label-single-note,
-.yoowii-label-vendor .yoowii-label-file-note { margin: .75rem 0; color: var(--label-content); font-size: .875rem; }
+.yoowii-label-vendor .yoowii-label-file-note {
+  grid-column: 1 / -1;
+  margin: .5rem 0 0;
+  color: var(--label-content);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.yoowii-label-vendor .yoowii-label-single-note {
+  width: 100%;
+  padding: .875rem 1rem;
+  border: 1px solid var(--label-border);
+  border-radius: .5rem;
+  background: #fff;
+}
+.yoowii-label-vendor .yoowii-label-single-note strong { font-weight: 700; }
+.yoowii-label-vendor .yoowii-label-file-note {
+  color: color-mix(in srgb, var(--label-content) 70%, transparent);
+}
+.yoowii-label-vendor #section-file-list { grid-column: 1 / -1; }
 .yoowii-label-vendor #section-file-list { width: 100%; margin-top: .75rem; }
 .yoowii-label-vendor .yoowii-label-alloc-bar { display: flex; height: .4rem; overflow: hidden; border-radius: 999px; background: #e7e5ef; }
 .yoowii-label-vendor .yoowii-label-alloc-bar span { height: 100%; background: var(--label-primary); border-right: 1px solid #fff; }
