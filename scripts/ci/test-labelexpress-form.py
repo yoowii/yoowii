@@ -58,7 +58,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   basic = JSON.parse(requests.at(-1).data.get('quote[extended]'));
   if (basic.mode !== 'basic' || basic.application !== 'manual' || basic.packaging !== 'carton' || basic.carton_count !== 50) fail('basic dispenser not transmitted');
   requests.at(-1).resolve(answer(500)); await wait(10);
-  document.querySelector('#thimble').click();
+  input('#width', '120');
+  if (!document.querySelector('#thimble').checked || document.querySelector('#carton').checked) fail('oversized dispenser not reset on input');
+  input('#width', '30');
+  if (document.querySelector('#carton').classList.contains('disabled')) fail('dispenser not restored on input');
   for (const [tab, expected] of [['type-advanced', 'advanced'], ['type-special', 'premium'], ['type-sheets', 'sheets']]) {
    const before = requests.length;
    document.getElementById(tab).click();

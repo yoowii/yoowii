@@ -179,8 +179,14 @@
         const version = sequence;
         timer = setTimeout(() => calculate(version, values), 500);
     };
-    try { new labelCalculator('product-calculator'); new labelFileList('product-calculator'); disableUnsupported(); }
+    let supplierCalculator;
+    try { supplierCalculator = new labelCalculator('product-calculator'); new labelFileList('product-calculator'); disableUnsupported(); }
     catch (error) { message.textContent = 'Le configurateur ne peut pas être chargé. Veuillez réessayer.'; return; }
+    calculator.addEventListener('input', (event) => {
+        if (event.target.id === 'width' || event.target.id === 'height') {
+            supplierCalculator.calculatorApplicationInstance.setCartonAvailability(true);
+        }
+    });
     calculator.addEventListener('input', changed);
     calculator.addEventListener('change', changed);
     offers.addEventListener('click', (event) => {

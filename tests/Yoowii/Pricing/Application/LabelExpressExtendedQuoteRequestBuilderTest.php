@@ -150,6 +150,15 @@ final class LabelExpressExtendedQuoteRequestBuilderTest extends TestCase
         self::assertSame(50, $result['parameters']['carton_count']);
     }
 
+    public function testDispenserRejectsALabelAtTheSupplierSizeLimit(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->builder()->build(
+            LabelCalculatorMode::Basic, new LabelDimensions(120, 30), new LabelDesignDistribution(500, [500]),
+            'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null, 'manual', 'carton', null, null, null, null, null, null, null, 1, null, null, null,
+        );
+    }
+
     private function builder(): LabelExpressExtendedQuoteRequestBuilder
     {
         return new LabelExpressExtendedQuoteRequestBuilder(

@@ -127,6 +127,10 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
             }
         }
         if ('carton' === $packaging) {
+            // Same dispenser size constraint as the WordPress supplier form.
+            if ($dimensions->width() >= 120 || $dimensions->height() >= 120) {
+                throw new \InvalidArgumentException('Le boîtier nécessite des dimensions inférieures à 120 mm.');
+            }
             // TODO Label Express: confirm the WebAPI limit for the 1–50 dispensers offered by the supplier form.
             if (null === $cartonCount || $cartonCount < 1 || $cartonCount > 50) {
                 throw new \InvalidArgumentException('Le nombre de boîtiers est invalide.');
