@@ -17,6 +17,8 @@ const calculatorMaterialList = {
         { "key": "CL_PPBKS", "name": "Film PP blanc, colle standard" },
         { "key": "CL_PPBKM", "name": "Film PP blanc, colle forte" },
         { "key": "CL_PPTKS", "name": "Film PP transparent, colle standard" },
+        // TODO Label Express: confirm this material code in WebAPI.
+        { "key": "WS_HOLO", "name": "Film holographique, colle standard" },
         { "key": "CL_PPBKS24", "name": "Film PP blanc, colle standard (24h)" }
       ]
     }
@@ -40,7 +42,11 @@ const calculatorMaterialList = {
         { "key": "CL_PPBKSS", "name": "Film PP blanc, colle standard spéciale" },
         { "key": "CL_PPBKO", "name": "Film PP blanc, colle enlevable" },
         { "key": "CL_PPTKS", "name": "Film PP transparent, colle standard" },
+        // TODO Label Express: confirm this material code in WebAPI.
+        { "key": "WS_HOLO", "name": "Film holographique, colle standard" },
         { "key": "CL_PPSKM", "name": "Film PP argenté, colle forte" },
+        // TODO Label Express: confirm this material code in WebAPI.
+        { "key": "WS_HOLO", "name": "Film holographique, colle standard" },
         { "key": "CL_PPBKOP", "name": "Film PP blanc, colle opaque" },
         { "key": "CL_PETBKS", "name": "Film blanc PET, colle standard" }
       ]
@@ -71,7 +77,9 @@ const calculatorMaterialList = {
     {
       "name": "Matériaux d'aluminium",
       "list": [
-        { "key": "CL_PPTKS", "name": "Film PP transparent, colle standard" }
+        { "key": "CL_PPTKS", "name": "Film PP transparent, colle standard" },
+        // TODO Label Express: confirm this material code in WebAPI.
+        { "key": "WS_HOLO", "name": "Film holographique, colle standard" }
       ]
     }
   ],
@@ -94,7 +102,11 @@ const calculatorMaterialList = {
         { "key": "CL_PPBKSS", "name": "Film PP blanc, colle standard spéciale" },
         { "key": "CL_PPBKO", "name": "Film PP blanc, colle enlevable" },
         { "key": "CL_PPTKS", "name": "Film PP transparent, colle standard" },
+        // TODO Label Express: confirm this material code in WebAPI.
+        { "key": "WS_HOLO", "name": "Film holographique, colle standard" },
         { "key": "CL_PPSKM", "name": "Film PP argenté, colle forte" },
+        // TODO Label Express: confirm this material code in WebAPI.
+        { "key": "WS_HOLO", "name": "Film holographique, colle standard" },
         { "key": "CL_PPBKOP", "name": "Film PP blanc, colle opaque" },
         { "key": "CL_PETBKS", "name": "Film blanc PET, colle standard" }
       ]
@@ -123,7 +135,10 @@ const allowedMaterialValues = [
   "WS_VERGE_CREME",
   "WS_VERGE_BLANC",
   "WS_CREAM",
-  "WS_ECO"
+  "WS_ECO",
+  "WS_HOLO",
+  "CL_PPKS24",
+  "CL_PPBKS24"
 ];
 const calculatorMaterialOption = [
   { "key": "CL_PPKS", "o_cw": "0", "o_24h": "0", "o_mq": "1", "mq_value": "1" },
@@ -148,6 +163,7 @@ const calculatorMaterialOption = [
   { "key": "WS_VERGE_BLANC", "o_cw": "0", "o_24h": "0", "o_mq": "0", "mq_value": "0" },
   { "key": "WS_CREAM", "o_cw": "0", "o_24h": "0", "o_mq": "0", "mq_value": "0" },
   { "key": "WS_ECO", "o_cw": "0", "o_24h": "0", "o_mq": "0", "mq_value": "0" },
+  { "key": "WS_HOLO", "o_cw": "1", "o_24h": "0", "o_mq": "0", "mq_value": "0" },
   { "key": "CL_PPKS24", "o_cw": "0", "o_24h": "1", "o_mq": "0", "mq_value": "0" },
   { "key": "CL_PPBKS24", "o_cw": "0", "o_24h": "1", "o_mq": "0", "mq_value": "0" }
 ];

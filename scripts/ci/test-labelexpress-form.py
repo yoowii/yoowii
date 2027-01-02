@@ -20,6 +20,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (document.querySelector('#file-quantity-2').disabled || !document.querySelector('#application-method-auto').disabled || !document.querySelector('#carton').disabled) fail('unsupported options enabled');
   if (document.querySelector('#type-advanced').getAttribute('aria-disabled') === 'true') fail('advanced tab disabled');
   if (document.querySelector('#cost').min !== '1') fail('wrong minimum quantity');
+  if (!document.querySelector('#material_type option[value=CL_PPKS24]')) fail('24 h material missing');
   let state = null; document.addEventListener('yoowii:configuration-update', e => { state = e.detail; });
   const requests = []; window.fetch = (url, opts) => new Promise(resolve => { requests.push({ data: new FormData(document.querySelector('[data-label-quote-form]')), resolve }); });
   const input = (selector, value) => { const el = document.querySelector(selector); el.value = value; el.dispatchEvent(new Event('input', {bubbles:true})); };
@@ -52,6 +53,7 @@ window.addEventListener('DOMContentLoaded', async () => {
    const payload = JSON.parse(requests.at(-1).data.get('quote[extended]'));
    if (payload.mode !== expected || payload.special_foil !== 'none') fail('incorrect configuration for ' + expected);
    if (document.querySelector('#file-quantity-2').disabled || document.querySelector('#treatment-foil-3d').disabled) fail('motifs or foil disabled for ' + expected);
+   if (expected === 'premium' && !document.querySelector('#material_type option[value=WS_HOLO]')) fail('holographic material missing');
    if (expected === 'sheets' && (payload.sheet_size !== '1' || payload.application !== null)) fail('incorrect A6 configuration');
    requests.at(-1).resolve(answer(500)); await wait(10);
    if (expected === 'advanced') {
