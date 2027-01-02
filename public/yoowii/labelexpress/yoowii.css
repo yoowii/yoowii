@@ -62,16 +62,22 @@
   border-radius: .75rem; background: #fff; color: var(--label-content);
 }
 .yoowii-label-pricing [data-label-message] { margin-bottom: .75rem; }
-.yoowii-label-pricing [data-label-quote] { border-radius: .65rem; background: var(--label-soft); }
+.yoowii-label-pricing-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.yoowii-label-pricing [data-label-quote] { min-width: 0; border-radius: .65rem; background: var(--label-soft); }
+.yoowii-label-price-total { margin: .35rem 0 0; color: var(--label-primary); font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+.yoowii-label-price-unit { margin: .25rem 0 0; color: color-mix(in srgb, var(--label-content) 70%, transparent); font-size: .875rem; }
 .yoowii-label-pricing [data-label-quote]:not(:empty) { padding: 1rem; }
 .yoowii-label-pricing [data-label-quote] h3,
 .yoowii-label-pricing [data-label-offers] h3 { font-weight: 700; }
-.yoowii-label-pricing [data-label-offers] { overflow-x: auto; }
+.yoowii-label-pricing [data-label-offers] { min-width: 0; overflow-x: auto; }
 .yoowii-label-pricing table { width: 100%; margin-top: .75rem; border-collapse: collapse; font-size: .875rem; }
 .yoowii-label-pricing th,
 .yoowii-label-pricing td { text-align: left; padding: .65rem .5rem; border-bottom: 1px solid var(--label-border); }
 .yoowii-label-pricing th { background: #f7f6fa; font-weight: 700; }
-.yoowii-label-pricing button[data-quantity] { color: var(--label-primary); text-decoration: underline; cursor: pointer; }
+.yoowii-label-pricing tbody tr[data-quantity] { cursor: pointer; }
+.yoowii-label-pricing tbody tr[data-quantity]:hover { background: var(--label-soft); }
+.yoowii-label-pricing tbody tr[aria-current="true"] { background: var(--label-soft); color: var(--label-primary); font-weight: 700; }
+.yoowii-label-pricing button[data-quantity] { color: inherit; font: inherit; cursor: pointer; }
 .yoowii-label-pricing button[data-quantity]:focus-visible { outline: 2px solid var(--label-primary); outline-offset: 2px; }
 .yoowii-label-pricing [data-label-cart] { margin-top: 1rem; }
 @media (max-width: 767px) {
@@ -79,6 +85,7 @@
   .yoowii-label-vendor .input-group .line { padding: .8rem; }
   .yoowii-label-vendor .input-group .line h3 { margin-bottom: .5rem; }
   .yoowii-label-pricing { padding: .8rem; }
+  .yoowii-label-pricing-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Répartition des motifs, limitée au configurateur Label Express. */

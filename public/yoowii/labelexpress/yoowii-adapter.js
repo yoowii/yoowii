@@ -150,8 +150,14 @@
         for (const row of rows) {
             if (!Number.isSafeInteger(row.quantity) || row.quantity <= 0 || !Number.isSafeInteger(row.total) || row.total <= 0) continue;
             const tr = document.createElement('tr'); const qty = document.createElement('td');
-            if (row.quantity === selectedQuantity) { qty.textContent = String(row.quantity); tr.setAttribute('aria-current', 'true'); }
-            else { const pick = document.createElement('button'); pick.type = 'button'; pick.dataset.quantity = String(row.quantity); pick.textContent = String(row.quantity); qty.append(pick); }
+            tr.dataset.quantity = String(row.quantity);
+            const pick = document.createElement('button');
+            pick.type = 'button';
+            pick.dataset.quantity = String(row.quantity);
+            pick.textContent = row.quantity.toLocaleString('fr-FR');
+            pick.setAttribute('aria-label', `Choisir ${row.quantity.toLocaleString('fr-FR')} étiquettes`);
+            if (row.quantity === selectedQuantity) { tr.setAttribute('aria-current', 'true'); pick.setAttribute('aria-current', 'true'); }
+            qty.append(pick);
             const total = document.createElement('td'); total.textContent = `${(row.total / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
             const unit = document.createElement('td'); unit.textContent = `${(row.total / 100 / row.quantity).toLocaleString('fr-FR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} €`;
             tr.append(qty, total, unit); body.append(tr);
@@ -175,10 +181,18 @@
             quote.innerHTML = data.quote_html;
             const cartForm = quote.querySelector('.yoowii-print-quote > form');
             if (!cartForm && data.ready !== false) throw new Error('Le devis ne peut pas être ajouté au panier.');
-            const title = document.createElement('h3');
-            title.textContent = 'Prix étiquette';
-            quote.prepend(title);
             if (cartForm) cart.replaceChildren(cartForm);
+            const selectedOffer = Array.isArray(data.offers) ? data.offers.find(row => row.quantity === data.selected_quantity) : null;
+            if (!selectedOffer || !Number.isSafeInteger(selectedOffer.total) || selectedOffer.total <= 0 || data.currency !== 'EUR') throw new Error('Le prix ne peut pas être affiché.');
+            const title = document.createElement('h3');
+            title.textContent = 'Prix total (HT)';
+            const amount = document.createElement('p');
+            amount.className = 'yoowii-label-price-total';
+            amount.textContent = `${(selectedOffer.total / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € HT`;
+            const perItem = document.createElement('p');
+            perItem.className = 'yoowii-label-price-unit';
+            perItem.textContent = `Soit ${(selectedOffer.total / 100 / selectedOffer.quantity).toLocaleString('fr-FR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} € HT par pièce`;
+            quote.replaceChildren(title, amount, perItem);
             showOffers(data.offers, data.selected_quantity);
             message.textContent = data.ready === false ? 'Répartissez les quantités entre les motifs pour ajouter au panier.' : '';
         } catch (error) {
@@ -205,10 +219,12 @@
     calculator.addEventListener('input', changed);
     calculator.addEventListener('change', changed);
     offers.addEventListener('click', (event) => {
-        const button = event.target.closest('button[data-quantity]');
-        if (!button) return;
-        calculator.querySelector('#cost').value = button.dataset.quantity;
-        calculator.querySelector('#cost').dispatchEvent(new Event('input', { bubbles: true }));
+        const row = event.target.closest('tr[data-quantity]');
+        if (!row || !offers.contains(row)) return;
+        const input = calculator.querySelector('#cost');
+        if (input.value === row.dataset.quantity) return;
+        input.value = row.dataset.quantity;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     document.addEventListener('yoowii:configuration-edit', (event) => {
         if (event.detail?.context !== context) return;
