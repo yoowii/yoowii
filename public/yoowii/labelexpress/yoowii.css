@@ -80,3 +80,24 @@
   .yoowii-label-vendor .input-group .line h3 { margin-bottom: .5rem; }
   .yoowii-label-pricing { padding: .8rem; }
 }
+
+/* Répartition des motifs, limitée au configurateur Label Express. */
+.yoowii-label-vendor .yoowii-label-single-note,
+.yoowii-label-vendor .yoowii-label-file-note { margin: .75rem 0; color: var(--label-content); font-size: .875rem; }
+.yoowii-label-vendor #section-file-list { width: 100%; margin-top: .75rem; }
+.yoowii-label-vendor .yoowii-label-alloc-bar { display: flex; height: .4rem; overflow: hidden; border-radius: 999px; background: #e7e5ef; }
+.yoowii-label-vendor .yoowii-label-alloc-bar span { height: 100%; background: var(--label-primary); border-right: 1px solid #fff; }
+.yoowii-label-vendor .yoowii-label-alloc-bar span:nth-child(even) { opacity: .6; }
+.yoowii-label-vendor .yoowii-label-alloc-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.yoowii-label-vendor .yoowii-label-alloc-status { margin: 0; font-size: .875rem; font-weight: 700; }
+.yoowii-label-vendor .yoowii-label-alloc-status.is-balanced { color: #167052; }
+.yoowii-label-vendor .yoowii-label-alloc-status.is-left { color: #99500a; }
+.yoowii-label-vendor .yoowii-label-alloc-status.is-over { color: #b42318; }
+.yoowii-label-vendor #file-alloc-split { padding: .5rem .75rem; border: 1px solid var(--label-border); border-radius: .5rem; background: #fff; color: var(--label-primary); cursor: pointer; }
+.yoowii-label-vendor .yoowii-label-design-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--label-border); }
+.yoowii-label-vendor .yoowii-label-design-controls { display: flex; align-items: center; gap: .35rem; }
+.yoowii-label-vendor .yoowii-label-design-controls button { min-width: 2rem; min-height: 2.5rem; border: 1px solid var(--label-border); border-radius: .4rem; background: #fff; color: var(--label-content); cursor: pointer; }
+.yoowii-label-vendor .yoowii-label-design-controls .file-count { width: 5rem; min-height: 2.5rem; text-align: center; }
+.yoowii-label-vendor .yoowii-label-design-share { min-width: 3rem; text-align: right; font-size: .875rem; }
+.yoowii-label-vendor .yoowii-label-design-controls button:focus-visible,
+.yoowii-label-vendor #file-alloc-split:focus-visible { outline: 2px solid var(--label-primary); outline-offset: 2px; }

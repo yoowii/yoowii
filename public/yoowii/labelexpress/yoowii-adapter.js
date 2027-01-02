@@ -21,11 +21,17 @@
     const designCount = () => selected('file_quantity') === 'one' ? 1 : selected('file_quantity') === 'two' ? 2 : Number(value('theme-count'));
     const designItems = () => {
         if (designCount() === 1) return '';
-        return JSON.stringify(Array.from(calculator.querySelectorAll('#file-list .file-item')).map(item => {
+        const items = Array.from(calculator.querySelectorAll('#file-list .file-item')).map(item => {
             const name = item.querySelector('input[name^=filename]')?.value || '';
             const raw = item.querySelector('input[name^=count]')?.value.trim() || '';
             return { name, quantity: /^\d+$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : null };
-        }));
+        });
+        const total = Number(value('cost'));
+        // An invalid allocation can still receive a price preview, never a cart token.
+        if (items.some(item => item.quantity === null || item.quantity < 1 || item.quantity > total) || items.reduce((sum, item) => sum + item.quantity, 0) > total) {
+            items.forEach(item => { item.quantity = null; });
+        }
+        return JSON.stringify(items);
     };
     const clear = () => { quote.replaceChildren(); offers.replaceChildren(); cart.replaceChildren(); };
     let sequence = 0;
@@ -165,7 +171,7 @@
             quote.prepend(title);
             if (cartForm) cart.replaceChildren(cartForm);
             showOffers(data.offers, data.selected_quantity);
-            message.textContent = data.ready === false ? 'Indiquez le nom et la quantité de chaque motif pour ajouter au panier.' : '';
+            message.textContent = data.ready === false ? 'Répartissez les quantités entre les motifs pour ajouter au panier.' : '';
         } catch (error) {
             if (version !== sequence || error.name === 'AbortError') return;
             clear(); message.textContent = error.message || 'Le prix ne peut pas être calculé pour le moment.';
@@ -193,7 +199,7 @@
         const button = event.target.closest('button[data-quantity]');
         if (!button) return;
         calculator.querySelector('#cost').value = button.dataset.quantity;
-        changed();
+        calculator.querySelector('#cost').dispatchEvent(new Event('input', { bubbles: true }));
     });
     document.addEventListener('yoowii:configuration-edit', (event) => {
         if (event.detail?.context !== context) return;
