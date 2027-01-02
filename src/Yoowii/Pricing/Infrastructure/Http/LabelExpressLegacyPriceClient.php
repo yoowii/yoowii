@@ -207,7 +207,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
                 if (strlen($body) > 131072) {
                     return null;
                 }
-                $data = json_decode($body, true, 32, \\JSON_THROW_ON_ERROR);
+                $data = json_decode($body, true, 32, \JSON_THROW_ON_ERROR);
                 if (is_array($data) && 'csrf_mismatch' === ($data['code'] ?? null) && 0 === $attempt) {
                     $this->cache?->deleteItem(self::SESSION_CACHE_KEY);
                     $session = $this->publicSession();
@@ -218,7 +218,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
                 }
                 break;
             }
-        } catch (\\Throwable) {
+        } catch (\Throwable) {
             return null;
         }
 
@@ -264,10 +264,10 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
                 break;
             }
         }
-        $document = new \\DOMDocument();
+        $document = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);
         try {
-            $loaded = $document->loadHTML($html, \\LIBXML_NONET);
+            $loaded = $document->loadHTML($html, \LIBXML_NONET);
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);
