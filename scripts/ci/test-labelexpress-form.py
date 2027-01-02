@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', async () => {
  try {
   const fail = text => { throw new Error(text); };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  if (document.querySelector('#file-quantity-2').disabled || !document.querySelector('#application-method-auto').disabled || !document.querySelector('#carton').disabled) fail('unsupported options enabled');
+  if (document.querySelector('#file-quantity-2').disabled || document.querySelector('#application-method-auto').disabled || document.querySelector('#carton').disabled) fail('basic options disabled');
   if (document.querySelector('#type-advanced').getAttribute('aria-disabled') === 'true') fail('advanced tab disabled');
   if (document.querySelector('#cost').min !== '1') fail('wrong minimum quantity');
   if (!document.querySelector('#material_type option[value=CL_PPKS24]')) fail('24 h material missing');
@@ -45,6 +45,20 @@ window.addEventListener('DOMContentLoaded', async () => {
   input('#cost', '0'); await wait(600);
   if (requests.length !== 2 || document.querySelector('[data-label-quote]').textContent || document.querySelector('[data-label-cart] form')) fail('invalid quantity was quoted');
   input('#cost', '500');
+  document.querySelector('#application-method-auto').click();
+  await wait(600);
+  let basic = JSON.parse(requests.at(-1).data.get('quote[extended]'));
+  if (basic.mode !== 'basic' || basic.application !== 'auto' || basic.packaging !== 'thimble' || basic.core_diameter !== 76) fail('basic automatic application not transmitted');
+  requests.at(-1).resolve(answer(500)); await wait(10);
+  document.querySelector('#application-method-manual').click();
+  document.querySelector('#carton').click();
+  document.querySelector('#carton_count').value = '50';
+  document.querySelector('#carton_count').dispatchEvent(new Event('change', {bubbles:true}));
+  await wait(600);
+  basic = JSON.parse(requests.at(-1).data.get('quote[extended]'));
+  if (basic.mode !== 'basic' || basic.application !== 'manual' || basic.packaging !== 'carton' || basic.carton_count !== 50) fail('basic dispenser not transmitted');
+  requests.at(-1).resolve(answer(500)); await wait(10);
+  document.querySelector('#thimble').click();
   for (const [tab, expected] of [['type-advanced', 'advanced'], ['type-special', 'premium'], ['type-sheets', 'sheets']]) {
    const before = requests.length;
    document.getElementById(tab).click();

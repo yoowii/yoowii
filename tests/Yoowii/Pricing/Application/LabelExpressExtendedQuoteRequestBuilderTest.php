@@ -123,6 +123,33 @@ final class LabelExpressExtendedQuoteRequestBuilderTest extends TestCase
         );
     }
 
+    public function testBasicApplicationAndDispenserAreMapped(): void
+    {
+        $base = [
+            'mode' => 'basic', 'application' => 'auto', 'packaging' => 'thimble', 'sheet_size' => null,
+            'treatment' => null, 'varnish_type' => null, 'lamination_type' => null, 'special_varnish' => null,
+            'special_foil' => null, 'perforation' => null, 'carton_count' => null,
+            'roll_count' => 4, 'core_diameter' => 76, 'orientation' => 3,
+        ];
+        $dimensions = new LabelDimensions(30, 30);
+        $designs = new LabelDesignDistribution(500, [500]);
+        $result = $this->builder()->buildFromPayload($base, $dimensions, $designs, 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED');
+        self::assertSame('auto', $result['parameters']['application_method']);
+        self::assertSame(4, $result['parameters']['thimble_count']);
+        self::assertSame(3, $result['parameters']['winding_method']);
+
+        $base['application'] = 'manual';
+        $base['packaging'] = 'carton';
+        $base['carton_count'] = 50;
+        $base['roll_count'] = null;
+        $base['core_diameter'] = null;
+        $base['orientation'] = null;
+        $result = $this->builder()->buildFromPayload($base, $dimensions, $designs, 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED');
+        self::assertSame('manual', $result['parameters']['application_method']);
+        self::assertSame('carton', $result['parameters']['package']);
+        self::assertSame(50, $result['parameters']['carton_count']);
+    }
+
     private function builder(): LabelExpressExtendedQuoteRequestBuilder
     {
         return new LabelExpressExtendedQuoteRequestBuilder(

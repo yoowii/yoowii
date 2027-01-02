@@ -52,8 +52,8 @@
             ...(mode !== 'basic' && mode !== 'premium' && selected('treatment') === 'lamination' ? [['lamination_type', 'Type de lamination', textOf('treatment_lamination_type'), !!selected('treatment_lamination_type')]] : []),
             ...(mode !== 'basic' ? [['special_varnish', 'Vernis sélectif', textOf('treatment_special_varnish'), !!selected('treatment_special_varnish')]] : []),
             ...(mode !== 'basic' && mode !== 'sheets' ? [['perforation', 'Perforation', textOf('perforation'), !!selected('perforation')]] : []),
-            ...(mode !== 'basic' && mode !== 'sheets' && selected('application_method') === 'auto' ? [['roll_count', 'Nombre de rouleaux', value('thimble_count'), true], ['core_diameter', 'Diamètre du mandrin', `${value('thimble_radius')} mm`, true], ['orientation', 'Orientation', selected('winding_method'), true]] : []),
-            ...(mode !== 'basic' && mode !== 'sheets' && selected('package') === 'carton' ? [['carton_count', 'Nombre de boîtiers', value('carton_count'), true]] : []),
+            ...(mode !== 'sheets' && selected('application_method') === 'auto' ? [['roll_count', 'Nombre de rouleaux', value('thimble_count'), true], ['core_diameter', 'Diamètre du mandrin', `${value('thimble_radius')} mm`, true], ['orientation', 'Orientation', selected('winding_method'), true]] : []),
+            ...(mode !== 'sheets' && selected('package') === 'carton' ? [['carton_count', 'Nombre de boîtiers', value('carton_count'), true]] : []),
         ];
         document.dispatchEvent(new CustomEvent('yoowii:configuration-update', { detail: { context, steps: items.map(([code, label, value, complete]) => ({ code, label, value, complete, required: true })) } }));
     };
@@ -80,10 +80,9 @@
         this.materialType.addEventListener('change', () => { this.calculator24h.check24h(); this.setMinQuantityPlaceholder(); this.definePrintingType(); });
     };
     const disableUnsupported = () => {
-        calculator.querySelector('#application-method-auto').disabled = mode === 'basic';
-        calculator.querySelector('#carton').disabled = mode === 'basic' || selected('application_method') === 'auto';
+        calculator.querySelector('#application-method-auto').disabled = false;
+        calculator.querySelector('#carton').disabled = selected('application_method') === 'auto';
         calculator.querySelectorAll('#material_type option').forEach((option) => { if (option.value && !materials.has(option.value)) option.disabled = true; });
-        calculator.querySelectorAll('#carton_count option').forEach((option) => { if (Number(option.value) > 20) option.disabled = true; });
         const finishSection = calculator.querySelector('#refinement-standard').closest('.line');
         finishSection.style.display = mode === 'premium' ? 'none' : '';
         if (mode === 'basic') {
@@ -102,14 +101,10 @@
         const designs = designItems();
         if (count > 1 && JSON.parse(designs).length !== count) return null;
         const values = { width, height, quantity, material, printing_type: selected('type_of_printing'), shape, corner, extended: '', designs };
-        if (mode === 'basic') {
-            if (selected('application_method') !== 'manual' || selected('package') !== 'thimble') return null;
-            return values;
-        }
         const sheets = mode === 'sheets';
         const application = sheets ? null : selected('application_method');
         const packaging = sheets ? null : selected('package');
-        const treatment = mode === 'premium' ? null : selected('treatment');
+        const treatment = mode === 'premium' || mode === 'basic' ? null : selected('treatment');
         const automaticRoll = application === 'auto' && packaging === 'thimble';
         if (automaticRoll && !selected('winding_method')) return null;
         const extended = {
@@ -117,8 +112,8 @@
             sheet_size: sheets ? String(Number(value('sheet-size')) + 1) : null,
             treatment, varnish_type: treatment === 'painting' ? selected('treatment_painting_type') : null,
             lamination_type: treatment === 'lamination' ? selected('treatment_lamination_type') : null,
-            special_varnish: selected('treatment_special_varnish'), special_foil: selected('treatment_special_foil'),
-            perforation: sheets ? null : selected('perforation'),
+            special_varnish: mode === 'basic' ? null : selected('treatment_special_varnish'), special_foil: mode === 'basic' ? null : selected('treatment_special_foil'),
+            perforation: sheets || mode === 'basic' ? null : selected('perforation'),
             carton_count: packaging === 'carton' ? Number(value('carton_count')) : null,
             roll_count: automaticRoll ? Number(value('thimble_count')) : null,
             core_diameter: automaticRoll ? Number(value('thimble_radius')) : null,

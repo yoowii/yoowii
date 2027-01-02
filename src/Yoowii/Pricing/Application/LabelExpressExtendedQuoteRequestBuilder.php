@@ -50,7 +50,7 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
         /** @var array{mode: string|null, application: string|null, packaging: string|null, sheet_size: string|null, treatment: string|null, varnish_type: string|null, lamination_type: string|null, special_varnish: string|null, special_foil: string|null, perforation: string|null, carton_count: int|null, roll_count: int|null, core_diameter: int|null, orientation: int|null} $validated */
         $validated = $payload;
         $mode = is_string($validated['mode']) ? LabelCalculatorMode::tryFrom($validated['mode']) : null;
-        if (null === $mode || LabelCalculatorMode::Basic === $mode) {
+        if (null === $mode) {
             throw new \InvalidArgumentException('Ce mode ou cette dorure ne sont pas disponibles.');
         }
 
@@ -127,7 +127,8 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
             }
         }
         if ('carton' === $packaging) {
-            if (null === $cartonCount || $cartonCount < 0 || $cartonCount > 20) {
+            // TODO Label Express: confirm the WebAPI limit for the 1–50 dispensers offered by the supplier form.
+            if (null === $cartonCount || $cartonCount < 1 || $cartonCount > 50) {
                 throw new \InvalidArgumentException('Le nombre de boîtiers est invalide.');
             }
         } elseif (null !== $cartonCount) {
