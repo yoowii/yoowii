@@ -68,13 +68,13 @@ final class LabelExpressExtendedQuoteRequestBuilderTest extends TestCase
         );
     }
 
-    public function testRejectsMoreThanThirtyDesigns(): void
+    public function testPassesFiftyDesigns(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->builder()->build(
-            LabelCalculatorMode::Advanced, new LabelDimensions(30, 30), new LabelDesignDistribution(620, array_fill(0, 31, 20)),
+        $result = $this->builder()->build(
+            LabelCalculatorMode::Advanced, new LabelDimensions(30, 30), new LabelDesignDistribution(1000, array_fill(0, 50, 20)),
             'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null, 'manual', 'thimble', null, 'lack', null, null, 'none', 'none', 'no', null, null, null, null,
         );
+        self::assertSame(50, $result['parameters']['theme_count']);
     }
 
     public function testRejectsDesignsWithoutAnyLabels(): void
@@ -95,6 +95,17 @@ final class LabelExpressExtendedQuoteRequestBuilderTest extends TestCase
             'special_foil' => 'foil-3d', 'perforation' => 'no', 'carton_count' => null,
             'roll_count' => 0, 'core_diameter' => 76, 'orientation' => 0,
         ], new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED');
+    }
+
+    public function testFoilColourIsPassedToTheSupplier(): void
+    {
+        $result = $this->builder()->buildFromPayload([
+            'mode' => 'advanced', 'application' => 'auto', 'packaging' => 'thimble', 'sheet_size' => null,
+            'treatment' => 'lack', 'varnish_type' => null, 'lamination_type' => null, 'special_varnish' => 'none',
+            'special_foil' => 'foil-3d', 'foil_color' => 'silver-foil-3d', 'perforation' => 'no', 'carton_count' => null,
+            'roll_count' => 0, 'core_diameter' => 76, 'orientation' => 0,
+        ], new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED');
+        self::assertSame('silver-foil-3d', $result['parameters']['treatment_foil_3d_color']);
     }
 
     public function testRejectsUnknownOptionsInsteadOfIgnoringThem(): void

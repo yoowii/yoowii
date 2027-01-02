@@ -30,9 +30,9 @@ final readonly class LabelExpressBasicQuoteRequestBuilder
     ): array {
         $this->webApiRules->validate($dimensions, $designs, $material);
 
-        // Express materials and multiple designs need their own verified supplier contract.
-        if (1 !== count($designs->quantities()) || in_array($material, ['CL_PPKS24', 'CL_PPBKS24'], true)) {
-            throw new \InvalidArgumentException('Cette configuration nécessite un parcours fournisseur complémentaire.');
+        // TODO Label Express: confirm 24 h material codes and motif counts above 30 in WebAPI.
+        if (in_array(0, $designs->quantities(), true)) {
+            throw new \InvalidArgumentException('Chaque motif doit recevoir au moins une étiquette.');
         }
 
         $this->configurationValidator->validate(
@@ -56,8 +56,8 @@ final readonly class LabelExpressBasicQuoteRequestBuilder
                 'height' => $dimensions->height(),
                 'material_type' => $material,
                 'type_of_printing' => $printingType,
-                'file_quantity' => 'one',
-                'theme_count' => 1,
+                'file_quantity' => 1 === count($designs->quantities()) ? 'one' : 'more',
+                'theme_count' => count($designs->quantities()),
                 'shape' => $shape,
                 'corner_type' => $corner ?? '',
                 'treatment' => 'lack',

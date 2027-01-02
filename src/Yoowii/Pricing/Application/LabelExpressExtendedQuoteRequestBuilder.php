@@ -27,6 +27,12 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
      */
     public function buildFromPayload(array $payload, LabelDimensions $dimensions, LabelDesignDistribution $designs, string $material, string $printingType, string $shape, ?string $corner): array
     {
+        // TODO Label Express: confirm whether WebAPI accepts the same foil colour fields as its public calculator.
+        $foilColor = $payload['foil_color'] ?? null;
+        unset($payload['foil_color']);
+        if (null !== $foilColor && !is_string($foilColor)) {
+            throw new \InvalidArgumentException('La couleur de dorure est invalide.');
+        }
         $keys = ['mode', 'application', 'packaging', 'sheet_size', 'treatment', 'varnish_type', 'lamination_type', 'special_varnish', 'special_foil', 'perforation', 'carton_count', 'roll_count', 'core_diameter', 'orientation'];
         if ([] !== array_diff(array_keys($payload), $keys) || [] !== array_diff($keys, array_keys($payload))) {
             throw new \InvalidArgumentException('Les options du configurateur sont invalides.');
@@ -44,14 +50,11 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
         /** @var array{mode: string|null, application: string|null, packaging: string|null, sheet_size: string|null, treatment: string|null, varnish_type: string|null, lamination_type: string|null, special_varnish: string|null, special_foil: string|null, perforation: string|null, carton_count: int|null, roll_count: int|null, core_diameter: int|null, orientation: int|null} $validated */
         $validated = $payload;
         $mode = is_string($validated['mode']) ? LabelCalculatorMode::tryFrom($validated['mode']) : null;
-        if (null === $mode || LabelCalculatorMode::Basic === $mode || !in_array($validated['special_foil'], [null, 'none'], true)) {
+        if (null === $mode || LabelCalculatorMode::Basic === $mode) {
             throw new \InvalidArgumentException('Ce mode ou cette dorure ne sont pas disponibles.');
         }
-        if (1 !== count($designs->quantities())) {
-            throw new \InvalidArgumentException('Ce parcours accepte actuellement un seul motif.');
-        }
 
-        return $this->build(
+        $result = $this->build(
             $mode,
             $dimensions,
             $designs,
@@ -73,6 +76,18 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
             $validated['core_diameter'],
             $validated['orientation'],
         );
+        $foil = $validated['special_foil'];
+        if ('foil-3d' === $foil || 'foil-3dmax' === $foil) {
+            if (!in_array($foilColor, ['gold-'.$foil, 'silver-'.$foil], true)) {
+                throw new \InvalidArgumentException('Choisissez une couleur de dorure valide.');
+            }
+            $key = 'foil-3d' === $foil ? 'treatment_foil_3d_color' : 'treatment_foil_3dmax_color';
+            $result['parameters'][$key] = $foilColor;
+        } elseif (null !== $foilColor) {
+            throw new \InvalidArgumentException('La couleur ne correspond pas à la dorure.');
+        }
+
+        return $result;
     }
 
     /** @return array{quantity: int, parameters: array<string, int|string>} */

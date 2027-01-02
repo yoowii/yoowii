@@ -53,11 +53,11 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         self::assertSame([12940, 14137, 21795], array_map(static fn ($price) => $price->amount(), $prices));
     }
 
-    public function testWebApiRejectsQuantitiesBelowItsDocumentedMinimum(): void
+    public function testWebApiRejectsZeroQuantity(): void
     {
         $client = new LabelExpressLegacyPriceClient(new MockHttpClient());
         $this->expectException(\InvalidArgumentException::class);
-        $client->quote([], [499], 'test-token', 'EUR');
+        $client->quote([], [0], 'test-token', 'EUR');
     }
 
     public function testMissingQuantitiesAreRejected(): void

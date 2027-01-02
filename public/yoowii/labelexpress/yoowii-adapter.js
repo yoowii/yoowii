@@ -10,7 +10,7 @@
     const offers = root.querySelector('[data-label-offers]');
     const cart = root.querySelector('[data-label-cart]');
     const context = root.dataset.labelContext || '';
-    const materials = new Set(Object.values(calculatorMaterialList).flatMap(groups => groups.flatMap(group => group.list.map(item => item.key))).filter(code => !code.endsWith('24') && code !== 'WS_HOLO'));
+    const materials = new Set(Object.values(calculatorMaterialList).flatMap(groups => groups.flatMap(group => group.list.map(item => item.key))));
     let mode = 'basic';
     const selected = (name) => calculator.querySelector(`input[name="${name}"]:checked`)?.value || '';
     const textOf = (name) => {
@@ -18,6 +18,15 @@
         return input?.id ? calculator.querySelector(`label[for="${input.id}"]`)?.textContent.trim() || input.value : '';
     };
     const value = (id) => calculator.querySelector(`#${id}`).value;
+    const designCount = () => selected('file_quantity') === 'one' ? 1 : selected('file_quantity') === 'two' ? 2 : Number(value('theme-count'));
+    const designItems = () => {
+        if (designCount() === 1) return '';
+        return JSON.stringify(Array.from(calculator.querySelectorAll('#file-list .file-item')).map(item => {
+            const name = item.querySelector('input[name^=filename]')?.value || '';
+            const raw = item.querySelector('input[name^=count]')?.value.trim() || '';
+            return { name, quantity: /^\d+$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : null };
+        }));
+    };
     const clear = () => { quote.replaceChildren(); offers.replaceChildren(); cart.replaceChildren(); };
     let sequence = 0;
     let pending = null;
@@ -26,7 +35,7 @@
         const material = calculator.querySelector('#material_type');
         const width = value('width'); const height = value('height'); const quantity = value('cost');
         const dimensionsValid = /^\d+$/.test(width) && /^\d+$/.test(height) && Number(width) >= 20 && Number(height) >= 20 && Number(width) <= 1000 && Number(height) <= 1000 && Math.min(Number(width), Number(height)) <= 320;
-        const quantityValid = /^\d+$/.test(quantity) && Number(quantity) >= 500 && Number(quantity) <= 1000000;
+        const quantityValid = /^\d+$/.test(quantity) && Number(quantity) >= 1 && Number(quantity) <= 1000000;
         const items = [
             ['dimensions', 'Dimensions', width && height ? `${width} × ${height} mm` : '', dimensionsValid],
             ['quantity', 'Quantité', quantity ? `${quantity} exemplaires` : '', quantityValid],
@@ -35,7 +44,8 @@
             ['shape', 'Forme', textOf('shape'), !!selected('shape')],
             ['corner', 'Coins', selected('shape') === 'CL_KWADRAT_PROSTOKAT' ? textOf('corner_type') : 'Sans objet', selected('shape') !== 'CL_KWADRAT_PROSTOKAT' || !!selected('corner_type')],
             ['mode', 'Calculateur', ({ basic: 'Base', advanced: 'Avancé', premium: 'Matériaux premium', sheets: 'Étiquettes en feuilles' })[mode], true],
-            ['file', 'Fichier', '1 motif', true],
+            ['file', 'Fichiers', `${designCount()} motif${designCount() > 1 ? 's' : ''}`, true],
+            ...(mode !== 'basic' && selected('treatment_special_foil') !== 'none' ? [['foil', 'Dorure', `${textOf('treatment_special_foil')} ${textOf(selected('treatment_special_foil') === 'foil-3d' ? 'treatment_foil_3d_color' : 'treatment_foil_3dmax_color')}`, true]] : []),
             ...(mode === 'sheets' ? [['sheet', 'Format de feuille', calculator.querySelector('#sheet-size').selectedOptions[0]?.textContent.trim() || '', true]] : [['application', 'Application', textOf('application_method'), !!selected('application_method')], ['package', 'Emballage', textOf('package'), !!selected('package')]]),
             ...(mode !== 'basic' && mode !== 'premium' ? [['treatment', 'Ennoblissement', textOf('treatment'), !!selected('treatment')]] : []),
             ...(mode !== 'basic' && mode !== 'premium' && selected('treatment') === 'painting' ? [['varnish_type', 'Type de vernis', textOf('treatment_painting_type'), !!selected('treatment_painting_type')]] : []),
@@ -51,7 +61,8 @@
     labelCalculator.prototype.resetPrice = function () {};
     labelCalculator.prototype.setMinQuantityPlaceholder = function () {
         const input = this.container.querySelector('#cost');
-        input.min = '500'; input.placeholder = 'min. 500';
+        // TODO Label Express: confirm WebAPI quantities below 500 for eligible materials.
+        input.min = '1'; input.placeholder = 'min. 1';
     };
     labelCalculator.prototype.addShapeEvent = function () {
         this.container.querySelectorAll('input[name="shape"]').forEach((input) => input.addEventListener('change', () => this.changeShape(input.value)));
@@ -69,7 +80,6 @@
         this.materialType.addEventListener('change', () => { this.calculator24h.check24h(); this.setMinQuantityPlaceholder(); this.definePrintingType(); });
     };
     const disableUnsupported = () => {
-        calculator.querySelectorAll('#file-quantity-2, #file-quantity-more, #treatment-foil-3d, #treatment-foil-3dmax').forEach((input) => { input.disabled = true; input.title = 'Disponible prochainement'; });
         calculator.querySelector('#application-method-auto').disabled = mode === 'basic';
         calculator.querySelector('#carton').disabled = mode === 'basic' || selected('application_method') === 'auto';
         calculator.querySelectorAll('#material_type option').forEach((option) => { if (option.value && !materials.has(option.value)) option.disabled = true; });
@@ -85,9 +95,13 @@
         const width = value('width'); const height = value('height'); const quantity = value('cost');
         const material = value('material_type'); const shape = selected('shape');
         const corner = shape === 'CL_KWADRAT_PROSTOKAT' ? selected('corner_type') : '';
-        if (!/^\d+$/.test(width) || !/^\d+$/.test(height) || !/^\d+$/.test(quantity) || Number(width) < 20 || Number(height) < 20 || Number(width) > 1000 || Number(height) > 1000 || Math.min(Number(width), Number(height)) > 320 || Number(quantity) < 500 || Number(quantity) > 1000000) return null;
-        if (!materials.has(material) || selected('file_quantity') !== 'one' || (shape === 'CL_KWADRAT_PROSTOKAT' && !corner)) return null;
-        const values = { width, height, quantity, material, printing_type: selected('type_of_printing'), shape, corner, extended: '' };
+        if (!/^\d+$/.test(width) || !/^\d+$/.test(height) || !/^\d+$/.test(quantity) || Number(width) < 20 || Number(height) < 20 || Number(width) > 1000 || Number(height) > 1000 || Math.min(Number(width), Number(height)) > 320 || Number(quantity) < 1 || Number(quantity) > 1000000) return null;
+        if (!materials.has(material) || (shape === 'CL_KWADRAT_PROSTOKAT' && !corner)) return null;
+        const count = designCount();
+        if (!Number.isInteger(count) || count < 1 || count > 50 || count > Number(quantity)) return null;
+        const designs = designItems();
+        if (count > 1 && JSON.parse(designs).length !== count) return null;
+        const values = { width, height, quantity, material, printing_type: selected('type_of_printing'), shape, corner, extended: '', designs };
         if (mode === 'basic') {
             if (selected('application_method') !== 'manual' || selected('package') !== 'thimble') return null;
             return values;
@@ -110,7 +124,8 @@
             core_diameter: automaticRoll ? Number(value('thimble_radius')) : null,
             orientation: automaticRoll ? Number(selected('winding_method')) : null,
         };
-        if (extended.special_foil !== 'none') return null;
+        // TODO Label Express: confirm WebAPI accepts colour fields from its public calculator.
+        extended.foil_color = extended.special_foil === 'foil-3d' ? selected('treatment_foil_3d_color') : extended.special_foil === 'foil-3dmax' ? selected('treatment_foil_3dmax_color') : null;
         values.extended = JSON.stringify(extended);
         return values;
     };
@@ -149,13 +164,13 @@
             if (!response.ok || typeof data.quote_html !== 'string' || data.selected_quantity !== Number(values.quantity)) throw new Error(data.error || 'Le prix ne peut pas être calculé pour le moment.');
             quote.innerHTML = data.quote_html;
             const cartForm = quote.querySelector('.yoowii-print-quote > form');
-            if (!cartForm) throw new Error('Le devis ne peut pas être ajouté au panier.');
+            if (!cartForm && data.ready !== false) throw new Error('Le devis ne peut pas être ajouté au panier.');
             const title = document.createElement('h3');
             title.textContent = 'Prix étiquette';
             quote.prepend(title);
-            cart.replaceChildren(cartForm);
+            if (cartForm) cart.replaceChildren(cartForm);
             showOffers(data.offers, data.selected_quantity);
-            message.textContent = '';
+            message.textContent = data.ready === false ? 'Indiquez le nom et la quantité de chaque motif pour ajouter au panier.' : '';
         } catch (error) {
             if (version !== sequence || error.name === 'AbortError') return;
             clear(); message.textContent = error.message || 'Le prix ne peut pas être calculé pour le moment.';
@@ -164,7 +179,7 @@
     const changed = () => {
         ++sequence; if (pending) pending.abort(); clearTimeout(timer); clear(); disableUnsupported(); summary();
         const values = configuration();
-        if (!values) { message.textContent = 'Complétez les dimensions et la quantité (minimum 500 étiquettes).'; return; }
+        if (!values) { message.textContent = 'Complétez les dimensions et la quantité.'; return; }
         message.textContent = 'Calcul du prix en cours…';
         const version = sequence;
         timer = setTimeout(() => calculate(version, values), 500);

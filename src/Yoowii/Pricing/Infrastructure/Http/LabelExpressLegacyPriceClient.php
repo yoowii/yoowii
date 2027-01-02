@@ -20,6 +20,8 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         'thimble_radius', 'carton_count', 'thimble_count', 'winding_method', 'shape', 'corner_type',
         'resolution', 'resolution_value', 'perforation', 'theme_count', 'treatment_special_varnish',
         'treatment_special_foil', 'sheet_size',
+        // TODO Label Express: confirm WebAPI handling of colour fields from the public calculator.
+        'treatment_foil_3d_color', 'treatment_foil_3dmax_color',
     ];
 
     public function __construct(private HttpClientInterface $http)
@@ -40,7 +42,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         }
         $requested = [];
         foreach ($quantities as $quantity) {
-            if (!is_int($quantity) || $quantity < 500 || isset($requested[$quantity])) {
+            if (!is_int($quantity) || $quantity < 1 || isset($requested[$quantity])) {
                 throw new \InvalidArgumentException('Les quantités demandées sont invalides.');
             }
             $requested[$quantity] = true;

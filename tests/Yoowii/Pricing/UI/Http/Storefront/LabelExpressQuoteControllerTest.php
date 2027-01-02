@@ -119,8 +119,20 @@ final class LabelExpressQuoteControllerTest extends TestCase
         }
     }
 
-    /** @param array<string, mixed>|null $extended */
-    private function exercise(bool $validCsrf, bool $ajax = false, ?array $extended = null): void
+    public function testMotifPreviewCannotBeAddedToTheCart(): void
+    {
+        $this->exercise(true, true, null, [['name' => '', 'quantity' => null], ['name' => '', 'quantity' => null]], true);
+    }
+
+    public function testMotifAllocationSurvivesInTheCartSnapshot(): void
+    {
+        $this->exercise(true, true, null, [['name' => 'A', 'quantity' => 5000], ['name' => 'B', 'quantity' => 7000]]);
+    }
+
+    /** @param array<string, mixed>|null $extended
+     * @param list<array{name: string, quantity: int|null}>|null $designs
+     */
+    private function exercise(bool $validCsrf, bool $ajax = false, ?array $extended = null, ?array $designs = null, bool $preview = false): void
     {
         $at = new \DateTimeImmutable('-1 day');
         $providerProduct = new SupplierProduct(new PrintSupplier('labelexpress', 'Label Express', SupplierIntegrationMode::Api), 'LABEL-1', 'Étiquettes');
@@ -187,7 +199,7 @@ final class LabelExpressQuoteControllerTest extends TestCase
             ->getFormFactory();
         $csrfId = LabelExpressQuoteContext::csrfId('LABELS', $mapping, $route);
         $form = $factory->create(LabelExpressBasicConfiguratorType::class, null, ['csrf_token_id' => $csrfId]);
-        $request->request->set($form->getName(), ['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => ($extended['mode'] ?? null) === 'premium' ? 'WS_PEARLY' : 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED', 'extended' => null === $extended ? '' : json_encode($extended, \JSON_THROW_ON_ERROR), '_token' => $csrf->getToken($validCsrf ? $csrfId : 'labelexpress_quote_LABELS_99_15')->getValue()]);
+        $request->request->set($form->getName(), ['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => ($extended['mode'] ?? null) === 'premium' ? 'WS_PEARLY' : 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED', 'extended' => null === $extended ? '' : json_encode($extended, \JSON_THROW_ON_ERROR), 'designs' => null === $designs ? '' : json_encode($designs, \JSON_THROW_ON_ERROR), '_token' => $csrf->getToken($validCsrf ? $csrfId : 'labelexpress_quote_LABELS_99_15')->getValue()]);
         $router = $this->createMock(UrlGeneratorInterface::class);
         $quoteToken = null;
         $router->method('generate')->willReturnCallback(static function (string $name, array $parameters = []) use (&$quoteToken): string {
@@ -223,6 +235,13 @@ final class LabelExpressQuoteControllerTest extends TestCase
             self::assertIsArray($json['offers'][0]);
             self::assertSame(20533, $json['offers'][0]['total']);
             self::assertIsString($json['quote_html']);
+            if ($preview) {
+                self::assertFalse($json['ready']);
+                self::assertNull($quoteToken);
+                self::assertSame([], $request->getSession()->get('yoowii.print_quotes', []));
+
+                return;
+            }
             self::assertStringContainsString('Ajouter au panier', $json['quote_html']);
         }
         if (!$validCsrf) {
@@ -234,6 +253,9 @@ final class LabelExpressQuoteControllerTest extends TestCase
         self::assertIsString($quoteToken);
         $snapshot = $store->find($quoteToken, new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->pricingSnapshot();
         self::assertSame(20533, $snapshot->unitPrice());
+        if (null !== $designs) {
+            self::assertSame($designs, $snapshot->toArray()['configuration']['label_express_designs'] ?? null);
+        }
         if (null !== $extended) {
             $snapshotData = $snapshot->toArray();
             self::assertSame($extended, $snapshotData['configuration']['label_express'] ?? null);

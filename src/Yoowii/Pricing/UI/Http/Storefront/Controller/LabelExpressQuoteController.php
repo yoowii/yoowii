@@ -9,6 +9,7 @@ use App\Entity\Product\ProductVariant;
 use App\Yoowii\Commerce\Domain\FulfillmentType;
 use App\Yoowii\Pricing\Application\LabelExpressBasicPricingSnapshotCreator;
 use App\Yoowii\Pricing\Application\LabelExpressQuoteContext;
+use App\Yoowii\Pricing\Application\LabelExpressDesignSelection;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
 use App\Yoowii\Pricing\Application\Quote\PrintQuoteStore;
 use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
@@ -97,15 +98,47 @@ final class LabelExpressQuoteController extends AbstractController
                 /** @var array<string, mixed> $extended */
                 $extended = $decoded;
             }
-            $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null, $request->isXmlHttpRequest(), $extended);
+            $designs = null;
+            if (null !== ($data['designs'] ?? null) && '' !== $data['designs']) {
+                if (!is_string($data['designs']) || strlen($data['designs']) > 16384) {
+                    throw new \InvalidArgumentException('La répartition des motifs est invalide.');
+                }
+                try {
+                    $designs = json_decode($data['designs'], true, 16, \JSON_THROW_ON_ERROR);
+                } catch (\JsonException) {
+                    throw new \InvalidArgumentException('La répartition des motifs est invalide.');
+                }
+                if (!is_array($designs) || !array_is_list($designs)) {
+                    throw new \InvalidArgumentException('La répartition des motifs est invalide.');
+                }
+            }
+            $selection = LabelExpressDesignSelection::fromItems($data['quantity'], $designs);
+            if (!$selection->complete() && !$request->isXmlHttpRequest()) {
+                throw new \InvalidArgumentException('Complétez la répartition des motifs.');
+            }
+            $message = new CalculateLabelExpressBasicQuote($data['width'], $data['height'], $data['quantity'], $data['material'], $data['printing_type'], $data['shape'], $data['corner'] ?? null, $request->isXmlHttpRequest(), $extended, $designs);
             $priced = $creator->createWithOffers($productCode, $definitionCode, $mapping, $sourcing->route(), $message, $now);
             $snapshot = $priced['snapshot'];
+            if (!$selection->complete()) {
+                $selectedPrice = null;
+                foreach ($priced['offers'] as $candidate) {
+                    if ($candidate['quantity'] === $message->quantity) {
+                        $selectedPrice = $candidate['total'];
+                    }
+                }
+                if (null === $selectedPrice) {
+                    throw new \RuntimeException('Le prix est indisponible.');
+                }
+                $html = sprintf('<div class="yoowii-print-quote"><p>Tarif calculé</p><strong>%s EUR</strong><p>HT</p></div>', number_format($selectedPrice / 100, 2, ',', ' '));
+
+                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html, 'ready' => false], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
+            }
             $token = $quoteStore->issue($variant->getCode(), $definitionCode, $snapshot, $now);
 
             if ($request->isXmlHttpRequest()) {
                 $html = $this->renderView('shop/product/show/_print_quote.html.twig', ['pricing_snapshot' => $snapshot, 'quote_token' => $token]);
 
-                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
+                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html, 'ready' => true], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
             }
 
             return $this->redirectToRoute('sylius_shop_product_show', ['slug' => $product->getSlug(), '_locale' => $request->getLocale(), 'print_quote' => $token, '_fragment' => 'yoowii-print-configurator']);

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Yoowii\Pricing\Application;
 
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
-use App\Yoowii\Pricing\Domain\LabelExpress\LabelDesignDistribution;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelDimensions;
 use App\Yoowii\Pricing\Domain\PricingSnapshot;
 use App\Yoowii\Pricing\Domain\Quote\QuoteSource;
@@ -65,7 +64,7 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
 
         // Record exactly the supplier fields used by the same validated builder as the handler.
         $dimensions = new LabelDimensions($message->width, $message->height);
-        $designs = new LabelDesignDistribution($message->quantity, [$message->quantity]);
+        $designs = LabelExpressDesignSelection::fromItems($message->quantity, $message->designs)->distribution();
         if (null !== $message->extended && null === $this->extendedBuilder) {
             throw new \LogicException('Le calcul étendu est indisponible.');
         }
@@ -115,6 +114,7 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
                     'corner_type' => $message->corner,
                 ],
                 ...(null === $message->extended ? [] : ['label_express' => $message->extended]),
+                ...(null === $message->designs ? [] : ['label_express_designs' => LabelExpressDesignSelection::fromItems($message->quantity, $message->designs)->items()]),
                 'sourcing' => [
                     'supplier_code' => 'labelexpress',
                     'supplier_product_code' => $mapping->supplierProduct()->code(),

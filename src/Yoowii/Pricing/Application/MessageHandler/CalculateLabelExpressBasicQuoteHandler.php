@@ -7,7 +7,7 @@ namespace App\Yoowii\Pricing\Application\MessageHandler;
 use App\Yoowii\Pricing\Application\LabelExpressBasicQuoteService;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
 use App\Yoowii\Pricing\Application\RetailPrintPricingPolicyProvider;
-use App\Yoowii\Pricing\Domain\LabelExpress\LabelDesignDistribution;
+use App\Yoowii\Pricing\Application\LabelExpressDesignSelection;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelDimensions;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -31,7 +31,7 @@ final readonly class CalculateLabelExpressBasicQuoteHandler
 
         return $this->service->quote(
             new LabelDimensions($message->width, $message->height),
-            new LabelDesignDistribution($message->quantity, [$message->quantity]),
+            LabelExpressDesignSelection::fromItems($message->quantity, $message->designs)->distribution(),
             $message->material,
             $message->printingType,
             $message->shape,

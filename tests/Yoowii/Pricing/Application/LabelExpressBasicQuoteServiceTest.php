@@ -66,7 +66,7 @@ final class LabelExpressBasicQuoteServiceTest extends TestCase
         $gateway->expects(self::never())->method('quote');
         $this->expectException(\InvalidArgumentException::class);
 
-        $this->service($gateway)->quote(new LabelDimensions(30, 30), new LabelDesignDistribution(499, [499]), 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED', 'server-token', new PrintPricingPolicy('test', 0, 0));
+        $this->service($gateway)->quote(new LabelDimensions(30, 30), new LabelDesignDistribution(499, [499]), 'CL_PPKS24', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED', 'server-token', new PrintPricingPolicy('test', 0, 0));
     }
 
     public function testSupplierFailureDoesNotReturnARetailPrice(): void

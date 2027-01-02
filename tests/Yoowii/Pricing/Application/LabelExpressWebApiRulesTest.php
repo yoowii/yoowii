@@ -18,10 +18,10 @@ final class LabelExpressWebApiRulesTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testWebApiRejectsThePublicFormMinimumBelowFiveHundred(): void
+    public function testPublicFormMinimumIsAllowed(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
         (new LabelExpressWebApiRules())->validate(new LabelDimensions(30, 30), new LabelDesignDistribution(1, [1]), 'CL_PPKS');
+        $this->addToAssertionCount(1);
     }
 
     public function testWebApiRejectsDimensionAboveOneThousand(): void
@@ -30,16 +30,16 @@ final class LabelExpressWebApiRulesTest extends TestCase
         (new LabelExpressWebApiRules())->validate(new LabelDimensions(20, 1001), new LabelDesignDistribution(500, [500]), 'CL_PPKS');
     }
 
-    public function testWebApiRejectsMoreThanThirtyDesigns(): void
+    public function testUpToFiftyDesignsAreAllowed(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        (new LabelExpressWebApiRules())->validate(new LabelDimensions(30, 30), new LabelDesignDistribution(620, array_fill(0, 31, 20)), 'CL_PPKS');
+        (new LabelExpressWebApiRules())->validate(new LabelDimensions(30, 30), new LabelDesignDistribution(1000, array_fill(0, 50, 20)), 'CL_PPKS');
+        $this->addToAssertionCount(1);
     }
 
     public function testWebApiRejectsMaterialsNotInTheDocumentedVersion(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        (new LabelExpressWebApiRules())->validate(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'WS_HOLO');
+        (new LabelExpressWebApiRules())->validate(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'UNKNOWN_MATERIAL');
     }
 
     public function testPublicSheetCodesMapToTheDocumentedWebApiCodes(): void

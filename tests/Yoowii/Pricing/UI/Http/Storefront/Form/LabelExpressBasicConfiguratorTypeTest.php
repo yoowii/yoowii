@@ -34,18 +34,18 @@ final class LabelExpressBasicConfiguratorTypeTest extends TypeTestCase
         self::assertFalse($form->isValid());
     }
 
-    public function testExpressMaterialIsNotYetAvailable(): void
+    public function testExpressMaterialIsAvailable(): void
     {
         $form = $this->factory->create(LabelExpressBasicConfiguratorType::class, null, ['csrf_protection' => false]);
         $form->submit(['width' => '30', 'height' => '30', 'quantity' => '12000', 'material' => 'CL_PPKS24', 'printing_type' => 'printcmyk', 'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner' => 'CORNER_ROUNDED']);
 
-        self::assertFalse($form->isValid());
+        self::assertTrue($form->isValid());
     }
 
-    public function testQuantityBelowWebApiMinimumIsRejected(): void
+    public function testQuantityBelowOneIsRejected(): void
     {
         $form = $this->factory->create(LabelExpressBasicConfiguratorType::class, null, ['csrf_protection' => false]);
-        $form->submit(['width' => '30', 'height' => '30', 'quantity' => '499', 'material' => 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KOLO_OWAL', 'corner' => '']);
+        $form->submit(['width' => '30', 'height' => '30', 'quantity' => '0', 'material' => 'CL_PPKS', 'printing_type' => 'printcmyk', 'shape' => 'CL_KOLO_OWAL', 'corner' => '']);
 
         self::assertFalse($form->isValid());
     }

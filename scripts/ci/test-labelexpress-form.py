@@ -10,16 +10,16 @@ root = Path(__file__).resolve().parents[2]
 assets = root / 'public/yoowii/labelexpress'
 markup = (root / 'templates/shop/product/show/_labelexpress_supplier_form.html.twig').read_text()
 scripts = ['label-calculator-application.min.js', 'label-fields.min.js', 'label-file-list.min.js', 'label-calculator.min.js', 'label-calculator-24h.min.js', 'supplier-config.js', 'yoowii-adapter.js']
-fields = ''.join(f'<input name="quote[{name}]">' for name in ['width', 'height', 'quantity', 'material', 'printing_type', 'shape', 'corner', 'extended'])
+fields = ''.join(f'<input name="quote[{name}]">' for name in ['width', 'height', 'quantity', 'material', 'printing_type', 'shape', 'corner', 'extended', 'designs'])
 test = '''<script>
 window.addEventListener('error', event => { document.getElementById('result').textContent = 'ERROR ' + event.message; });
 window.addEventListener('DOMContentLoaded', async () => {
  try {
   const fail = text => { throw new Error(text); };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  if (!document.querySelector('#file-quantity-2').disabled || !document.querySelector('#application-method-auto').disabled || !document.querySelector('#carton').disabled) fail('unsupported options enabled');
+  if (document.querySelector('#file-quantity-2').disabled || !document.querySelector('#application-method-auto').disabled || !document.querySelector('#carton').disabled) fail('unsupported options enabled');
   if (document.querySelector('#type-advanced').getAttribute('aria-disabled') === 'true') fail('advanced tab disabled');
-  if (document.querySelector('#cost').min !== '500') fail('wrong minimum quantity');
+  if (document.querySelector('#cost').min !== '1') fail('wrong minimum quantity');
   let state = null; document.addEventListener('yoowii:configuration-update', e => { state = e.detail; });
   const requests = []; window.fetch = (url, opts) => new Promise(resolve => { requests.push({ data: new FormData(document.querySelector('[data-label-quote-form]')), resolve }); });
   const input = (selector, value) => { const el = document.querySelector(selector); el.value = value; el.dispatchEvent(new Event('input', {bubbles:true})); };
@@ -41,7 +41,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const offers = document.querySelector('[data-label-offers]').getBoundingClientRect();
   const cart = document.querySelector('[data-label-cart]').getBoundingClientRect();
   if (vendor.bottom > price.top || price.bottom > offers.top || offers.bottom > cart.top) fail('wrong visual order: ' + [vendor.bottom, price.top, price.bottom, offers.top, offers.bottom, cart.top].join(','));
-  input('#cost', '499'); await wait(600);
+  input('#cost', '0'); await wait(600);
   if (requests.length !== 2 || document.querySelector('[data-label-quote]').textContent || document.querySelector('[data-label-cart] form')) fail('invalid quantity was quoted');
   input('#cost', '500');
   for (const [tab, expected] of [['type-advanced', 'advanced'], ['type-special', 'premium'], ['type-sheets', 'sheets']]) {
@@ -51,7 +51,7 @@ window.addEventListener('DOMContentLoaded', async () => {
    if (requests.length !== before + 1) fail('no quote for ' + expected + ': ' + document.querySelector('[data-label-message]').textContent);
    const payload = JSON.parse(requests.at(-1).data.get('quote[extended]'));
    if (payload.mode !== expected || payload.special_foil !== 'none') fail('incorrect configuration for ' + expected);
-   if (!document.querySelector('#file-quantity-2').disabled || !document.querySelector('#treatment-foil-3d').disabled) fail('unsupported options enabled for ' + expected);
+   if (document.querySelector('#file-quantity-2').disabled || document.querySelector('#treatment-foil-3d').disabled) fail('motifs or foil disabled for ' + expected);
    if (expected === 'sheets' && (payload.sheet_size !== '1' || payload.application !== null)) fail('incorrect A6 configuration');
    requests.at(-1).resolve(answer(500)); await wait(10);
    if (expected === 'advanced') {
@@ -65,6 +65,30 @@ window.addEventListener('DOMContentLoaded', async () => {
     requests.at(-1).resolve(answer(500)); await wait(10);
    }
   }
+  document.getElementById('type-basic').click();
+  document.getElementById('file-quantity-2').click();
+  await wait(600);
+  const preview = requests.at(-1);
+  const designs = JSON.parse(preview.data.get('quote[designs]'));
+  if (designs.length !== 2 || designs[0].quantity !== null) fail('two motif preview not sent');
+  preview.resolve({ok:true,json:async()=>({selected_quantity:500,ready:false,quote_html:'<div class="yoowii-print-quote">preview</div>',offers:[]})});
+  await wait(10);
+  if (!document.querySelector('[data-label-quote]').textContent.includes('preview') || document.querySelector('[data-label-cart] form')) fail('preview must not create cart');
+  const items = document.querySelectorAll('#file-list .file-item');
+  input('#file-list .file-item:nth-child(1) input[name^="filename"]', 'Motif A');
+  input('#file-list .file-item:nth-child(1) input[name^="count"]', '200');
+  input('#file-list .file-item:nth-child(2) input[name^="filename"]', 'Motif B');
+  input('#file-list .file-item:nth-child(2) input[name^="count"]', '300');
+  await wait(600);
+  const completed = JSON.parse(requests.at(-1).data.get('quote[designs]'));
+  if (items.length !== 2 || completed[0].name !== 'Motif A' || completed[1].quantity !== 300) fail('motif allocation missing');
+  requests.at(-1).resolve(answer(500)); await wait(10);
+  if (!document.querySelector('[data-label-cart] form')) fail('complete motif cart missing');
+  document.getElementById('type-advanced').click();
+  document.getElementById('treatment-foil-3d').click();
+  await wait(600);
+  const foil = JSON.parse(requests.at(-1).data.get('quote[extended]'));
+  if (foil.special_foil !== 'foil-3d' || foil.foil_color !== 'gold-foil-3d') fail('foil colour missing');
   document.getElementById('result').textContent = 'PASS';
  } catch (error) { document.getElementById('result').textContent = 'FAIL ' + error.message; }
 });
@@ -74,7 +98,7 @@ page = '<!doctype html><html><head>' + styles + '</head><body><pre id="result">P
 with tempfile.TemporaryDirectory() as temp:
     fixture = Path(temp) / 'fixture.html'
     fixture.write_text(page)
-    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--window-size=1280,900', '--virtual-time-budget=7000', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
+    result = subprocess.run([os.environ.get('CHROME_BIN', 'google-chrome'), '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--window-size=1280,900', '--virtual-time-budget=12000', '--dump-dom', fixture.as_uri()], capture_output=True, text=True, timeout=30, check=True)
     if '<pre id="result">PASS</pre>' not in result.stdout:
         start = result.stdout.find('<pre id="result">')
         raise SystemExit('Label Express browser test failed: ' + result.stdout[start:start + 350])

@@ -71,16 +71,17 @@ final class LabelExpressBasicQuoteRequestBuilderTest extends TestCase
         self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533]]], $result);
     }
 
-    public function testMultipleDesignsAreRejectedUntilTheSupplierContractIsVerified(): void
+    public function testMultipleDesignsAreSentToTheSupplier(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->builder()->build(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [250, 250]), 'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null);
+        $request = $this->builder()->build(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [250, 250]), 'CL_PPKS', 'printcmyk', 'CL_KOLO_OWAL', null);
+        self::assertSame('more', $request['parameters']['file_quantity']);
+        self::assertSame(2, $request['parameters']['theme_count']);
     }
 
-    public function testExpressMaterialsAreNotSilentlyTreatedAsStandard(): void
+    public function testExpressMaterialCodeIsPreserved(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->builder()->build(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS24', 'printcmyk', 'CL_KOLO_OWAL', null);
+        $request = $this->builder()->build(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS24', 'printcmyk', 'CL_KOLO_OWAL', null);
+        self::assertSame('CL_PPKS24', $request['parameters']['material_type']);
     }
 
     public function testUnsupportedPrintingIsRejectedBeforeRequestConstruction(): void
