@@ -7,12 +7,17 @@ namespace App\Yoowii\Pricing\Infrastructure\Http;
 use App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelExpressSupplierPrice;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /** Experimental adapter for the endpoint used by the legacy WordPress integration. */
 final readonly class LabelExpressLegacyPriceClient implements LabelExpressSupplierPriceGateway
 {
     private const ENDPOINT = 'https://labelexpress.eu/en/label/index/webapi';
+
+    private const PUBLIC_CALCULATOR = 'https://labelexpress.eu/fr/calculateur-d-etiquettes.html?typ=arkusze';
+
+    private const SESSION_CACHE_KEY = 'yoowii_labelexpress_public_sheet_session';
 
     private const PUBLIC_SHEET_ENDPOINT = 'https://labelexpress.eu/fr/product/calculate-price/';
 
@@ -26,7 +31,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         'treatment_foil_3d_color', 'treatment_foil_3dmax_color',
     ];
 
-    public function __construct(private HttpClientInterface $http)
+    public function __construct(private HttpClientInterface $http, private ?CacheItemPoolInterface $cache = null)
     {
     }
 
@@ -177,21 +182,43 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         }
 
         try {
-            $form = new FormDataPart($fields);
-            $response = $this->http->request('POST', self::PUBLIC_SHEET_ENDPOINT, [
-                'headers' => array_merge($form->getPreparedHeaders()->toArray(), ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']),
-                'body' => $form->bodyToString(),
-                'timeout' => 3,
-                'max_duration' => 5,
-                'max_redirects' => 0,
-            ]);
-            $status = $response->getStatusCode();
-            $body = $response->getContent(false);
-            if ($status < 200 || $status >= 300 || strlen($body) > 131072) {
-                return null;
+            $session = $this->publicSession();
+            for ($attempt = 0; $attempt < 2; ++$attempt) {
+                if (null === $session) {
+                    return null;
+                }
+                $form = new FormDataPart($fields);
+                $response = $this->http->request('POST', self::PUBLIC_SHEET_ENDPOINT, [
+                    'headers' => array_merge($form->getPreparedHeaders()->toArray(), [
+                        'Accept' => 'application/json',
+                        'X-Requested-With' => 'XMLHttpRequest',
+                        'Origin' => 'https://labelexpress.eu',
+                        'Referer' => self::PUBLIC_CALCULATOR,
+                        'Cookie' => 'cms_sid=' . $session['cookie'],
+                        'X-CSRF-Token' => $session['csrf'],
+                    ]),
+                    'body' => $form->bodyToString(),
+                    'timeout' => 3,
+                    'max_duration' => 5,
+                    'max_redirects' => 0,
+                ]);
+                $status = $response->getStatusCode();
+                $body = $response->getContent(false);
+                if (strlen($body) > 131072) {
+                    return null;
+                }
+                $data = json_decode($body, true, 32, \\JSON_THROW_ON_ERROR);
+                if (is_array($data) && 'csrf_mismatch' === ($data['code'] ?? null) && 0 === $attempt) {
+                    $this->cache?->deleteItem(self::SESSION_CACHE_KEY);
+                    $session = $this->publicSession();
+                    continue;
+                }
+                if ($status < 200 || $status >= 300) {
+                    return null;
+                }
+                break;
             }
-            $data = json_decode($body, true, 32, \JSON_THROW_ON_ERROR);
-        } catch (\Throwable) {
+        } catch (\\Throwable) {
             return null;
         }
 
@@ -205,6 +232,68 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         }
 
         return ['labels_per_sheet' => $labels, 'sheet_count' => $sheets];
+    }
+
+    /** @return array{csrf: string, cookie: string}|null */
+    private function publicSession(): ?array
+    {
+        $item = $this->cache?->getItem(self::SESSION_CACHE_KEY);
+        $cached = $item?->isHit() ? $item->get() : null;
+        if (is_array($cached) && is_string($cached['csrf'] ?? null) && is_string($cached['cookie'] ?? null)
+            && 1 === preg_match('/^[a-zA-Z0-9_-]{16,256}$/D', $cached['csrf'])
+            && 1 === preg_match('/^[a-zA-Z0-9,-]{1,256}$/D', $cached['cookie'])) {
+            return ['csrf' => $cached['csrf'], 'cookie' => $cached['cookie']];
+        }
+
+        $response = $this->http->request('GET', self::PUBLIC_CALCULATOR, [
+            'timeout' => 3,
+            'max_duration' => 5,
+            'max_redirects' => 0,
+        ]);
+        if (200 !== $response->getStatusCode()) {
+            return null;
+        }
+        $html = $response->getContent(false);
+        if (strlen($html) > 2097152) {
+            return null;
+        }
+        $cookie = null;
+        foreach ($response->getHeaders(false)['set-cookie'] ?? [] as $header) {
+            if (1 === preg_match('/^cms_sid=([a-zA-Z0-9,-]{1,256})(?:;|$)/i', $header, $match)) {
+                $cookie = $match[1];
+                break;
+            }
+        }
+        $document = new \\DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $loaded = $document->loadHTML($html, \\LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+        if (!$loaded || null === $cookie) {
+            return null;
+        }
+        $csrf = null;
+        foreach ($document->getElementsByTagName('meta') as $meta) {
+            if ('csrf-token' === strtolower($meta->getAttribute('name'))) {
+                $csrf = $meta->getAttribute('content');
+                break;
+            }
+        }
+        if (!is_string($csrf) || 1 !== preg_match('/^[a-zA-Z0-9_-]{16,256}$/D', $csrf)) {
+            return null;
+        }
+
+        $session = ['csrf' => $csrf, 'cookie' => $cookie];
+        if (null !== $item) {
+            $item->set($session);
+            $item->expiresAfter(1800);
+            $this->cache?->save($item);
+        }
+
+        return $session;
     }
 
     private function positiveInt(mixed $value): ?int

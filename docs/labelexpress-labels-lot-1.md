@@ -68,3 +68,9 @@ Le formulaire Symfony avec son jeton CSRF est envoyé automatiquement après une
 Les trois onglets utilisent le calcul automatique côté serveur et conservent leurs options validées dans le snapshot du devis. Les matériaux documentés, l'application manuelle ou automatique, les options de bobine et de boîtier, les finitions standard, le vernis sélectif et les formats de feuilles sont raccordés dans leur périmètre respectif. Les propositions de quantités continuent d'appliquer la marge côté serveur.
 
 Un seul motif reste disponible : les fichiers multiples nécessitent la persistance de leur répartition dans le panier et la production. Les dorures colorées et les matériaux 24 h ou non documentés restent désactivés. Les tests utilisent des réponses fournisseur simulées ; une recette avec la WebAPI réelle est nécessaire, en particulier pour le format A6 (`sheet_size=0`) et les combinaisons de finition et de bobine.
+
+### Détails des feuilles et session du calculateur public
+
+Le prix et la marge restent issus de la WebAPI et de la politique Yoowii. Si la WebAPI ne fournit pas les détails des feuilles, le client ouvre la page du calculateur public, extrait le cookie de session `cms_sid` et la balise `csrf-token`, puis utilise ces valeurs pour demander les détails au calculateur public. La session anonyme est conservée 30 minutes dans le cache applicatif. Une réponse `csrf_mismatch` entraîne une seule régénération et un nouvel essai. Ces données ne sont ni transmises au navigateur ni journalisées.
+
+L'endpoint public est distinct de la WebAPI et son contrat n'est pas garanti. Si la récupération de session ou des détails échoue, le prix calculé par la WebAPI reste disponible, sans détails de feuilles. Une recette réseau est nécessaire pour confirmer que le fournisseur émet bien le cookie attendu et accepte la requête ; les tests automatisés simulent ces échanges.

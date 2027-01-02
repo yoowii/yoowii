@@ -6,6 +6,7 @@ namespace App\Tests\Yoowii\Pricing\Infrastructure\Http;
 
 use App\Yoowii\Pricing\Infrastructure\Http\LabelExpressLegacyPriceClient;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -61,7 +62,7 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
     {
         $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75,"currency":"EUR"}},{"quantity":1000,"price":{"amount":50,"currency":"EUR"}}]');
         $public = new MockResponse('{"success":true,"price_netto":"9999,00","sheet_label_count":15,"sheet_count":34}');
-        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $public]));
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $this->sessionResponse(), $public]));
 
         $prices = $client->quote([
             'sheet_size' => 0, 'width' => 20, 'height' => 20, 'material_type' => 'CL_PPKS',
@@ -86,7 +87,7 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
     {
         $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75,"currency":"EUR"}}]');
         $public = new MockResponse('unavailable', ['http_code' => 403]);
-        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $public]));
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $this->sessionResponse(), $public]));
 
         $prices = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20], [500], 'test-token', 'EUR');
 
@@ -98,12 +99,56 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
     {
         $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75,"currency":"EUR"}}]');
         $public = new MockResponse('{"success":true,"sheet_label_count":40,"sheet_count":34}');
-        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $public]));
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $this->sessionResponse(), $public]));
 
         $prices = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20], [500], 'test-token', 'EUR');
 
         self::assertNull($prices[0]->labelsPerSheet());
         self::assertNull($prices[0]->sheetCount());
+    }
+
+    public function testSessionIsCachedAndRenewedOnceAfterCsrfMismatch(): void
+    {
+        $legacy = static fn (): MockResponse => new MockResponse('[{"quantity":500,"price":{"amount":44.75}}]');
+        $firstSession = $this->sessionResponse('firstsession', 'aaaaaaaaaaaaaaaa');
+        $secondSession = $this->sessionResponse('secondsession', 'bbbbbbbbbbbbbbbb');
+        $firstPublic = new MockResponse('{"success":true,"sheet_label_count":15,"sheet_count":34}');
+        $expired = new MockResponse('{"success":false,"code":"csrf_mismatch","reload":true}', ['http_code' => 403]);
+        $renewed = new MockResponse('{"success":true,"sheet_label_count":15,"sheet_count":34}');
+        $http = new MockHttpClient([$legacy(), $firstSession, $firstPublic, $legacy(), $expired, $secondSession, $renewed]);
+        $client = new LabelExpressLegacyPriceClient($http, new ArrayAdapter());
+
+        $first = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20], [500], 'test-token', 'EUR');
+        $second = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20], [500], 'test-token', 'EUR');
+
+        self::assertSame(15, $first[0]->labelsPerSheet());
+        self::assertSame(34, $second[0]->sheetCount());
+        self::assertStringContainsString('cms_sid=firstsession', implode("\\n", $expired->getRequestOptions()['headers']));
+        $headers = implode("\\n", $renewed->getRequestOptions()['headers']);
+        self::assertStringContainsString('cms_sid=secondsession', $headers);
+        self::assertStringContainsString('bbbbbbbbbbbbbbbb', $headers);
+        self::assertStringNotContainsString('test-token', $headers);
+    }
+
+    public function testSecondCsrfFailureStopsWithoutAffectingThePrice(): void
+    {
+        $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75}}]');
+        $failure = static fn (): MockResponse => new MockResponse('{"success":false,"code":"csrf_mismatch"}', ['http_code' => 403]);
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([
+            $legacy, $this->sessionResponse(), $failure(), $this->sessionResponse('other', 'bbbbbbbbbbbbbbbb'), $failure(),
+        ]), new ArrayAdapter());
+
+        $prices = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20], [500], 'test-token', 'EUR');
+
+        self::assertSame(4475, $prices[0]->amount());
+        self::assertNull($prices[0]->sheetCount());
+    }
+
+    private function sessionResponse(string $cookie = 'testsession', string $csrf = 'aaaaaaaaaaaaaaaa'): MockResponse
+    {
+        return new MockResponse('<html><head><meta name="csrf-token" content="' . $csrf . '"></head></html>', [
+            'response_headers' => ['Set-Cookie: cms_sid=' . $cookie . '; Path=/; HttpOnly'],
+        ]);
     }
 
     public function testUnrequestedQuantitiesAreRejected(): void

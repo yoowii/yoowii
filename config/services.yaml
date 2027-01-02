@@ -112,6 +112,10 @@ services:
         arguments:
             $extendedBuilder: '@App\Yoowii\Pricing\Application\LabelExpressExtendedQuoteRequestBuilder'
 
+    App\Yoowii\Pricing\Infrastructure\Http\LabelExpressLegacyPriceClient:
+        arguments:
+            $cache: '@cache.app'
+
     App\Yoowii\Pricing\Application\LabelExpressSupplierPriceGateway:
         alias: App\Yoowii\Pricing\Infrastructure\Http\LabelExpressLegacyPriceClient
 
