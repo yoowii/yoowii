@@ -28,6 +28,17 @@ final class LabelExpressRetailPriceCalculatorTest extends TestCase
         ], $result);
     }
 
+    public function testSheetCountsBelongToTheSelectedQuantity(): void
+    {
+        $result = (new LabelExpressRetailPriceCalculator())->calculate(500, [
+            new LabelExpressSupplierPrice(1000, 2000, 'EUR', 15, 67),
+            new LabelExpressSupplierPrice(500, 1000, 'EUR', 15, 34),
+        ], new PrintPricingPolicy('test', 0, 0));
+
+        self::assertSame(['labels_per_sheet' => 15, 'sheet_count' => 34], $result['sheet_details']);
+        self::assertSame(1000, $result['offers'][0]['total']);
+    }
+
     public function testTheMinimumMarginAppliesToEachOffer(): void
     {
         $result = (new LabelExpressRetailPriceCalculator())->calculate(500, [

@@ -132,14 +132,14 @@ final class LabelExpressQuoteController extends AbstractController
                 }
                 $html = sprintf('<div class="yoowii-print-quote"><p>Tarif calculé</p><strong>%s EUR</strong><p>HT</p></div>', number_format($selectedPrice / 100, 2, ',', ' '));
 
-                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html, 'ready' => false], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
+                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html, 'sheet_details' => $priced['sheet_details'] ?? null, 'ready' => false], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
             }
             $token = $quoteStore->issue($variant->getCode(), $definitionCode, $snapshot, $now);
 
             if ($request->isXmlHttpRequest()) {
                 $html = $this->renderView('shop/product/show/_print_quote.html.twig', ['pricing_snapshot' => $snapshot, 'quote_token' => $token]);
 
-                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html, 'ready' => true], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
+                return new JsonResponse(['offers' => $priced['offers'], 'selected_quantity' => $message->quantity, 'currency' => 'EUR', 'quote_html' => $html, 'sheet_details' => $priced['sheet_details'] ?? null, 'ready' => true], Response::HTTP_OK, ['Cache-Control' => 'no-store']);
             }
 
             return $this->redirectToRoute('sylius_shop_product_show', ['slug' => $product->getSlug(), '_locale' => $request->getLocale(), 'print_quote' => $token, '_fragment' => 'yoowii-print-configurator']);

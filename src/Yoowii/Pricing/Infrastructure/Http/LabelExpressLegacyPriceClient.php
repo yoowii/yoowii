@@ -92,10 +92,31 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
             }
             $amount = $this->minorUnits($price['amount'] ?? null);
             $seen[$row['quantity']] = true;
-            $prices[] = new LabelExpressSupplierPrice($row['quantity'], $amount, $currency);
+            // The public calculator exposes these fields; the legacy WebAPI may omit them.
+            $labelsPerSheet = $this->positiveInt($row['sheet_label_count'] ?? null);
+            $sheetCount = $this->positiveInt($row['sheet_count'] ?? null);
+            if (null === $labelsPerSheet || null === $sheetCount) {
+                $labelsPerSheet = null;
+                $sheetCount = null;
+            }
+            $prices[] = new LabelExpressSupplierPrice($row['quantity'], $amount, $currency, $labelsPerSheet, $sheetCount);
         }
 
         return $prices;
+    }
+
+    private function positiveInt(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value > 0 && $value <= 1000000 ? $value : null;
+        }
+        if (is_string($value) && 1 === preg_match('/^[1-9][0-9]{0,6}$/D', $value)) {
+            $number = (int) $value;
+
+            return $number <= 1000000 ? $number : null;
+        }
+
+        return null;
     }
 
     private function minorUnits(mixed $value): int

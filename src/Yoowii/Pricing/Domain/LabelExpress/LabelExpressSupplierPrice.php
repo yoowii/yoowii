@@ -11,9 +11,14 @@ final readonly class LabelExpressSupplierPrice
         private int $quantity,
         private int $amount,
         private string $currency,
+        private ?int $labelsPerSheet = null,
+        private ?int $sheetCount = null,
     ) {
         // The pricing policy multiplies costs by up to 100000 basis points.
         $maxAmount = intdiv(\PHP_INT_MAX - 9999, 100000);
+        if ((null === $labelsPerSheet) !== (null === $sheetCount) || (null !== $labelsPerSheet && $labelsPerSheet < 1) || (null !== $sheetCount && $sheetCount < 1)) {
+            throw new \InvalidArgumentException('Les informations de feuilles sont invalides.');
+        }
         if ($quantity < 1 || $amount < 1 || $amount > $maxAmount || 1 !== preg_match('/^[A-Z]{3}$/D', $currency)) {
             throw new \InvalidArgumentException('Le prix fournisseur normalisé est invalide.');
         }
@@ -27,6 +32,16 @@ final readonly class LabelExpressSupplierPrice
     public function amount(): int
     {
         return $this->amount;
+    }
+
+    public function labelsPerSheet(): ?int
+    {
+        return $this->labelsPerSheet;
+    }
+
+    public function sheetCount(): ?int
+    {
+        return $this->sheetCount;
     }
 
     public function currency(): string

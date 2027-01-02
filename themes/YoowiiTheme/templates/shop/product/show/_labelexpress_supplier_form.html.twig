@@ -50,8 +50,10 @@
                      </div>
                   </div>
                   <div class="line hide" id="sheet-options">
-                     <h3 id="sheet-parameters">Taille des feuilles</h3>
-                     <div class="control parameter-box">
+                     <h3 id="sheet-parameters">Paramètres des feuilles</h3>
+                     <div class="control parameter-box yoowii-label-sheet-parameters">
+                        <div class="yoowii-label-sheet-field">
+                        <label for="sheet-size">Taille de la feuille</label>
                         <select class="sheet-option" name="sheet_size" id="sheet-size" disabled="">
                            <option value="0">A6</option>
                            <option value="1">A5</option>
@@ -62,12 +64,11 @@
                            <option value="6">210 x 210mm</option>
                            <option value="7">300 x 300mm</option>
                         </select>
+                        </div>
                         <input type="hidden" name="sheet-label-count-value" id="sheet-label-count-value" value="0">
                         <input type="hidden" name="sheet-count-value" id="sheet-count-value" value="0">
-                        <div style="display: none;" class="sectionToRemove">Nombre d'étiquettes par feuilles:<br><span
-                              id="sheet-label-count">-</span></div>
-                        <div style="display: none;" class="sectionToRemove">Nombre de feuilles:<br><span
-                              id="sheet-count">-</span></div>
+                        <div class="yoowii-label-sheet-field"><span>Nombre d’étiquettes par feuille</span><strong id="sheet-label-count">—</strong></div>
+                        <div class="yoowii-label-sheet-field"><span>Nombre de feuilles</span><strong id="sheet-count">—</strong></div>
                         <div id="sheets_error" class="error"></div>
 
                      </div>

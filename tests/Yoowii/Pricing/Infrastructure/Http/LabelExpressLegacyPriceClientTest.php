@@ -35,6 +35,28 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         self::assertSame(0, $options['max_redirects']);
     }
 
+    public function testOptionalSheetCountsArePreservedWithoutExposingOtherFields(): void
+    {
+        $response = new MockResponse('[{"quantity":500,"price":{"amount":10,"currency":"EUR"},"sheet_label_count":15,"sheet_count":"34"}]');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient($response));
+
+        $prices = $client->quote([], [500], 'test-token', 'EUR');
+
+        self::assertSame(15, $prices[0]->labelsPerSheet());
+        self::assertSame(34, $prices[0]->sheetCount());
+    }
+
+    public function testMissingOrInvalidSheetCountsRemainUnavailable(): void
+    {
+        $response = new MockResponse('[{"quantity":500,"price":{"amount":10},"sheet_label_count":"oops","sheet_count":34}]');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient($response));
+
+        $prices = $client->quote([], [500], 'test-token', 'EUR');
+
+        self::assertNull($prices[0]->labelsPerSheet());
+        self::assertNull($prices[0]->sheetCount());
+    }
+
     public function testUnrequestedQuantitiesAreRejected(): void
     {
         $client = new LabelExpressLegacyPriceClient(new MockHttpClient(new MockResponse('[{"quantity":500,"price":{"amount":10}}]')));

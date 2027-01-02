@@ -33,7 +33,15 @@
         }
         return JSON.stringify(items);
     };
-    const clear = () => { quote.replaceChildren(); offers.replaceChildren(); cart.replaceChildren(); };
+    const updateSheetDetails = (details = null) => {
+        const labels = Number.isSafeInteger(details?.labels_per_sheet) && details.labels_per_sheet > 0 ? details.labels_per_sheet : null;
+        const sheets = Number.isSafeInteger(details?.sheet_count) && details.sheet_count > 0 ? details.sheet_count : null;
+        calculator.querySelector('#sheet-label-count').textContent = labels !== null && sheets !== null ? String(labels) : '—';
+        calculator.querySelector('#sheet-count').textContent = labels !== null && sheets !== null ? String(sheets) : '—';
+        calculator.querySelector('#sheet-label-count-value').value = labels !== null && sheets !== null ? String(labels) : '0';
+        calculator.querySelector('#sheet-count-value').value = labels !== null && sheets !== null ? String(sheets) : '0';
+    };
+    const clear = () => { quote.replaceChildren(); offers.replaceChildren(); cart.replaceChildren(); updateSheetDetails(); };
     let sequence = 0;
     let pending = null;
     let timer = null;
@@ -163,6 +171,7 @@
             const data = await response.json();
             if (version !== sequence) return;
             if (!response.ok || typeof data.quote_html !== 'string' || data.selected_quantity !== Number(values.quantity)) throw new Error(data.error || 'Le prix ne peut pas être calculé pour le moment.');
+            if (mode === 'sheets') updateSheetDetails(data.sheet_details);
             quote.innerHTML = data.quote_html;
             const cartForm = quote.querySelector('.yoowii-print-quote > form');
             if (!cartForm && data.ready !== false) throw new Error('Le devis ne peut pas être ajouté au panier.');

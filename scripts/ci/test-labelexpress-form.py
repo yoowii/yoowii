@@ -72,7 +72,11 @@ window.addEventListener('DOMContentLoaded', async () => {
    if (document.querySelector('#file-quantity-2').disabled || document.querySelector('#treatment-foil-3d').disabled) fail('motifs or foil disabled for ' + expected);
    if (expected === 'premium' && !document.querySelector('#material_type option[value=WS_HOLO]')) fail('holographic material missing');
    if (expected === 'sheets' && (payload.sheet_size !== '1' || payload.application !== null)) fail('incorrect A6 configuration');
-   requests.at(-1).resolve(answer(500)); await wait(10);
+   if (expected === 'sheets') {
+    requests.at(-1).resolve({ok:true,json:async()=>({selected_quantity:500,quote_html:'<div class="yoowii-print-quote"><form><button>Ajouter</button></form></div>',sheet_details:{labels_per_sheet:15,sheet_count:34},offers:[]})});
+   } else { requests.at(-1).resolve(answer(500)); }
+   await wait(10);
+   if (expected === 'sheets' && (document.querySelector('#sheet-label-count').textContent !== '15' || document.querySelector('#sheet-count').textContent !== '34')) fail('sheet details missing');
    if (expected === 'advanced') {
     const prior = requests.length;
     document.querySelector('#treatment-lamination').click();

@@ -13,7 +13,7 @@ final class LabelExpressRetailPriceCalculator
     /**
      * @param array<array-key, mixed> $supplierPrices
      *
-     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int}>}
+     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}}
      */
     public function calculate(int $selectedQuantity, array $supplierPrices, PrintPricingPolicy $policy): array
     {
@@ -24,6 +24,7 @@ final class LabelExpressRetailPriceCalculator
         $currency = null;
         $quantities = [];
         $offers = [];
+        $sheetDetails = null;
         foreach ($supplierPrices as $price) {
             if (!$price instanceof LabelExpressSupplierPrice || isset($quantities[$price->quantity()])) {
                 throw new \InvalidArgumentException('Une proposition de prix fournisseur est invalide ou dupliquée.');
@@ -32,6 +33,11 @@ final class LabelExpressRetailPriceCalculator
                 throw new \InvalidArgumentException('Les propositions fournisseur utilisent des devises différentes.');
             }
             $currency = $price->currency();
+            $labelsPerSheet = $price->labelsPerSheet();
+            $sheetCount = $price->sheetCount();
+            if ($price->quantity() === $selectedQuantity && null !== $labelsPerSheet && null !== $sheetCount) {
+                $sheetDetails = ['labels_per_sheet' => $labelsPerSheet, 'sheet_count' => $sheetCount];
+            }
             $cost = $price->amount();
             $margin = $policy->calculateMargin($cost);
             $fee = $policy->handlingFee();
@@ -47,6 +53,6 @@ final class LabelExpressRetailPriceCalculator
         }
         usort($offers, static fn (array $left, array $right): int => $left['quantity'] <=> $right['quantity']);
 
-        return ['currency' => $currency, 'selected_quantity' => $selectedQuantity, 'offers' => $offers];
+        return ['currency' => $currency, 'selected_quantity' => $selectedQuantity, 'offers' => $offers, ...($sheetDetails === null ? [] : ['sheet_details' => $sheetDetails])];
     }
 }

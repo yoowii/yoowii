@@ -119,3 +119,17 @@
 .yoowii-label-vendor .yoowii-label-design-share { min-width: 3rem; text-align: right; font-size: .875rem; }
 .yoowii-label-vendor .yoowii-label-design-controls button:focus-visible,
 .yoowii-label-vendor #file-alloc-split:focus-visible { outline: 2px solid var(--label-primary); outline-offset: 2px; }
+
+/* Détails de feuilles fournis par la réponse de prix. */
+.yoowii-label-vendor #sheet-options .yoowii-label-sheet-parameters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.yoowii-label-vendor .yoowii-label-sheet-field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; font-size: .875rem; }
+.yoowii-label-vendor .yoowii-label-sheet-field label { font-weight: 700; }
+.yoowii-label-vendor .yoowii-label-sheet-field strong { font-weight: 600; }
+@media (max-width: 767px) {
+  .yoowii-label-vendor #sheet-options .yoowii-label-sheet-parameters { grid-template-columns: 1fr; gap: .75rem; }
+}
