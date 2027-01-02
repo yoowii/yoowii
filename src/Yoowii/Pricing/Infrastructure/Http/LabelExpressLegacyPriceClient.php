@@ -13,6 +13,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final readonly class LabelExpressLegacyPriceClient implements LabelExpressSupplierPriceGateway
 {
     private const ENDPOINT = 'https://labelexpress.eu/en/label/index/webapi';
+
     private const PUBLIC_SHEET_ENDPOINT = 'https://labelexpress.eu/fr/product/calculate-price/';
 
     private const FIELDS = [
@@ -116,6 +117,7 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
                 if (null !== $counts) {
                     $prices[$index] = new LabelExpressSupplierPrice($price->quantity(), $price->amount(), $price->currency(), $counts['labels_per_sheet'], $counts['sheet_count']);
                 }
+
                 break;
             }
         }
