@@ -1,14 +1,82 @@
-.yoowii-label-vendor{display:flow-root;min-width:0}
-.yoowii-label-vendor .product-add-form{float:none;width:100%}
-.yoowii-label-vendor .type-tab[aria-disabled=true]{opacity:.55;cursor:not-allowed}
-.yoowii-label-vendor input:disabled+label{opacity:.55;cursor:not-allowed}
-.yoowii-label-vendor #modal-form{display:none}
-.yoowii-label-vendor input[type=number],.yoowii-label-vendor select{border:1px solid #ccc;background:#fff;padding:.35rem;max-width:100%}
-.yoowii-label-pricing{margin-top:1.5rem;border-top:1px solid #ddd;padding-top:1rem}
-.yoowii-label-pricing [data-label-message]{margin-bottom:.75rem}
-.yoowii-label-pricing table{border-collapse:collapse;width:100%;margin-top:.75rem;font-size:.875rem}
-.yoowii-label-pricing th,.yoowii-label-pricing td{text-align:left;padding:.5rem;border-bottom:1px solid #ddd}
-.yoowii-label-pricing button[data-quantity]{text-decoration:underline;cursor:pointer}
 
-.yoowii-label-pricing [data-label-cart]{margin-top:1rem}
-.yoowii-label-pricing [data-label-quote] h3,.yoowii-label-pricing [data-label-offers] h3{font-weight:700}
+/* Presentation du configurateur uniquement : les champs et scripts fournisseur restent inchanges. */
+.yoowii-labelexpress-configurator {
+  --label-primary: var(--color-primary, #6d3fd0);
+  --label-content: var(--color-base-content, #1e1b3a);
+  --label-border: #dedbe8;
+  --label-soft: #f6f0ff;
+}
+.yoowii-label-vendor { display: flow-root; min-width: 0; color: var(--label-content); }
+.yoowii-label-vendor .product-add-form { float: none; width: 100%; }
+.yoowii-label-vendor #product-left-block { width: 100%; margin: 0; padding: 0; }
+.yoowii-label-vendor #product-calculator { min-width: 0; }
+.yoowii-label-vendor #tab-menu-calculator {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .5rem; margin-bottom: 1.25rem;
+}
+.yoowii-label-vendor #tab-menu-calculator .type-tab {
+  min-width: 0; min-height: 3.5rem; padding: .65rem .5rem;
+  border: 1px solid var(--label-border); border-radius: .65rem;
+  background: #f7f6fa; color: var(--label-content);
+  font-size: .75rem; font-weight: 700; line-height: 1.3;
+}
+.yoowii-label-vendor #tab-menu-calculator .type-tab.active {
+  border-color: var(--label-primary); background: var(--label-primary); color: #fff;
+}
+.yoowii-label-vendor .type-tab[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
+.yoowii-label-vendor .input-group > h2 {
+  margin: 0 0 .75rem; color: var(--label-content); font-size: 1.125rem; font-weight: 700;
+}
+.yoowii-label-vendor .input-group .line {
+  background: #fff; border: 1px solid var(--label-border); border-radius: .75rem;
+  margin-bottom: .75rem; padding: 1rem;
+}
+.yoowii-label-vendor .input-group .line.nomanual { background: #fff; }
+.yoowii-label-vendor .input-group .line h3 {
+  color: var(--label-content); font-size: .95rem; font-weight: 700; line-height: 1.4;
+}
+.yoowii-label-vendor .section .name { color: var(--label-content); font-size: .875rem; font-weight: 600; }
+.yoowii-label-vendor input[type=number],
+.yoowii-label-vendor input[type=text],
+.yoowii-label-vendor select {
+  max-width: 100%; min-height: 2.75rem; padding: .55rem .75rem;
+  border: 1px solid #c9c5d5; border-radius: .5rem;
+  background-color: #fff; color: var(--label-content); font: inherit;
+}
+.yoowii-label-vendor input:focus-visible,
+.yoowii-label-vendor select:focus-visible,
+.yoowii-label-vendor a:focus-visible {
+  outline: 2px solid var(--label-primary); outline-offset: 2px;
+}
+.yoowii-label-vendor input[type=radio],
+.yoowii-label-vendor input[type=checkbox] { accent-color: var(--label-primary); }
+.yoowii-label-vendor .input-item { gap: .35rem; }
+.yoowii-label-vendor .input-item label { color: var(--label-content); cursor: pointer; }
+.yoowii-label-vendor input:checked + label { color: var(--label-primary); font-weight: 700; }
+.yoowii-label-vendor input:disabled + label { opacity: .55; cursor: not-allowed; }
+.yoowii-label-vendor #modal-form { display: none; }
+.yoowii-label-vendor #material_info_link { background: var(--label-primary); border-radius: 50%; }
+.yoowii-label-vendor #material_info_link:hover { background: var(--label-primary); filter: brightness(.9); }
+.yoowii-label-pricing {
+  margin-top: 1.25rem; padding: 1rem; border: 1px solid var(--label-border);
+  border-radius: .75rem; background: #fff; color: var(--label-content);
+}
+.yoowii-label-pricing [data-label-message] { margin-bottom: .75rem; }
+.yoowii-label-pricing [data-label-quote] { border-radius: .65rem; background: var(--label-soft); }
+.yoowii-label-pricing [data-label-quote]:not(:empty) { padding: 1rem; }
+.yoowii-label-pricing [data-label-quote] h3,
+.yoowii-label-pricing [data-label-offers] h3 { font-weight: 700; }
+.yoowii-label-pricing [data-label-offers] { overflow-x: auto; }
+.yoowii-label-pricing table { width: 100%; margin-top: .75rem; border-collapse: collapse; font-size: .875rem; }
+.yoowii-label-pricing th,
+.yoowii-label-pricing td { text-align: left; padding: .65rem .5rem; border-bottom: 1px solid var(--label-border); }
+.yoowii-label-pricing th { background: #f7f6fa; font-weight: 700; }
+.yoowii-label-pricing button[data-quantity] { color: var(--label-primary); text-decoration: underline; cursor: pointer; }
+.yoowii-label-pricing button[data-quantity]:focus-visible { outline: 2px solid var(--label-primary); outline-offset: 2px; }
+.yoowii-label-pricing [data-label-cart] { margin-top: 1rem; }
+@media (max-width: 767px) {
+  .yoowii-label-vendor #tab-menu-calculator { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yoowii-label-vendor .input-group .line { padding: .8rem; }
+  .yoowii-label-vendor .input-group .line h3 { margin-bottom: .5rem; }
+  .yoowii-label-pricing { padding: .8rem; }
+}
