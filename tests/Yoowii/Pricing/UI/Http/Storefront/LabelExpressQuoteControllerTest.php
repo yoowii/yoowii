@@ -151,6 +151,7 @@ final class LabelExpressQuoteControllerTest extends TestCase
         $resolver = new StorefrontPrintSourcingResolver($routes, new FixedSupplierRouter(), $entityManager, $registry);
 
         $gateway = $this->createMock(LabelExpressSupplierPriceGateway::class);
+        $gateway->method('shippingDate')->willReturn('2027-01-08');
         $supplierPrices = [new LabelExpressSupplierPrice(12000, 15209, 'EUR')];
         if ($ajax) {
             $supplierPrices[] = new LabelExpressSupplierPrice(24000, 22000, 'EUR');
@@ -235,6 +236,7 @@ final class LabelExpressQuoteControllerTest extends TestCase
             self::assertIsArray($json['offers'][0]);
             self::assertSame(20533, $json['offers'][0]['total']);
             self::assertSame(15209, $json['offers'][0]['from']);
+            self::assertSame('2027-01-08', $json['shipping_date']);
             self::assertIsString($json['quote_html']);
             if ($preview) {
                 self::assertFalse($json['ready']);

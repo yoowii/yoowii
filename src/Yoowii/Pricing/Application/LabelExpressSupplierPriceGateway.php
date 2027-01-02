@@ -16,4 +16,11 @@ interface LabelExpressSupplierPriceGateway
      * @return list<LabelExpressSupplierPrice>
      */
     public function quote(array $parameters, array $quantities, string $token, string $currency): array;
+
+    /**
+     * @param array<string, int|string> $parameters
+     *
+     * @return string|null Estimated shipping date in ISO 8601 format (Y-m-d).
+     */
+    public function shippingDate(array $parameters, int $quantity): ?string;
 }

@@ -22,7 +22,7 @@ final readonly class CalculateLabelExpressBasicQuoteHandler
     ) {
     }
 
-    /** @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}} */
+    /** @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}, shipping_date?: string} */
     public function __invoke(CalculateLabelExpressBasicQuote $message): array
     {
         if ('' === trim($this->token)) {

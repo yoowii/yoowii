@@ -192,7 +192,11 @@
             const perItem = document.createElement('p');
             perItem.className = 'yoowii-label-price-unit';
             perItem.textContent = `Soit ${(selectedOffer.total / 100 / selectedOffer.quantity).toLocaleString('fr-FR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} € HT par pièce`;
-            quote.replaceChildren(title, amount, perItem);
+            const shipping = document.createElement('p');
+            shipping.className = 'yoowii-label-shipping';
+            const date = typeof data.shipping_date === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(data.shipping_date) : null;
+            shipping.textContent = date ? `Expédition estimée : ${date[3]}/${date[2]}/${date[1]}` : 'Expédition estimée : indisponible';
+            quote.replaceChildren(title, amount, perItem, shipping);
             showOffers(data.offers, data.selected_quantity);
             message.textContent = data.ready === false ? 'Répartissez les quantités entre les motifs pour ajouter au panier.' : '';
         } catch (error) {

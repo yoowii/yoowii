@@ -80,3 +80,7 @@ L'endpoint public est distinct de la WebAPI et son contrat n'est pas garanti. Si
 Le formulaire public utilise `CL_DOWOLNY` pour la forme libre ; la WebAPI reçoit `CL_ANY`, code confirmé par les exemples transmis par le fournisseur. Les requêtes au calculateur public de feuilles conservent `CL_DOWOLNY`. Valider ce mapping avec une réponse réelle de la WebAPI avant mise en production.
 
 Le calculateur public reçoit ses propositions de quantités dans la réponse du serveur et son script les affiche sans en calculer la liste. La formule fournisseur n'est pas connue ; Yoowii conserve ses paliers quantité sélectionnée, ×2, ×5 et ×10, dans la limite de 1 000 000, chaque prix restant demandé à la WebAPI et soumis à la marge côté serveur.
+
+### Estimation d’expédition
+
+Après le devis WebAPI, le serveur interroge `shipping-time/calculate` avec la session anonyme du calculateur public, les options validées et la quantité choisie. Le champ `ship_date` est validé, normalisé au format ISO et renvoyé au navigateur comme `shipping_date`. Le résultat est indicatif, correspond à l’expédition et non à la livraison, et ne modifie ni le prix ni le panier. Si le service échoue, la date reste indisponible et le devis fonctionne. Une erreur `csrf_mismatch` provoque un renouvellement de session et un seul nouvel essai. Les indicateurs d’ennoblissement, de raffinement 3D et de perforation sont à vérifier pour chaque combinaison avec le fournisseur ; aucun cookie ni jeton n’est envoyé au navigateur.

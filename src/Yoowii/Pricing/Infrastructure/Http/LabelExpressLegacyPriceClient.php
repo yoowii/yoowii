@@ -19,6 +19,8 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
 
     private const SESSION_CACHE_KEY = 'yoowii_labelexpress_public_sheet_session';
 
+    private const SHIPPING_ENDPOINT = 'https://labelexpress.eu/fr/shipping-time/calculate';
+
     private const PUBLIC_SHEET_ENDPOINT = 'https://labelexpress.eu/fr/product/calculate-price/';
 
     private const FIELDS = [
@@ -128,6 +130,70 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         }
 
         return $prices;
+    }
+
+    /** @param array<string, int|string> $parameters */
+    public function shippingDate(array $parameters, int $quantity): ?string
+    {
+        $material = $parameters['material_type'] ?? null;
+        if (!is_string($material) || 1 !== preg_match('/^[A-Z0-9_]{1,64}$/D', $material) || $quantity < 1 || $quantity > 1000000) {
+            return null;
+        }
+
+        // TODO Label Express: confirm the public shipping flags for each finishing option.
+        $fields = [
+            'material_type' => $material,
+            'treatment' => in_array($parameters['treatment'] ?? 'lack', ['lamination', 'painting'], true) ? '1' : '0',
+            'treatment_3d' => in_array($parameters['treatment_special_varnish'] ?? 'none', ['varnish-3d', 'varnish-3dmax'], true)
+                || in_array($parameters['treatment_special_foil'] ?? 'none', ['foil-3d', 'foil-3dmax'], true) ? '1' : '0',
+            'perforation' => 'yes' === ($parameters['perforation'] ?? 'no') ? '1' : '0',
+            'cost' => (string) $quantity,
+            'product_id' => '84',
+        ];
+
+        try {
+            $session = $this->publicSession();
+            for ($attempt = 0; $attempt < 2; ++$attempt) {
+                if (null === $session) {
+                    return null;
+                }
+                $response = $this->http->request('POST', self::SHIPPING_ENDPOINT, [
+                    'headers' => [
+                        'Accept' => 'application/json',
+                        'X-Requested-With' => 'XMLHttpRequest',
+                        'Origin' => 'https://labelexpress.eu',
+                        'Referer' => self::PUBLIC_CALCULATOR,
+                        'Cookie' => 'cms_sid=' . $session['cookie'],
+                        'X-CSRF-Token' => $session['csrf'],
+                    ],
+                    'body' => $fields,
+                    'timeout' => 3,
+                    'max_duration' => 5,
+                    'max_redirects' => 0,
+                ]);
+                $status = $response->getStatusCode();
+                $body = $response->getContent(false);
+                if (strlen($body) > 131072) {
+                    return null;
+                }
+                $data = json_decode($body, true, 32, \JSON_THROW_ON_ERROR);
+                if (is_array($data) && 'csrf_mismatch' === ($data['code'] ?? null) && 0 === $attempt) {
+                    $this->cache?->deleteItem(self::SESSION_CACHE_KEY);
+                    $session = $this->publicSession();
+                    continue;
+                }
+                if ($status < 200 || $status >= 300 || !is_array($data) || true !== ($data['success'] ?? null) || !is_string($data['ship_date'] ?? null)) {
+                    return null;
+                }
+                $date = \DateTimeImmutable::createFromFormat('!d.m.Y', $data['ship_date']);
+
+                return false !== $date && $date->format('d.m.Y') === $data['ship_date'] ? $date->format('Y-m-d') : null;
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return null;
     }
 
     /**

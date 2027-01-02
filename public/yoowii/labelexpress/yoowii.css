@@ -66,6 +66,7 @@
 .yoowii-label-pricing [data-label-quote] { min-width: 0; border-radius: .65rem; background: var(--label-soft); }
 .yoowii-label-price-total { margin: .35rem 0 0; color: var(--label-primary); font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
 .yoowii-label-price-unit { margin: .25rem 0 0; color: color-mix(in srgb, var(--label-content) 70%, transparent); font-size: .875rem; }
+.yoowii-label-shipping { margin: .85rem 0 0; font-size: .875rem; font-weight: 600; }
 .yoowii-label-pricing [data-label-quote]:not(:empty) { padding: 1rem; }
 .yoowii-label-pricing [data-label-quote] h3,
 .yoowii-label-pricing [data-label-offers] h3 { font-weight: 700; }

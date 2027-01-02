@@ -157,6 +157,45 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         self::assertNull($prices[0]->sheetCount());
     }
 
+    public function testShippingDateUsesTheValidatedConfigurationAndPublicSession(): void
+    {
+        $shipping = new MockResponse('{"success":true,"ship_date":"08.01.2027","ship_date_std":"08.01.2027","ship_date_exp":"08.01.2027"}');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$this->sessionResponse(), $shipping]), new ArrayAdapter());
+
+        $date = $client->shippingDate([
+            'material_type' => 'CL_PPTKS', 'treatment' => 'lack', 'treatment_special_varnish' => 'none',
+            'treatment_special_foil' => 'foil-3d', 'perforation' => 'no',
+        ], 500);
+
+        self::assertSame('2027-01-08', $date);
+        self::assertSame('https://labelexpress.eu/fr/shipping-time/calculate', $shipping->getRequestUrl());
+        $options = $shipping->getRequestOptions();
+        parse_str($options['body'], $fields);
+        self::assertSame(['material_type' => 'CL_PPTKS', 'treatment' => '0', 'treatment_3d' => '1', 'perforation' => '0', 'cost' => '500', 'product_id' => '84'], $fields);
+        self::assertStringContainsString('cms_sid=testsession', implode("\n", $options['headers']));
+    }
+
+    public function testShippingRenewsTheSessionOnceAfterCsrfFailure(): void
+    {
+        $expired = new MockResponse('{"success":false,"code":"csrf_mismatch"}', ['http_code' => 403]);
+        $success = new MockResponse('{"success":true,"ship_date":"08.01.2027"}');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([
+            $this->sessionResponse(), $expired, $this->sessionResponse('second', 'bbbbbbbbbbbbbbbb'), $success,
+        ]), new ArrayAdapter());
+
+        self::assertSame('2027-01-08', $client->shippingDate(['material_type' => 'CL_PPKS'], 500));
+        self::assertStringContainsString('cms_sid=second', implode("\n", $success->getRequestOptions()['headers']));
+    }
+
+    public function testInvalidShippingDateRemainsUnavailable(): void
+    {
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([
+            $this->sessionResponse(), new MockResponse('{"success":true,"ship_date":"31.02.2027"}'),
+        ]));
+
+        self::assertNull($client->shippingDate(['material_type' => 'CL_PPKS'], 500));
+    }
+
     private function sessionResponse(string $cookie = 'testsession', string $csrf = 'aaaaaaaaaaaaaaaa'): MockResponse
     {
         return new MockResponse('<html><head><meta name="csrf-token" content="' . $csrf . '"></head></html>', [

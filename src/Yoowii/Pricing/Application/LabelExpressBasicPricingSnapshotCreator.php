@@ -36,7 +36,7 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         return $this->createWithOffers($productCode, $definitionCode, $mapping, $route, $message, $at)['snapshot'];
     }
 
-    /** @return array{snapshot: PricingSnapshot, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}} */
+    /** @return array{snapshot: PricingSnapshot, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}, shipping_date?: string} */
     public function createWithOffers(
         string $productCode,
         string $definitionCode,
@@ -105,6 +105,16 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
             $sheetDetails = ['labels_per_sheet' => $sheetDetails['labels_per_sheet'], 'sheet_count' => $sheetDetails['sheet_count']];
         }
 
+        $shippingDate = $result['shipping_date'] ?? null;
+        if (is_string($shippingDate)) {
+            $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $shippingDate);
+            if (false === $parsedDate || $parsedDate->format('Y-m-d') !== $shippingDate) {
+                $shippingDate = null;
+            }
+        } else {
+            $shippingDate = null;
+        }
+
         $price = $offer['total'];
         $snapshot = new PricingSnapshot(
             'print.labelexpress_basic',
@@ -138,6 +148,6 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
             new QuoteTrace(QuoteSource::LabelExpressApi, 'labelexpress', $mapping->supplierProduct()->code(), $mapping->version(), null, bin2hex(random_bytes(16)), $at),
         );
 
-        return ['snapshot' => $snapshot->withSourcingRoute($route->id(), $route->priority()), 'offers' => $validatedOffers, ...($sheetDetails === null ? [] : ['sheet_details' => $sheetDetails])];
+        return ['snapshot' => $snapshot->withSourcingRoute($route->id(), $route->priority()), 'offers' => $validatedOffers, ...($sheetDetails === null ? [] : ['sheet_details' => $sheetDetails]), ...($shippingDate === null ? [] : ['shipping_date' => $shippingDate])];
     }
 }

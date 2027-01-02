@@ -22,7 +22,7 @@ final readonly class LabelExpressBasicQuoteService
     /**
      * @param array<string, mixed>|null $extended
      *
-     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}}
+     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}, shipping_date?: string}
      */
     public function quote(
         LabelDimensions $dimensions,
@@ -53,6 +53,9 @@ final readonly class LabelExpressBasicQuoteService
         }
         $prices = $this->gateway->quote($request['parameters'], $quantities, $token, 'EUR');
 
-        return $this->retailCalculator->calculate($quantity, $prices, $policy);
+        $result = $this->retailCalculator->calculate($quantity, $prices, $policy);
+        $shippingDate = $this->gateway->shippingDate($request['parameters'], $quantity);
+
+        return null === $shippingDate ? $result : [...$result, 'shipping_date' => $shippingDate];
     }
 }
