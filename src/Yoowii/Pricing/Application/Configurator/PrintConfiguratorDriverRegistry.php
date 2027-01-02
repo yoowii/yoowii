@@ -14,11 +14,13 @@ final readonly class PrintConfiguratorDriverRegistry
         MatrixPrintConfiguratorDriver $matrix,
         RealisaprintClassicConfiguratorDriver $realisaprintClassic,
         RealisaprintPrescriptConfiguratorDriver $realisaprintPrescript,
+        LabelExpressLabelsConfiguratorDriver $labelExpress = new LabelExpressLabelsConfiguratorDriver(),
     ) {
         $this->drivers = [
             $matrix->code() => $matrix,
             $realisaprintClassic->code() => $realisaprintClassic,
             $realisaprintPrescript->code() => $realisaprintPrescript,
+            $labelExpress->code() => $labelExpress,
         ];
     }
 

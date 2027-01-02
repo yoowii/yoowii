@@ -20,9 +20,11 @@ final readonly class BuiltInPrintProductDefinitionRegistry
     {
         $flyer = BuiltInPrintProductDefinitions::flyer();
         $businessCard = BuiltInPrintProductDefinitions::businessCard();
+        $labels = BuiltInPrintProductDefinitions::labels();
         $this->definitions = [
             $flyer->productCode() => $flyer,
             $businessCard->productCode() => $businessCard,
+            $labels->productCode() => $labels,
         ];
     }
 
@@ -79,6 +81,7 @@ final readonly class BuiltInPrintProductDefinitionRegistry
         $labels = [
             'PRINT_FLYER' => 'Flyers',
             'PRINT_BUSINESS_CARD' => 'Cartes de visite',
+            'PRINT_LABELS' => 'Étiquettes personnalisées',
         ];
         if (null === $this->entityManager) {
             return $labels;

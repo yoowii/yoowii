@@ -17,8 +17,9 @@ final class BuiltInPrintProductDefinitionRegistryTest extends TestCase
     {
         $registry = new BuiltInPrintProductDefinitionRegistry();
 
-        self::assertSame(['PRINT_FLYER', 'PRINT_BUSINESS_CARD'], $registry->codes());
+        self::assertSame(['PRINT_FLYER', 'PRINT_BUSINESS_CARD', 'PRINT_LABELS'], $registry->codes());
         self::assertSame('PRINT_FLYER', $registry->get('PRINT_FLYER')->productCode());
+        self::assertSame('Étiquettes personnalisées', $registry->adminChoiceLabels()['PRINT_LABELS']);
     }
 
     public function testItRejectsAnUnknownProduct(): void
@@ -72,6 +73,7 @@ final class BuiltInPrintProductDefinitionRegistryTest extends TestCase
         self::assertSame([
             'PRINT_FLYER' => 'Flyers',
             'PRINT_BUSINESS_CARD' => 'Cartes de visite',
+            'PRINT_LABELS' => 'Étiquettes personnalisées',
             'PRINT_REALISAPRINT_356' => 'Badge bouton — Realisaprint',
         ], (new BuiltInPrintProductDefinitionRegistry($entityManager))->adminChoiceLabels());
     }

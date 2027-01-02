@@ -1,0 +1,761 @@
+<div class="product-info-main">
+
+
+
+
+   <div class="product-add-form">
+      <div class="product-add-form-inner">
+         <br>
+         <div id="product-left-block" class="container">
+            <div id="product-calculator">
+               <div id="tab-menu-calculator">
+                  <div id="type-primary" class="type-tab active">CALCULATEUR D'ÉTIQUETTES DE BASE</div>
+                  <div id="type-advanced" class="type-tab">CALCULATEUR D'ÉTIQUETTES AVANCÉ</div>
+                  <div id="type-special" class="type-tab">MATÉRIAUX PREMIUM</div>
+                  <div id="type-sheets" class="type-tab">ÉTIQUETTES EN FEUILLES</div>
+               </div>
+               <div class="input-group">
+                  <h2>Entrez les donnees</h2>
+                  <div class="line">
+                     <h3 id="size-quantity">Dimensions</h3>
+                     <div class="parameters parameters2">
+                        <div class="text-input-item">
+                           <div class="section flexcontainer">
+                              <div class="name">Largeur <span>[mm]</span></div>
+                              <div class="control"><input type="number" name="width" placeholder="min. 20 mm" id="width"
+                                    value=""></div>
+                           </div>
+                           <div id="width_error" class="error"></div>
+                        </div>
+                        <div class="text-input-item">
+                           <div class="section flexcontainer">
+                              <div class="name">Hauteur <span>[mm]</span></div>
+                              <div class="control"><input type="number" name="height" placeholder="min. 20 mm"
+                                    id="height" value=""></div>
+                           </div>
+                           <div id="height_error" class="error"></div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="line">
+                     <h3 id="weight-quantity">Quantité</h3>
+                     <div class="parameters">
+                        <div class="text-input-item">
+                           <div class="section flexcontainer">
+                              <div class="control"><input type="number" name="cost" placeholder="min. 500" id="cost" value="" min="1"></div>
+                           </div>
+                           <div id="cost_error" class="error"></div>
+                           <div id="cost_weight" class="info"></div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="line hide" id="sheet-options">
+                     <h3 id="sheet-parameters">Paramètres des feuilles</h3>
+                     <div class="control parameter-box yoowii-label-sheet-parameters">
+                        <div class="yoowii-label-sheet-field">
+                        <label for="sheet-size">Taille de la feuille</label>
+                        <select class="sheet-option" name="sheet_size" id="sheet-size" disabled="">
+                           <option value="0">A6</option>
+                           <option value="1">A5</option>
+                           <option value="2">A4</option>
+                           <option value="3">A3</option>
+                           <option value="4">100 x 100mm</option>
+                           <option value="5">150 x 150mm</option>
+                           <option value="6">210 x 210mm</option>
+                           <option value="7">300 x 300mm</option>
+                        </select>
+                        </div>
+                        <input type="hidden" name="sheet-label-count-value" id="sheet-label-count-value" value="0">
+                        <input type="hidden" name="sheet-count-value" id="sheet-count-value" value="0">
+                        <div class="yoowii-label-sheet-field"><span>Nombre d’étiquettes par feuille</span><strong id="sheet-label-count">—</strong></div>
+                        <div class="yoowii-label-sheet-field"><span>Nombre de feuilles</span><strong id="sheet-count">—</strong></div>
+                        <div id="sheets_error" class="error"></div>
+
+                     </div>
+                  </div>
+                  <div class=" line section" id="file-list-all">
+                     <h3 id="file-amount">Nombres de fichier (motifs d’impression)</h3>
+                     <div class="control radio-buttons calc-input-flex parameters">
+                        <input type="hidden" name="theme-count-value" id="theme-count-value" value="10">
+                        <div class="input-item"><input id="file-quantity-1" name="file_quantity" value="one"
+                              type="radio" checked=""> <label for="file-quantity-1">1</label></div>
+                        <div class="input-item"><input id="file-quantity-2" name="file_quantity" value="two"
+                              type="radio"> <label for="file-quantity-2">2</label></div>
+                        <div class="input-item"><input id="file-quantity-more" name="file_quantity" value="more"
+                              type="radio"> <label for="file-quantity-more">plus</label></div>
+                        <div id="section-theme-count" class="section hide">
+                           <div class="number"></div>
+                           <div class="name">Nombres de motifs voulus:</div>
+                           <div class="control">
+                              <select name="theme_count" id="theme-count" disabled="">
+                                 <option>3</option>
+                                 <option>4</option>
+                                 <option>5</option>
+                                 <option>6</option>
+                                 <option>7</option>
+                                 <option>8</option>
+                                 <option>9</option>
+                                 <option>10</option>
+                                 <option>11</option>
+                                 <option>12</option>
+                                 <option>13</option>
+                                 <option>14</option>
+                                 <option>15</option>
+                                 <option>16</option>
+                                 <option>17</option>
+                                 <option>18</option>
+                                 <option>19</option>
+                                 <option>20</option>
+                                 <option>21</option>
+                                 <option>22</option>
+                                 <option>23</option>
+                                 <option>24</option>
+                                 <option>25</option>
+                                 <option>26</option>
+                                 <option>27</option>
+                                 <option>28</option>
+                                 <option>29</option>
+                                 <option>30</option>
+                                 <option>31</option>
+                                 <option>32</option>
+                                 <option>33</option>
+                                 <option>34</option>
+                                 <option>35</option>
+                                 <option>36</option>
+                                 <option>37</option>
+                                 <option>38</option>
+                                 <option>39</option>
+                                 <option>40</option>
+                                 <option>41</option>
+                                 <option>42</option>
+                                 <option>43</option>
+                                 <option>44</option>
+                                 <option>45</option>
+                                 <option>46</option>
+                                 <option>47</option>
+                                 <option>48</option>
+                                 <option>49</option>
+                                 <option>50</option>
+                              </select>
+                           </div>
+                        </div>
+                        <p id="file-single-note" class="yoowii-label-single-note hide">La totalité du tirage de <strong><span id="file-single-total">0</span> pcs</strong> sera imprimée à partir d’un seul motif.</p>
+                        <div class="section hide" id="section-file-list">
+                           <div id="file-alloc-bar" class="yoowii-label-alloc-bar" aria-hidden="true"></div>
+                           <div class="yoowii-label-alloc-header">
+                              <p id="file-alloc-status" class="yoowii-label-alloc-status" role="status" aria-live="polite"></p>
+                              <button type="button" id="file-alloc-split">Répartir uniformément</button>
+                           </div>
+                           <div id="file-list"></div>
+                        </div>
+                        <p class="yoowii-label-file-note">Vous pourrez transmettre vos fichiers d’impression après la commande.</p>
+                     </div>
+                  </div>
+                  <div class="section line">
+                     <h3 id="material-title">Type de matériau<a id="material_info_link" class="action open-modal-form"
+                           href="#" title=""><span>i</span></a></h3>
+                     <div class="control parameter-box">
+                        <select name="material_type" id="material_type">
+                           <optgroup label="Matériaux en papier">
+                              <option value="CL_PPKS">Papier blanc mi-brillant, colle standard</option>
+                              <option value="CL_PPKM">Papier blanc mi-brillant, colle forte</option>
+                              <option value="CL_PPKS24">Papier blanc mi-brillant, colle standard (24h)</option>
+                           </optgroup>
+                           <optgroup label="Matériaux d'aluminium">
+                              <option value="CL_PPBKS">Film PP blanc, colle standard</option>
+                              <option value="CL_PPBKM">Film PP blanc, colle forte</option>
+                              <option value="CL_PPTKS">Film PP transparent, colle standard</option>
+                              <option value="CL_PPBKS24">Film PP blanc, colle standard (24h)</option>
+                           </optgroup>
+                        </select>
+                        <div id="material_type_error" class="error"></div>
+                     </div>
+                  </div>
+                  <div class="section line">
+                     <h3 id="printing-type">Type d'impression</h3>
+                     <div class="control parameters">
+                        <div class="type_overflow" id="printcmyk-overflow"><input type="radio" name="type_of_printing"
+                              id="printcmyk" value="printcmyk" checked=""> <label for="printcmyk">CMYK</label></div>
+                        <div class="type_overflow none" id="printwhite-overflow">&nbsp;&nbsp;&nbsp;<input type="radio"
+                              name="type_of_printing" id="printwhite" value="printwhite" disabled=""> <label
+                              for="printwhite">Blanc</label></div>
+                        <div class="type_overflow none" id="printcmyk-white-overflow">&nbsp;&nbsp;&nbsp;<input
+                              type="radio" name="type_of_printing" id="printcmyk-white" value="printcmyk-white"
+                              disabled=""> <label for="printcmyk-white">CMJN + Blanc</label></div>
+                     </div>
+                  </div>
+                  <div class="section line">
+                     <h3 id="label-shape">Forme de l’étiquette</h3>
+                     <div class="control radio-buttons parameters calc-input-flex">
+                        <div class="input-item"><input type="radio" name="shape" id="kwadrat_prostokat"
+                              value="CL_KWADRAT_PROSTOKAT" checked=""> <label for="kwadrat_prostokat">carré /
+                              rectangle</label></div>
+                        <div class="input-item"><input type="radio" name="shape" id="kolo_owal" value="CL_KOLO_OWAL">
+                           <label for="kolo_owal">cercle / ovale</label></div>
+                        <div class="input-item"><input type="radio" name="shape" id="dowolny" value="CL_DOWOLNY"> <label
+                              for="dowolny">Tout</label></div>
+                        <div class="section" id="section-corner-type">
+                           <div class="control calc-input-flex">
+                              <div style="display:inline-block">
+                                 <div class="input-item"><input type="radio" name="corner_type" id="corner_rounded"
+                                       value="CORNER_ROUNDED" checked=""> <label for="corner_rounded">coins
+                                       arrondis</label></div>
+                                 <div class="input-item"><input type="radio" name="corner_type" id="corner_straight"
+                                       value="CORNER_STRAIGHT"> <label for="corner_straight">coins droits</label></div>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+                  <div id="special-options" class="hide">
+                     <h2>OPTIONS ADDITIONNELLES</h2>
+                     <div class="section line">
+                        <h3 id="refinement-standard">Ennoblissement</h3>
+                        <div class="control radio-buttons parameters parameters-traitment">
+                           <div class="treatment-item input-item"><input type="radio" name="treatment"
+                                 class="special-option" value="lack" id="treatment-lack" checked="" disabled=""> <label
+                                 for="treatment-lack">Sans</label></div>
+                           <div class="treatment-item input-item">
+                              <input type="radio" name="treatment" class="special-option" value="painting"
+                                 id="treatment-painting" disabled=""> <label for="treatment-painting">vernis</label>
+                              <div class="treatment-sub hide"><input type="radio" name="treatment_painting_type"
+                                    value="matt-varnish" id="treatment-painting-type-matt-varnish" disabled=""
+                                    checked=""><label for="treatment-painting-type-matt-varnish">&nbsp;vernis
+                                    mat</label><br><input type="radio" name="treatment_painting_type"
+                                    value="flash-varnish" id="treatment-painting-type-flash-varnish" disabled=""><label
+                                    for="treatment-painting-type-flash-varnish">&nbsp;vernis brillant</label></div>
+                           </div>
+                           <div class="treatment-item input-item">
+                              <input type="radio" name="treatment" value="lamination" class="special-option"
+                                 id="treatment-lamination" disabled=""> <label
+                                 for="treatment-lamination">lamination</label>
+                              <div class="treatment-sub hide"><input type="radio" name="treatment_lamination_type"
+                                    value="matt-foil" id="treatment-lamination-type-matt-foil" disabled=""
+                                    checked=""><label for="treatment-lamination-type-matt-foil">&nbsp;lamination
+                                    mat</label><br><input type="radio" name="treatment_lamination_type"
+                                    value="flash-foil" id="treatment-lamination-type-flash-foil" disabled=""><label
+                                    for="treatment-lamination-type-flash-foil">&nbsp;lamination
+                                    brillante</label><br><input type="radio" name="treatment_lamination_type"
+                                    value="softtouch-foil" id="treatment-lamination-type-softtouch-foil"
+                                    disabled=""><label for="treatment-lamination-type-softtouch-foil">&nbsp;lamination
+                                    soft touch</label></div>
+                           </div>
+                        </div>
+                     </div>
+                     <div class="section line">
+                        <h3 id="refinement-special">Raffinement spécial</h3>
+                        <div class="control radio-buttons parameters">
+                           <div class="name full-line">Vernis sélectif 3d et 3d max</div>
+                           <div class="treatment-item input-item"><input type="radio" name="treatment_special_varnish"
+                                 class="special-option" value="none" id="treatment-special-varnish-no" checked=""
+                                 disabled=""> <label for="treatment-special-varnish-no">Sans</label></div>
+                           <div class="treatment-item input-item"><input type="radio" name="treatment_special_varnish"
+                                 class="special-option" value="varnish-3d" id="treatment-varnish-3d" disabled=""> <label
+                                 for="treatment-varnish-3d">3d</label></div>
+                           <div class="treatment-item input-item"><input type="radio" name="treatment_special_varnish"
+                                 value="varnish-3dmax" class="special-option" id="treatment-varnish-3dmax" disabled="">
+                              <label for="treatment-varnish-3dmax">3d max</label></div>
+                           <div class="name full-line">Embossage 3D et 3D max (Film 3d et 3d max)</div>
+                           <div class="treatment-item input-item"><input type="radio" name="treatment_special_foil"
+                                 class="special-option" value="none" id="treatment-special-foil-no" checked=""
+                                 disabled=""> <label for="treatment-special-foil-no">Sans</label></div>
+                           <div class="treatment-item input-item">
+                              <input type="radio" name="treatment_special_foil" class="special-option" value="foil-3d"
+                                 id="treatment-foil-3d" disabled=""> <label for="treatment-foil-3d">3d</label>
+                              <div class="treatment-sub hide"><input type="radio" name="treatment_foil_3d_color"
+                                    value="gold-foil-3d" id="treatment-foil-3d-color-gold-foil-3d" disabled=""
+                                    checked=""><label for="treatment-foil-3d-color-gold-foil-3d">&nbsp;Or
+                                    &nbsp;</label><br><input type="radio" name="treatment_foil_3d_color"
+                                    value="silver-foil-3d" id="treatment-foil-3d-color-silver-foil-3d"
+                                    disabled=""><label for="treatment-foil-3d-color-silver-foil-3d">&nbsp;Argent</label>
+                              </div>
+                           </div>
+                           <div class="treatment-item input-item">
+                              <input type="radio" name="treatment_special_foil" value="foil-3dmax"
+                                 class="special-option" id="treatment-foil-3dmax" disabled=""> <label
+                                 for="treatment-foil-3dmax">3d max</label>
+                              <div class="treatment-sub hide"><input type="radio" name="treatment_foil_3dmax_color"
+                                    value="gold-foil-3dmax" id="treatment-foil-3dmax-color-gold-foil-3d" disabled=""
+                                    checked=""><label for="treatment-foil-3dmax-color-gold-foil-3d">&nbsp;Or
+                                    &nbsp;</label><br><input type="radio" name="treatment_foil_3dmax_color"
+                                    value="silver-foil-3dmax" id="treatment-foil-3dmax-color-silver-foil-3d"
+                                    disabled=""><label
+                                    for="treatment-foil-3dmax-color-silver-foil-3d">&nbsp;Argent</label></div>
+                           </div>
+                        </div>
+                     </div>
+                     <div class="section line sheets-disable">
+                        <h3 id="labels-perforation">Perforation</h3>
+                        <div class="control radio-buttons parameters calc-input-flex">
+                           <div class="input-item"><input type="radio" name="perforation" class="special-option"
+                                 value="no" id="perforation-no" checked=""> <label for="perforation-no">Non</label>
+                           </div>
+                           <div class="input-item"><input type="radio" name="perforation" class="special-option"
+                                 value="yes" id="perforation-yes"> <label for="perforation-yes">Oui</label></div>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="sheets-disable">
+                     <h2>APPLICATION DES ETIQUETTES</h2>
+                     <div class="section line">
+                        <h3 id="label-aplication">La méthode d’application</h3>
+                        <div class="control radio-buttons parameters calc-input-flex">
+                           <div class="input-item"><input id="application-method-manual" type="radio"
+                                 name="application_method" value="manual" checked=""> <label
+                                 for="application-method-manual">Application manuelle</label></div>
+                           <div class="input-item"><input id="application-method-auto" type="radio"
+                                 name="application_method" value="auto"> <label
+                                 for="application-method-auto">Application automatique</label></div>
+                        </div>
+                     </div>
+                     <div class="section line">
+                        <h3 id="label-package">Emballage</h3>
+                        <div class="control parameters flexbox-desktop">
+                           <div class="flex-item" calc-input-flex"=""><input id="thimble" type="radio" name="package"
+                                 value="thimble" checked=""> <label for="thimble">En bobine<img
+                                    src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NS4wMzYiIGhlaWdodD0iMzYuOCIgdmlld0JveD0iMCAwIDQ1LjAzNiAzNi44Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMi41MTggMTguNCkiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMS44ODggLTE3Ljc3KSI+PGVsbGlwc2UgY3g9IjEwLjIzMyIgY3k9IjUuNDU3IiByeD0iMTAuMjMzIiByeT0iNS40NTciIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzLjMxMSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMjYiLz48bGluZSB5Mj0iNS4xMjMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzLjMxMSA1LjQ1NykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMjYiLz48bGluZSB5Mj0iMjUuOTIzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0My43NzYgNS40NTcpIiBmaWxsPSJub25lIiBzdHJva2U9IiM3NTc2NzYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjI2Ii8+PGVsbGlwc2UgY3g9IjIuNzI5IiBjeT0iMS4zNjQiIHJ4PSIyLjcyOSIgcnk9IjEuMzY0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMC44MTUgNC4wOTMpIiBmaWxsPSJub25lIiBzdHJva2U9IiM3NTc2NzYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjI2Ii8+PHBhdGggZD0iTTMzMi41NTIsMjU3LjU1NmMxLjU1NC0uOTU3LDIuNDk0LTIuMjA1LDIuNDk0LTMuNTcxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjkxLjI3IC0yMjIuNjA1KSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzU3Njc2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS4yNiIvPjxwYXRoIGQ9Ik00Mi41MDcsMTE2LjIyOEg3LjQ4MkEyLjI3NiwyLjI3NiwwLDAsMSw1LDExNC4yNDFWOTMuMjhBMS45MTksMS45MTksMCwwLDEsNy4wOTIsOTEuNmgzMC42MyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTUgLTgwLjY4OSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMjYiLz48L2c+PC9nPjwvc3ZnPg=="></label></div>
+                           <div class="flex-item calc-input-flex"><input class="" id="carton" type="radio"
+                                 name="package" value="carton"> <label class="" for="carton">Boîtier de distribution<img
+                                    src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OC45MTEiIGhlaWdodD0iNDUuNjQ4IiB2aWV3Qm94PSIwIDAgNTguOTExIDQ1LjY0OCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjkuMTU4IDIyLjU1MykiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yOS4xNTggLTIyLjU1MykiPjxwYXRoIGQ9Ik0xMjkuNTA2LDE3MS4xODZ2Mi40MjVhMy4zLDMuMywwLDAsMS0xLjQ2NSwyLjc0bC05LjM0OSw2LjI0M2E3LjYxOSw3LjYxOSwwLDAsMS00LjIzMSwxLjI4M0g5Mi4wNTNhMy43LDMuNywwLDAsMS0zLjctMy43VjE1NS42NjVIMTE2Ljc3IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNzguNzY4IC0xMzguNzcyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzU3Njc2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS4wODUiLz48cGF0aCBkPSJNMjEuMjc0LDkuMjY3LDEwLjY2NywxNi4xNzMsMS4xLDguMzcxYTIuOTc2LDIuOTc2LDAsMCwxLC4yNTYtNC44TDUuNjY1Ljc2MmE0LjcsNC43LDAsMCwxLDUuNTM5LjNaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBmaWxsPSIjNzU3Njc2Ii8+PHBhdGggZD0iTTExNi43Nyw4Ni40NTJIODguMzU3bDEyLjczNS04LjQyNWgyNS41MzMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC03OC43NjggLTY5LjU1OSkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMDg1Ii8+PGxpbmUgeTE9IjYuMTI3IiB4Mj0iOC42MDciIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI4LjE1NCA4LjQ2OCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMDg1Ii8+PHBhdGggZD0iTTM0Ni4wNzgsMTU1Ljc5NGgxLjFjOS44NTkuMTE3LDguNjk0LDEwLjU3NSw2LjgsMTguNjY3IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzA4LjUyMSAtMTM4Ljg4NykiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMDg1Ii8+PHBhdGggZD0iTTQ0MC4zNyw3OC4wMjdhMTMuMjIyLDEzLjIyMiwwLDAsMSwxLjY3NS4yYzYuMTkyLDEuMTI1LDExLjE0NSwxMC4xMDYsNy43NDEsMTkuMDkzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzkyLjU4IC02OS41NTkpIiBmaWxsPSJub25lIiBzdHJva2U9IiM3NTc2NzYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjA4NSIvPjxsaW5lIHkxPSI3Ljc0OSIgeDI9IjExLjQ1MSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDUuNTU2IDI3Ljg5NCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMDg1Ii8+PGxpbmUgeTE9IjI0LjgwNCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzguMDAyIDE3LjA4NikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1NzY3NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMDg1Ii8+PHBhdGggZD0iTTMyMC4yMDYsOTcuMTU5YTEuMzkzLDEuMzkzLDAsMCwwLC41LTEuODUxYy0yLjMyNS0zLjU4OC00Ljk5MS00LjQ4OC03LjQ4NS00LjYwOGwtNi40ODYtLjEzM2E3Ljc4Myw3Ljc4MywwLDAsMC00LjIzOCwxLjM2NmwtMy44NDIsMi41MjFhLjkxMS45MTEsMCwwLDAsLjQ5NSwxLjY3M2w2LjM1Ny4wMzVjMi4wNjYuMDExLDUuNTcyLjkxMyw3LjEyNSwzLjYyYTEuODUzLDEuODUzLDAsMCwwLDIuNjE2LjYzMkMzMTcuMTI0LDk5LjIsMzE4Ljg4OSw5OC4wNDMsMzIwLjIwNiw5Ny4xNTlaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjY1Ljg3OSAtODAuNzM3KSIgZmlsbD0iIzc1NzY3NiIvPjwvZz48L2c+PC9zdmc+"></label></div>
+                           <div id="carton_section" class="section disabled">
+                              <div class="name">Nombre de boîtier de distribution</div>
+                              <div class="control">
+                                 <select required="" name="carton_count" id="carton_count">
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                    <option value="13">13</option>
+                                    <option value="14">14</option>
+                                    <option value="15">15</option>
+                                    <option value="16">16</option>
+                                    <option value="17">17</option>
+                                    <option value="18">18</option>
+                                    <option value="19">19</option>
+                                    <option value="20">20</option>
+                                    <option value="21">21</option>
+                                    <option value="22">22</option>
+                                    <option value="23">23</option>
+                                    <option value="24">24</option>
+                                    <option value="25">25</option>
+                                    <option value="26">26</option>
+                                    <option value="27">27</option>
+                                    <option value="28">28</option>
+                                    <option value="29">29</option>
+                                    <option value="30">30</option>
+                                    <option value="31">31</option>
+                                    <option value="32">32</option>
+                                    <option value="33">33</option>
+                                    <option value="34">34</option>
+                                    <option value="35">35</option>
+                                    <option value="36">36</option>
+                                    <option value="37">37</option>
+                                    <option value="38">38</option>
+                                    <option value="39">39</option>
+                                    <option value="40">40</option>
+                                    <option value="41">41</option>
+                                    <option value="42">42</option>
+                                    <option value="43">43</option>
+                                    <option value="44">44</option>
+                                    <option value="45">45</option>
+                                    <option value="46">46</option>
+                                    <option value="47">47</option>
+                                    <option value="48">48</option>
+                                    <option value="49">49</option>
+                                    <option value="50">50</option>
+                                 </select>
+                              </div>
+                           </div>
+                           <div id="thimble-parameters">
+                              <div class="section thimble_section disabled">
+                                 <div class="name">Nombre de rouleaux</div>
+                                 <div class="control">
+                                    <select required="" name="thimble_count" id="thimble_count">
+                                       <option value="0">Tout</option>
+                                       <option value="1">1</option>
+                                       <option value="2">2</option>
+                                       <option value="3">3</option>
+                                       <option value="4">4</option>
+                                       <option value="5">5</option>
+                                       <option value="6">6</option>
+                                       <option value="7">7</option>
+                                       <option value="8">8</option>
+                                       <option value="9">9</option>
+                                       <option value="10">10</option>
+                                       <option value="11">11</option>
+                                       <option value="12">12</option>
+                                       <option value="13">13</option>
+                                       <option value="14">14</option>
+                                       <option value="15">15</option>
+                                       <option value="16">16</option>
+                                       <option value="17">17</option>
+                                       <option value="18">18</option>
+                                       <option value="19">19</option>
+                                       <option value="20">20</option>
+                                       <option value="21">21</option>
+                                       <option value="22">22</option>
+                                       <option value="23">23</option>
+                                       <option value="24">24</option>
+                                       <option value="25">25</option>
+                                       <option value="26">26</option>
+                                       <option value="27">27</option>
+                                       <option value="28">28</option>
+                                       <option value="29">29</option>
+                                       <option value="30">30</option>
+                                       <option value="31">31</option>
+                                       <option value="32">32</option>
+                                       <option value="33">33</option>
+                                       <option value="34">34</option>
+                                       <option value="35">35</option>
+                                       <option value="36">36</option>
+                                       <option value="37">37</option>
+                                       <option value="38">38</option>
+                                       <option value="39">39</option>
+                                       <option value="40">40</option>
+                                       <option value="41">41</option>
+                                       <option value="42">42</option>
+                                       <option value="43">43</option>
+                                       <option value="44">44</option>
+                                       <option value="45">45</option>
+                                       <option value="46">46</option>
+                                       <option value="47">47</option>
+                                       <option value="48">48</option>
+                                       <option value="49">49</option>
+                                       <option value="50">50</option>
+                                       <option value="51">51</option>
+                                       <option value="52">52</option>
+                                       <option value="53">53</option>
+                                       <option value="54">54</option>
+                                       <option value="55">55</option>
+                                       <option value="56">56</option>
+                                       <option value="57">57</option>
+                                       <option value="58">58</option>
+                                       <option value="59">59</option>
+                                       <option value="60">60</option>
+                                       <option value="61">61</option>
+                                       <option value="62">62</option>
+                                       <option value="63">63</option>
+                                       <option value="64">64</option>
+                                       <option value="65">65</option>
+                                       <option value="66">66</option>
+                                       <option value="67">67</option>
+                                       <option value="68">68</option>
+                                       <option value="69">69</option>
+                                       <option value="70">70</option>
+                                       <option value="71">71</option>
+                                       <option value="72">72</option>
+                                       <option value="73">73</option>
+                                       <option value="74">74</option>
+                                       <option value="75">75</option>
+                                       <option value="76">76</option>
+                                       <option value="77">77</option>
+                                       <option value="78">78</option>
+                                       <option value="79">79</option>
+                                       <option value="80">80</option>
+                                       <option value="81">81</option>
+                                       <option value="82">82</option>
+                                       <option value="83">83</option>
+                                       <option value="84">84</option>
+                                       <option value="85">85</option>
+                                       <option value="86">86</option>
+                                       <option value="87">87</option>
+                                       <option value="88">88</option>
+                                       <option value="89">89</option>
+                                       <option value="90">90</option>
+                                       <option value="91">91</option>
+                                       <option value="92">92</option>
+                                       <option value="93">93</option>
+                                       <option value="94">94</option>
+                                       <option value="95">95</option>
+                                       <option value="96">96</option>
+                                       <option value="97">97</option>
+                                       <option value="98">98</option>
+                                       <option value="99">99</option>
+                                       <option value="100">100</option>
+                                       <option value="101">101</option>
+                                       <option value="102">102</option>
+                                       <option value="103">103</option>
+                                       <option value="104">104</option>
+                                       <option value="105">105</option>
+                                       <option value="106">106</option>
+                                       <option value="107">107</option>
+                                       <option value="108">108</option>
+                                       <option value="109">109</option>
+                                       <option value="110">110</option>
+                                       <option value="111">111</option>
+                                       <option value="112">112</option>
+                                       <option value="113">113</option>
+                                       <option value="114">114</option>
+                                       <option value="115">115</option>
+                                       <option value="116">116</option>
+                                       <option value="117">117</option>
+                                       <option value="118">118</option>
+                                       <option value="119">119</option>
+                                       <option value="120">120</option>
+                                    </select>
+                                    <input type="hidden" name="thimble_count_24h" id="thimble_count_24h" value=""
+                                       disabled="">
+                                 </div>
+                              </div>
+                              <div class="section thimble_section disabled">
+                                 <div class="name">Diamètre du mandrin</div>
+                                 <div class="control">
+                                    <select name="thimble_radius" id="thimble_radius">
+                                       <option value="76">76 mm - standard (sans frais)</option>
+                                       <option value="50">50 mm</option>
+                                       <option value="40">40 mm</option>
+                                       <option value="38">38 mm</option>
+                                       <option value="25">25 mm</option>
+                                    </select>
+                                    <input type="hidden" name="thimble_radius_24h" id="thimble_radius_24h" value=""
+                                       disabled="">
+                                 </div>
+                              </div>
+                              <div class="section thimble_section disabled" id="orientation">
+                                 <div class="name">Orientation</div>
+                                 <div class="control">
+                                    <div class="input-item"><input type="radio" id="winding_method_0"
+                                          name="winding_method" value="0" checked="checked">
+                                       <label for="winding_method_0">Tout</label><br>
+                                    </div>
+                                    <div id="winding_method_width">
+                                       <div class="input-item"><input type="radio" id="winding_method_1"
+                                             name="winding_method" value="1">
+                                          <label for="winding_method_1"></label>
+                                       </div>
+                                       <div class="input-item"><input type="radio" id="winding_method_11"
+                                             name="winding_method" value="2">
+                                          <label for="winding_method_11"></label>
+                                       </div>
+                                       <div class="input-item no24h"><input type="radio" id="winding_method_14"
+                                             name="winding_method" value="5">
+                                          <label for="winding_method_14"></label>
+                                       </div>
+                                       <div class="input-item no24h"><input type="radio" id="winding_method_15"
+                                             name="winding_method" value="6">
+                                          <label for="winding_method_15"></label>
+                                       </div>
+                                    </div>
+                                    <div id="winding_method_height">
+                                       <div class="input-item"><input type="radio" id="winding_method_12"
+                                             name="winding_method" value="3">
+                                          <label for="winding_method_12"></label>
+                                       </div>
+                                       <div class="input-item"><input type="radio" id="winding_method_13"
+                                             name="winding_method" value="4">
+                                          <label for="winding_method_13"></label>
+                                       </div>
+                                       <div class="input-item no24h"><input type="radio" id="winding_method_16"
+                                             name="winding_method" value="7">
+                                          <label for="winding_method_16"></label>
+                                       </div>
+                                       <div class="input-item no24h"><input type="radio" id="winding_method_17"
+                                             name="winding_method" value="8">
+                                          <label for="winding_method_17"></label>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+
+
+   <input type="hidden" name="resolution_value" id="resolution-value" value="standard">
+   <div id="modal-form">
+      <div id="material-table-block">
+         <h2>Matériaux disponibles</h2>
+         <div class="special-table">
+            <table>
+               <thead>
+                  <tr>
+                     <th>Matériau</th>
+                     <th>Grammage<br>de l’étiquette</th>
+                     <th>Epaisseur<br>de l’étiquette</th>
+                     <th>Colle</th>
+                     <th>Application</th>
+                     <th>Utilisation</th>
+                     <th>Humidité</th>
+                     <th>Chocs<br>mécaniques</th>
+                     <th>Certificat</th>
+                  </tr>
+               </thead>
+               <tbody>
+                  <tr>
+                     <th>Papier mi-brillant, colle standard</th>
+                     <td>81 g/m<sup>2</sup></td>
+                     <td>76 μm</td>
+                     <td>acrylique</td>
+                     <td>min. 5<sup>o</sup>C</td>
+                     <td>de -20<sup>o</sup>C à 80<sup>o</sup>C</td>
+                     <td>faiblesse</td>
+                     <td>faiblesse</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Papier mi-brillant, colle forte</th>
+                     <td>81 g/m<sup>2</sup></td>
+                     <td>76 μm</td>
+                     <td>caoutchouc</td>
+                     <td>min. 0<sup>o</sup>C</td>
+                     <td>de -40<sup>o</sup>C à 70<sup>o</sup>C</td>
+                     <td>faiblesse</td>
+                     <td>faiblesse</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Papier mi-brillant, colle enlevable</th>
+                     <td>81 g/m<sup>2</sup></td>
+                     <td>76 μm</td>
+                     <td>acrylique</td>
+                     <td>min. -15<sup>o</sup>C</td>
+                     <td>de -30<sup>o</sup>C à 80<sup>o</sup>C</td>
+                     <td>faiblesse</td>
+                     <td>faiblesse</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Papier dorée, colle forte</th>
+                     <td>84 g/m<sup>2</sup></td>
+                     <td>72 μm</td>
+                     <td>caoutchouc</td>
+                     <td>min. 0<sup>o</sup>C</td>
+                     <td>de -40<sup>o</sup>C à 70<sup>o</sup>C</td>
+                     <td>faiblesse</td>
+                     <td>faiblesse</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Papier argenté, colle forte</th>
+                     <td>83 g/m<sup>2</sup></td>
+                     <td>64 μm</td>
+                     <td>caoutchouc</td>
+                     <td>min. 0<sup>o</sup>C</td>
+                     <td>de -40<sup>o</sup>C à 70<sup>o</sup>C</td>
+                     <td>faiblesse</td>
+                     <td>faiblesse</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer" target="_blank">Télécharger</a>
+                     </td>
+                  </tr>
+                  <tr>
+                     <th>Film PP blanc, colle standard</th>
+                     <td>39 g/m<sup>2</sup></td>
+                     <td>47 μm</td>
+                     <td>acrylique</td>
+                     <td>min. 5<sup>o</sup>C</td>
+                     <td>de -20<sup>o</sup>C à 50<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Film PP blanc, colle forte</th>
+                     <td>45 g/m<sup>2</sup></td>
+                     <td>60 μm</td>
+                     <td>caoutchouc</td>
+                     <td>min. 0<sup>o</sup>C</td>
+                     <td>de -40<sup>o</sup>C à 70<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Film PP Blanc, colle standard spéciale</th>
+                     <td>59 g/m<sup>2</sup></td>
+                     <td>57 μm</td>
+                     <td>acrylique</td>
+                     <td>min. 0<sup>o</sup>C</td>
+                     <td>de -20<sup>o</sup>C à 80<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Film PP blanc, colle enlevable</th>
+                     <td>45 g/m<sup>2</sup></td>
+                     <td>60 μm</td>
+                     <td>acrylique</td>
+                     <td>min. -15<sup>o</sup>C</td>
+                     <td>de -30<sup>o</sup>C à 80<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Film PP blanc, colle opaque</th>
+                     <td>47 g/m<sup>2</sup></td>
+                     <td>61 μm</td>
+                     <td>acrylique</td>
+                     <td>min. 5<sup>o</sup>C</td>
+                     <td>de -20<sup>o</sup>C à 80<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Film PP transparent, colle standard</th>
+                     <td>43 g/m<sup>2</sup></td>
+                     <td>47 μm</td>
+                     <td>acrylique</td>
+                     <td>min. 5<sup>o</sup>C</td>
+                     <td>de -20<sup>o</sup>C à 50<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Film PP argenté, colle forte</th>
+                     <td>51 g/m<sup>2</sup></td>
+                     <td>51 μm</td>
+                     <td>caoutchouc</td>
+                     <td>min. 0<sup>o</sup>C</td>
+                     <td>de -40<sup>o</sup>C à 70<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+                  <tr>
+                     <th>Film blanc PET, colle standard</th>
+                     <td>76 g/m<sup>2</sup></td>
+                     <td>50 μm</td>
+                     <td>acrylique</td>
+                     <td>min. 5<sup>o</sup>C</td>
+                     <td>de -40<sup>o</sup>C à 150<sup>o</sup>C</td>
+                     <td>resitance</td>
+                     <td>resitance</td>
+                     <td><a href="https://labelexpress.eu/fr/calculateur-d-etiquettes.html" rel="noopener noreferrer"
+                           target="_blank">Télécharger</a></td>
+                  </tr>
+               </tbody>
+            </table>
+         </div>
+      </div>
+   </div>
+   
+</div>

@@ -50,7 +50,7 @@ final class SupplierProductMappingType extends AbstractType
             ->add('configurationMapping', TextareaType::class, [
                 'label' => 'Mapping JSON',
                 'attr' => ['rows' => 18, 'class' => 'form-control font-monospace sourcing-code-editor'],
-                'help' => 'Pour Realisaprint, renseigne product, stock et variables. Les clés de values sont les valeurs canoniques Yoowii ; catalog_values est utile pour une quantité sans table values.',
+                'help' => 'Pour Label Express de base : {"yoowii":{"configurator_driver":"labelexpress_labels"}}. Pour Realisaprint, renseigne product, stock et variables ; les clés de values sont les valeurs canoniques Yoowii.',
             ]);
     }
 

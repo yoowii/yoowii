@@ -44,6 +44,30 @@ final class PrintProductDefinitionTest extends TestCase
         );
     }
 
+    public function testLabelsHaveDedicatedDimensionsAndAllPricingAxes(): void
+    {
+        $definition = BuiltInPrintProductDefinitions::labels();
+        $configuration = $definition->configure([
+            'width' => 30, 'height' => 30, 'quantity' => 12000,
+            'material_type' => 'CL_PPKS', 'type_of_printing' => 'printcmyk',
+            'shape' => 'CL_KWADRAT_PROSTOKAT', 'corner_type' => 'CORNER_ROUNDED',
+        ]);
+
+        self::assertSame('PRINT_LABELS', $configuration->productCode());
+        self::assertSame('30|30|12000|CL_PPKS|printcmyk|CL_KWADRAT_PROSTOKAT|CORNER_ROUNDED', $configuration->matrixKey());
+    }
+
+    public function testMissingCornerCannotAccidentallyMatchAMatrixPrice(): void
+    {
+        $configuration = BuiltInPrintProductDefinitions::labels()->configure([
+            'width' => 30, 'height' => 30, 'quantity' => 500,
+            'material_type' => 'CL_PPKS', 'type_of_printing' => 'printcmyk', 'shape' => 'CL_KOLO_OWAL',
+        ]);
+        $this->expectException(\LogicException::class);
+
+        $configuration->matrixKey();
+    }
+
     public function testDefinitionRejectsMissingAndUnknownOptions(): void
     {
         $definition = BuiltInPrintProductDefinitions::businessCard();

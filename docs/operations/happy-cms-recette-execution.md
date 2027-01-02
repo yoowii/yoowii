@@ -1,5 +1,7 @@
 # Environnement local unifié et recette Happy CMS
 
+> Archive historique : le Compose de recette décrit ci-dessous a été retiré. Voir [l'environnement local actuel](local-compose.md) avant toute opération.
+
 La configuration utilise le socle `compose.yml` et sa surcharge `compose.happy-local.yml`, toujours ensemble et avec le nom de projet indiqué. Elle exploite le dépôt courant et les volumes existants ; elle ne construit pas une nouvelle base. L'image PHP locale compatible `yoowii-pr70-oembed-php:local`, les dépendances Composer et les assets doivent être présents. La surcharge peut sélectionner une autre image avec `YOOWII_HAPPY_LOCAL_PHP_IMAGE`.
 
 ```sh

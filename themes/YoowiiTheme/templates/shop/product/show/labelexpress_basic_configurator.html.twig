@@ -1,0 +1,39 @@
+<div class="w-full yoowii-labelexpress-configurator">
+    <header class="mb-6">
+        <h2 class="font-display text-2xl font-bold text-base-content">Composez vos étiquettes</h2>
+        <p class="mt-2 text-sm text-base-content/70">Configurez vos étiquettes en bobine ou en feuilles.</p>
+    </header>
+    {% if not available %}
+        <div class="alert alert-warning" role="alert">Ce configurateur est disponible uniquement en euros.</div>
+    {% else %}
+        <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/supplier.css') }}">
+        <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/yoowii.css') }}">
+        <div data-label-express data-label-context="{{ configuration_context|default('') }}">
+            <div class="yoowii-label-vendor">
+                {% include 'shop/product/show/_labelexpress_supplier_form.html.twig' %}
+            </div>
+            <section class="yoowii-label-pricing" aria-live="polite">
+                <p data-label-message role="status">Complétez les dimensions et la quantité pour calculer votre prix.</p>
+                <div class="yoowii-label-pricing-layout">
+                    <div data-label-quote></div>
+                    <div data-label-offers></div>
+                </div>
+                <div data-label-cart></div>
+            </section>
+        </div>
+        <noscript><p>Activez JavaScript pour utiliser le configurateur d’étiquettes.</p></noscript>
+        {{ form_start(form, {attr: {hidden: 'hidden', novalidate: 'novalidate', 'data-label-quote-form': ''}}) }}
+            {{ form_errors(form) }}
+            {{ form_widget(form.extended) }}{{ form_widget(form.designs) }}
+            {{ form_widget(form.width) }}{{ form_widget(form.height) }}{{ form_widget(form.quantity) }}
+            {{ form_widget(form.material) }}{{ form_widget(form.printing_type) }}{{ form_widget(form.shape) }}{{ form_widget(form.corner) }}
+        {{ form_end(form) }}
+        <script defer src="{{ asset('yoowii/labelexpress/label-calculator-application.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-fields.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-file-list.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-calculator.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/label-calculator-24h.min.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/supplier-config.js') }}"></script>
+        <script defer src="{{ asset('yoowii/labelexpress/yoowii-adapter.js') }}"></script>
+    {% endif %}
+</div>

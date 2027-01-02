@@ -16,6 +16,7 @@ services:
             APP_SECRET: EDITME
             DATABASE_URL: "mysql://root@mysql/sylius_%kernel.environment%"
             YOOWII_REDIS_DSN: redis://redis:6379
+            YOOWII_HAPPY_CMS_MEDIA_DIR: /srv/sylius/var/happy-cms-media
             MAILER_DSN: smtp://mailhog:1025
             MESSENGER_TRANSPORT_DSN: doctrine://default
             SYLIUS_MESSENGER_TRANSPORT_MAIN_DSN: doctrine://default
@@ -74,6 +75,11 @@ services:
     mailhog:
         ports:
             - "8025:8025"
+    realisaprint-read-gateway:
+        profiles: ["supplier-read"]
+        image: nginx:alpine
+        volumes:
+            - ./docker/nginx/realisaprint-read-gateway.conf:/etc/nginx/nginx.conf:ro
 
 volumes:
     mysql-data:

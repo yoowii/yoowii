@@ -9,4 +9,5 @@ enum QuoteSource: string
     case RealisaprintApi = 'realisaprint_api';
     case RealisaprintCache = 'realisaprint_cache';
     case MatrixFallback = 'matrix_fallback';
+    case LabelExpressApi = 'labelexpress_api';
 }

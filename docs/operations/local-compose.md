@@ -1,0 +1,13 @@
+# Environnement Docker local
+
+La configuration locale standard utilise `compose.yml` et `compose.override.yml`. Ce dernier est personnel et ignoré par Git ; pour une nouvelle installation, `make init` le crée depuis `compose.override.dist.yml`. Les services sont PHP 8.4, MySQL, Redis, Nginx, MailHog et Node pour la compilation des assets. Sur cette machine les ports locaux personnalisés sont 8086 pour le site, 3307 pour MySQL et 8025 pour MailHog.
+
+Le CMS est chargé en Symfony `dev`. Pour une installation standard, la base et les médias publics utilisent les volumes Compose ; les fichiers privés Print et les médias CMS sont sous `var/private/print` et `var/happy-cms-media` dans le répertoire du projet monté dans PHP. Sauvegarder ces répertoires avec la base et les médias publics. Ils sont distincts et les fichiers privés ne doivent pas être exposés par Nginx.
+
+Pour démarrer une installation existante : `make up`. Ne pas utiliser `make init` ou `make install` sur une base contenant des données sans avoir vérifié les conséquences de l'installation et des fixtures. `make clean` supprime les volumes Compose : ne pas l'utiliser si leurs données doivent être conservées.
+
+`compose.preprod.yml` et `compose.preprod.worker.yml` sont destinés au déploiement de préproduction, pas aux tests locaux. Le bac à sable Happy a été arrêté après copie des données vers le projet local ; ses volumes d'origine sont conservés. Le mode fournisseur activé dans ce bac à sable n'est pas activé dans la configuration locale standard.
+
+Sur cette machine, le fichier personnel `compose.override.yml` pointe vers la copie `yoowii_happy_dev` et les volumes `yoowii_local_happy_public_media`, `yoowii_local_happy_private_print` et `yoowii_local_happy_cms_media`. La base initiale `sylius_dev` et ses médias restent conservés. Les sauvegardes des bases et médias prises avant la copie sont dans `backups/local-consolidation-20270101-165418/`, avec leurs empreintes ; elles contiennent potentiellement des données personnelles et ne doivent pas être partagées ni commitées. La copie de la base historique inclut les tables CMS existantes : aucune migration ni installation de fixtures n'a été exécutée. Les migrations CMS de recette et de préproduction ne sont pas déclarées en `dev`.
+
+La passerelle de lecture fournisseur est disponible dans le profil local optionnel `supplier-read` : `docker compose --profile supplier-read up -d realisaprint-read-gateway`. Elle n'active pas l'intégration fournisseur. Si celle-ci est configurée séparément, son URL locale est `http://realisaprint-read-gateway/api` ; la passerelle limite les routes accessibles mais ne remplace pas l'isolation réseau du bac à sable historique. Les identifiants restent dans la configuration locale privée.
