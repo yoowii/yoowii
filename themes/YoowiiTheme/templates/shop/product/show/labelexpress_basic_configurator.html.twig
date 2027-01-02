@@ -8,7 +8,6 @@
     {% else %}
         <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/supplier.css') }}">
         <link rel="stylesheet" href="{{ asset('yoowii/labelexpress/yoowii.css') }}">
-        <p class="mb-4 text-sm">Un seul motif est disponible pour le moment. Les dorures avec choix de couleur seront proposées ultérieurement.</p>
         <div data-label-express data-label-context="{{ configuration_context|default('') }}">
             <div class="yoowii-label-vendor">
                 {% include 'shop/product/show/_labelexpress_supplier_form.html.twig' %}
@@ -23,7 +22,7 @@
         <noscript><p>Activez JavaScript pour utiliser le configurateur d’étiquettes.</p></noscript>
         {{ form_start(form, {attr: {hidden: 'hidden', novalidate: 'novalidate', 'data-label-quote-form': ''}}) }}
             {{ form_errors(form) }}
-            {{ form_widget(form.extended) }}
+            {{ form_widget(form.extended) }}{{ form_widget(form.designs) }}
             {{ form_widget(form.width) }}{{ form_widget(form.height) }}{{ form_widget(form.quantity) }}
             {{ form_widget(form.material) }}{{ form_widget(form.printing_type) }}{{ form_widget(form.shape) }}{{ form_widget(form.corner) }}
         {{ form_end(form) }}
