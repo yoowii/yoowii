@@ -13,6 +13,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final readonly class LabelExpressLegacyPriceClient implements LabelExpressSupplierPriceGateway
 {
     private const ENDPOINT = 'https://labelexpress.eu/en/label/index/webapi';
+    private const PUBLIC_SHEET_ENDPOINT = 'https://labelexpress.eu/fr/product/calculate-price/';
 
     private const FIELDS = [
         'width', 'height', 'material_type', 'type_of_printing', 'file_quantity', 'treatment',
@@ -102,7 +103,106 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
             $prices[] = new LabelExpressSupplierPrice($row['quantity'], $amount, $currency, $labelsPerSheet, $sheetCount);
         }
 
+        // The WebAPI and the public calculator have distinct contracts. Only sheet counts
+        // come from the public endpoint; prices always come from the authenticated WebAPI.
+        $sheetSize = $parameters['sheet_size'] ?? '';
+        $selectedQuantity = $quantities[0] ?? null;
+        if (is_int($selectedQuantity) && ((is_int($sheetSize) || (is_string($sheetSize) && ctype_digit($sheetSize))) && (int) $sheetSize >= 0 && (int) $sheetSize <= 7)) {
+            foreach ($prices as $index => $price) {
+                if ($price->quantity() !== $selectedQuantity || null !== $price->labelsPerSheet()) {
+                    continue;
+                }
+                $counts = $this->publicSheetCounts($parameters, $selectedQuantity, (int) $sheetSize);
+                if (null !== $counts) {
+                    $prices[$index] = new LabelExpressSupplierPrice($price->quantity(), $price->amount(), $price->currency(), $counts['labels_per_sheet'], $counts['sheet_count']);
+                }
+                break;
+            }
+        }
+
         return $prices;
+    }
+
+    /**
+     * @param array<array-key, mixed> $parameters
+     *
+     * @return array{labels_per_sheet: int, sheet_count: int}|null
+     */
+    private function publicSheetCounts(array $parameters, int $quantity, int $sheetSize): ?array
+    {
+        // Product 84 and the 1–8 public sheet codes are from the supplier's public calculator.
+        // Confirm their stability with Label Express when the calculator changes.
+        $fields = [
+            'product_id' => '84',
+            'calculator_type' => 'arkusze',
+            'material_type' => '',
+            'package' => '',
+            'file_quantity' => 'one',
+            'type_of_printing' => '',
+            'shape' => '',
+            'treatment_special_varnish' => 'none',
+            'treatment_special_foil' => 'none',
+            'treatment_foil_3d_color' => '',
+            'treatment_foil_3dmax_color' => '',
+            'corner_type' => '',
+            'treatment' => 'lack',
+            'treatment_lamination_type' => '',
+            'treatment_painting_type' => '',
+            'perforation' => '',
+            'application_method' => '',
+            'resolution_value' => '',
+            'sheet_size' => (string) ($sheetSize + 1),
+            'cost' => (string) $quantity,
+            'width' => '',
+            'height' => '',
+            'carton_count' => '0',
+            'thimble_count' => '0',
+            'thimble_radius' => '76',
+            'winding_method' => '0',
+            'theme_count' => '1',
+            'sheet-label-count-value' => '0',
+            'sheet-count-value' => '0',
+        ];
+        foreach ([
+            'material_type', 'file_quantity', 'type_of_printing', 'shape', 'treatment_special_varnish',
+            'treatment_special_foil', 'treatment_foil_3d_color', 'treatment_foil_3dmax_color',
+            'corner_type', 'treatment', 'treatment_lamination_type', 'treatment_painting_type',
+            'width', 'height', 'carton_count', 'thimble_count', 'thimble_radius', 'winding_method', 'theme_count',
+        ] as $key) {
+            if (is_int($parameters[$key] ?? null) || is_string($parameters[$key] ?? null)) {
+                $fields[$key] = (string) $parameters[$key];
+            }
+        }
+
+        try {
+            $form = new FormDataPart($fields);
+            $response = $this->http->request('POST', self::PUBLIC_SHEET_ENDPOINT, [
+                'headers' => array_merge($form->getPreparedHeaders()->toArray(), ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest']),
+                'body' => $form->bodyToString(),
+                'timeout' => 3,
+                'max_duration' => 5,
+                'max_redirects' => 0,
+            ]);
+            $status = $response->getStatusCode();
+            $body = $response->getContent(false);
+            if ($status < 200 || $status >= 300 || strlen($body) > 131072) {
+                return null;
+            }
+            $data = json_decode($body, true, 32, \\JSON_THROW_ON_ERROR);
+        } catch (\\Throwable) {
+            return null;
+        }
+
+        if (!is_array($data) || true !== ($data['success'] ?? null)) {
+            return null;
+        }
+        $labels = $this->positiveInt($data['sheet_label_count'] ?? null);
+        $sheets = $this->positiveInt($data['sheet_count'] ?? null);
+        if (null === $labels || null === $sheets || $sheets !== intdiv($quantity - 1, $labels) + 1) {
+            return null;
+        }
+
+        return ['labels_per_sheet' => $labels, 'sheet_count' => $sheets];
     }
 
     private function positiveInt(mixed $value): ?int

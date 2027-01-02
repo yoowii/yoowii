@@ -57,6 +57,55 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         self::assertNull($prices[0]->sheetCount());
     }
 
+    public function testSheetCountsComeFromPublicCalculatorWithoutSendingTheToken(): void
+    {
+        $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75,"currency":"EUR"}},{"quantity":1000,"price":{"amount":50,"currency":"EUR"}}]');
+        $public = new MockResponse('{"success":true,"price_netto":"9999,00","sheet_label_count":15,"sheet_count":34}');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $public]));
+
+        $prices = $client->quote([
+            'sheet_size' => 0, 'width' => 20, 'height' => 20, 'material_type' => 'CL_PPKS',
+            'shape' => 'CL_KOLO_OWAL', 'file_quantity' => 'one', 'theme_count' => 1,
+        ], [500, 1000], 'test-token', 'EUR');
+
+        self::assertSame(4475, $prices[0]->amount());
+        self::assertSame(15, $prices[0]->labelsPerSheet());
+        self::assertSame(34, $prices[0]->sheetCount());
+        self::assertNull($prices[1]->sheetCount());
+        self::assertSame('https://labelexpress.eu/fr/product/calculate-price/', $public->getRequestUrl());
+        $options = $public->getRequestOptions();
+        self::assertStringNotContainsString('test-token', implode("\n", $options['headers']));
+        self::assertStringNotContainsString('test-token', $options['body']);
+        self::assertStringContainsString("name=\"product_id\"\r\n\r\n84\r\n", $options['body']);
+        self::assertStringContainsString("name=\"calculator_type\"\r\n\r\narkusze\r\n", $options['body']);
+        self::assertStringContainsString("name=\"sheet_size\"\r\n\r\n1\r\n", $options['body']);
+        self::assertStringContainsString("name=\"cost\"\r\n\r\n500\r\n", $options['body']);
+    }
+
+    public function testPublicCalculatorFailureDoesNotReplaceOrExposeSupplierPrice(): void
+    {
+        $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75,"currency":"EUR"}}]');
+        $public = new MockResponse('unavailable', ['http_code' => 403]);
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $public]));
+
+        $prices = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20], [500], 'test-token', 'EUR');
+
+        self::assertSame(4475, $prices[0]->amount());
+        self::assertNull($prices[0]->sheetCount());
+    }
+
+    public function testInconsistentPublicSheetCountsAreDiscarded(): void
+    {
+        $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75,"currency":"EUR"}}]');
+        $public = new MockResponse('{"success":true,"sheet_label_count":40,"sheet_count":34}');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $public]));
+
+        $prices = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20], [500], 'test-token', 'EUR');
+
+        self::assertNull($prices[0]->labelsPerSheet());
+        self::assertNull($prices[0]->sheetCount());
+    }
+
     public function testUnrequestedQuantitiesAreRejected(): void
     {
         $client = new LabelExpressLegacyPriceClient(new MockHttpClient(new MockResponse('[{"quantity":500,"price":{"amount":10}}]')));
