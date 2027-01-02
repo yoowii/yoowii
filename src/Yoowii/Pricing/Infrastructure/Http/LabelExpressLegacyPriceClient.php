@@ -106,8 +106,8 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
         // The WebAPI and the public calculator have distinct contracts. Only sheet counts
         // come from the public endpoint; prices always come from the authenticated WebAPI.
         $sheetSize = $parameters['sheet_size'] ?? '';
-        $selectedQuantity = $quantities[0] ?? null;
-        if (is_int($selectedQuantity) && ((is_int($sheetSize) || (is_string($sheetSize) && ctype_digit($sheetSize))) && (int) $sheetSize >= 0 && (int) $sheetSize <= 7)) {
+        $selectedQuantity = $quantities[0];
+        if ((is_int($sheetSize) || ctype_digit($sheetSize)) && (int) $sheetSize >= 0 && (int) $sheetSize <= 7) {
             foreach ($prices as $index => $price) {
                 if ($price->quantity() !== $selectedQuantity || null !== $price->labelsPerSheet()) {
                     continue;
