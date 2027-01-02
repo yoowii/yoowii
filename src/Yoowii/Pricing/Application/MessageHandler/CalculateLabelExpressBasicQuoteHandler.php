@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Yoowii\Pricing\Application\MessageHandler;
 
 use App\Yoowii\Pricing\Application\LabelExpressBasicQuoteService;
+use App\Yoowii\Pricing\Application\LabelExpressDesignSelection;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
 use App\Yoowii\Pricing\Application\RetailPrintPricingPolicyProvider;
-use App\Yoowii\Pricing\Application\LabelExpressDesignSelection;
 use App\Yoowii\Pricing\Domain\LabelExpress\LabelDimensions;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 

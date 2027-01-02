@@ -78,7 +78,7 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
         );
         $foil = $validated['special_foil'];
         if ('foil-3d' === $foil || 'foil-3dmax' === $foil) {
-            if (!in_array($foilColor, ['gold-'.$foil, 'silver-'.$foil], true)) {
+            if (!in_array($foilColor, ['gold-' . $foil, 'silver-' . $foil], true)) {
                 throw new \InvalidArgumentException('Choisissez une couleur de dorure valide.');
             }
             $key = 'foil-3d' === $foil ? 'treatment_foil_3d_color' : 'treatment_foil_3dmax_color';

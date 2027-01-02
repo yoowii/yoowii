@@ -8,8 +8,8 @@ use App\Entity\Product\Product;
 use App\Entity\Product\ProductVariant;
 use App\Yoowii\Commerce\Domain\FulfillmentType;
 use App\Yoowii\Pricing\Application\LabelExpressBasicPricingSnapshotCreator;
-use App\Yoowii\Pricing\Application\LabelExpressQuoteContext;
 use App\Yoowii\Pricing\Application\LabelExpressDesignSelection;
+use App\Yoowii\Pricing\Application\LabelExpressQuoteContext;
 use App\Yoowii\Pricing\Application\Message\CalculateLabelExpressBasicQuote;
 use App\Yoowii\Pricing\Application\Quote\PrintQuoteStore;
 use App\Yoowii\Pricing\Application\StorefrontPrintSourcingResolver;
@@ -103,6 +103,7 @@ final class LabelExpressQuoteController extends AbstractController
                 if (!is_string($data['designs']) || strlen($data['designs']) > 16384) {
                     throw new \InvalidArgumentException('La répartition des motifs est invalide.');
                 }
+
                 try {
                     $designs = json_decode($data['designs'], true, 16, \JSON_THROW_ON_ERROR);
                 } catch (\JsonException) {
