@@ -188,8 +188,8 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
             if ($status < 200 || $status >= 300 || strlen($body) > 131072) {
                 return null;
             }
-            $data = json_decode($body, true, 32, \\JSON_THROW_ON_ERROR);
-        } catch (\\Throwable) {
+            $data = json_decode($body, true, 32, \JSON_THROW_ON_ERROR);
+        } catch (\Throwable) {
             return null;
         }
 
