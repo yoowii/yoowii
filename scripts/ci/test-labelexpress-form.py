@@ -65,7 +65,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     requests.at(-1).resolve(answer(500)); await wait(10);
    }
   }
-  document.getElementById('type-basic').click();
+  document.getElementById('type-primary').click();
   document.getElementById('file-quantity-2').click();
   await wait(600);
   const preview = requests.at(-1);
