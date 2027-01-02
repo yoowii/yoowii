@@ -33,7 +33,7 @@ final class LabelExpressBasicQuoteServiceTest extends TestCase
 
         $result = $this->service($gateway)->quote(new LabelDimensions(30, 30), new LabelDesignDistribution(12000, [12000]), 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED', 'server-token', new PrintPricingPolicy('test', 3500, 1200));
 
-        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533]]], $result);
+        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533, 'from' => 15209]]], $result);
     }
 
     public function testQuantityOffersUseSupplierPricesAndApplyTheMarginIndividually(): void
@@ -47,7 +47,7 @@ final class LabelExpressBasicQuoteServiceTest extends TestCase
         ]);
         $result = $this->service($gateway)->quote(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS', 'printcmyk', 'CL_KWADRAT_PROSTOKAT', 'CORNER_ROUNDED', 'server-token', new PrintPricingPolicy('test', 3500, 1200), true);
 
-        self::assertSame([['quantity' => 500, 'total' => 13500], ['quantity' => 1000, 'total' => 20250], ['quantity' => 2500, 'total' => 27000], ['quantity' => 5000, 'total' => 40500]], $result['offers']);
+        self::assertSame([['quantity' => 500, 'total' => 13500, 'from' => 10000], ['quantity' => 1000, 'total' => 20250, 'from' => 15000], ['quantity' => 2500, 'total' => 27000, 'from' => 20000], ['quantity' => 5000, 'total' => 40500, 'from' => 30000]], $result['offers']);
     }
 
     public function testQuantityOffersDoNotExceedTheSupportedMaximum(): void

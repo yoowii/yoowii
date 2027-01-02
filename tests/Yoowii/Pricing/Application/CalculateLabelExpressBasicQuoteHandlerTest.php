@@ -34,7 +34,7 @@ final class CalculateLabelExpressBasicQuoteHandlerTest extends TestCase
 
         $result = ($this->handler($gateway, 'server-token'))($this->message());
 
-        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533]]], $result);
+        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533, 'from' => 15209]]], $result);
     }
 
     public function testMissingCredentialsFailWithoutCallingSupplier(): void
@@ -57,7 +57,7 @@ final class CalculateLabelExpressBasicQuoteHandlerTest extends TestCase
 
         $stamp = $bus->dispatch($this->message())->last(HandledStamp::class);
         self::assertInstanceOf(HandledStamp::class, $stamp);
-        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533]]], $stamp->getResult());
+        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533, 'from' => 15209]]], $stamp->getResult());
     }
 
     private function handler(LabelExpressSupplierPriceGateway $gateway, string $token): CalculateLabelExpressBasicQuoteHandler
