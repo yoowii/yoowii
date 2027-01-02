@@ -22,7 +22,7 @@ final readonly class LabelExpressBasicQuoteService
     /**
      * @param array<string, mixed>|null $extended
      *
-     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}}
+     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}}
      */
     public function quote(
         LabelDimensions $dimensions,

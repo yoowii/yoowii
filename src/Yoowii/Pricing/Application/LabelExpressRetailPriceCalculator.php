@@ -13,7 +13,7 @@ final class LabelExpressRetailPriceCalculator
     /**
      * @param array<array-key, mixed> $supplierPrices
      *
-     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}}
+     * @return array{currency: string, selected_quantity: int, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}}
      */
     public function calculate(int $selectedQuantity, array $supplierPrices, PrintPricingPolicy $policy): array
     {
@@ -45,7 +45,8 @@ final class LabelExpressRetailPriceCalculator
                 throw new \InvalidArgumentException('Le prix de vente dépasse la limite autorisée.');
             }
             $quantities[$price->quantity()] = true;
-            $offers[] = ['quantity' => $price->quantity(), 'total' => $cost + $margin + $fee];
+            // TEMPORAIRE : retirer le coût fournisseur de la réponse avant publication.
+            $offers[] = ['quantity' => $price->quantity(), 'total' => $cost + $margin + $fee, 'from' => $cost];
         }
 
         if (!isset($quantities[$selectedQuantity])) {

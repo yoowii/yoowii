@@ -234,6 +234,7 @@ final class LabelExpressQuoteControllerTest extends TestCase
             self::assertCount(4, $json['offers']);
             self::assertIsArray($json['offers'][0]);
             self::assertSame(20533, $json['offers'][0]['total']);
+            self::assertSame(15209, $json['offers'][0]['from']);
             self::assertIsString($json['quote_html']);
             if ($preview) {
                 self::assertFalse($json['ready']);

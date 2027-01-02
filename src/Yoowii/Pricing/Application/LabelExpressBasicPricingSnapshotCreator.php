@@ -36,7 +36,7 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         return $this->createWithOffers($productCode, $definitionCode, $mapping, $route, $message, $at)['snapshot'];
     }
 
-    /** @return array{snapshot: PricingSnapshot, offers: list<array{quantity: int, total: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}} */
+    /** @return array{snapshot: PricingSnapshot, offers: list<array{quantity: int, total: int, from: int}>, sheet_details?: array{labels_per_sheet: int, sheet_count: int}} */
     public function createWithOffers(
         string $productCode,
         string $definitionCode,
@@ -78,10 +78,10 @@ final readonly class LabelExpressBasicPricingSnapshotCreator
         $validatedOffers = [];
         if (is_array($offers) && array_is_list($offers)) {
             foreach ($offers as $candidate) {
-                if (!is_array($candidate) || !is_int($candidate['quantity'] ?? null) || !is_int($candidate['total'] ?? null) || $candidate['quantity'] < 1 || $candidate['total'] < 1) {
+                if (!is_array($candidate) || !is_int($candidate['quantity'] ?? null) || !is_int($candidate['total'] ?? null) || !is_int($candidate['from'] ?? null) || $candidate['quantity'] < 1 || $candidate['total'] < 1 || $candidate['from'] < 1) {
                     throw new \RuntimeException('Le devis Label Express est indisponible.');
                 }
-                $validatedOffers[] = ['quantity' => $candidate['quantity'], 'total' => $candidate['total']];
+                $validatedOffers[] = ['quantity' => $candidate['quantity'], 'total' => $candidate['total'], 'from' => $candidate['from']];
                 if ($candidate['quantity'] === $message->quantity) {
                     if (null !== $offer) {
                         throw new \RuntimeException('Le devis Label Express est indisponible.');

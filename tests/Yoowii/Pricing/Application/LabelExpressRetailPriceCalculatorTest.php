@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 final class LabelExpressRetailPriceCalculatorTest extends TestCase
 {
-    public function testEveryOfferReceivesTheServerPricingPolicyWithoutExposingCosts(): void
+    public function testEveryOfferReceivesTheServerPricingPolicyAndTemporarilyExposesCosts(): void
     {
         $result = (new LabelExpressRetailPriceCalculator())->calculate(1500, [
             new LabelExpressSupplierPrice(3000, 11181, 'EUR'),
@@ -22,8 +22,8 @@ final class LabelExpressRetailPriceCalculatorTest extends TestCase
             'currency' => 'EUR',
             'selected_quantity' => 1500,
             'offers' => [
-                ['quantity' => 1500, 'total' => 10294],
-                ['quantity' => 3000, 'total' => 14177],
+                ['quantity' => 1500, 'total' => 10294, 'from' => 8075],
+                ['quantity' => 3000, 'total' => 14177, 'from' => 11181],
             ],
         ], $result);
     }
