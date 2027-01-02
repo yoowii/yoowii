@@ -74,3 +74,9 @@ Un seul motif reste disponible : les fichiers multiples nécessitent la persista
 Le prix et la marge restent issus de la WebAPI et de la politique Yoowii. Si la WebAPI ne fournit pas les détails des feuilles, le client ouvre la page du calculateur public, extrait le cookie de session `cms_sid` et la balise `csrf-token`, puis utilise ces valeurs pour demander les détails au calculateur public. La session anonyme est conservée 30 minutes dans le cache applicatif. Une réponse `csrf_mismatch` entraîne une seule régénération et un nouvel essai. Ces données ne sont ni transmises au navigateur ni journalisées.
 
 L'endpoint public est distinct de la WebAPI et son contrat n'est pas garanti. Si la récupération de session ou des détails échoue, le prix calculé par la WebAPI reste disponible, sans détails de feuilles. Une recette réseau est nécessaire pour confirmer que le fournisseur émet bien le cookie attendu et accepte la requête ; les tests automatisés simulent ces échanges.
+
+### Forme libre et paliers
+
+Le formulaire public utilise `CL_DOWOLNY` pour la forme libre ; la WebAPI reçoit `CL_ANY`, code confirmé par les exemples transmis par le fournisseur. Les requêtes au calculateur public de feuilles conservent `CL_DOWOLNY`. Valider ce mapping avec une réponse réelle de la WebAPI avant mise en production.
+
+Le calculateur public reçoit ses propositions de quantités dans la réponse du serveur et son script les affiche sans en calculer la liste. La formule fournisseur n'est pas connue ; Yoowii conserve ses paliers quantité sélectionnée, ×2, ×5 et ×10, dans la limite de 1 000 000, chaque prix restant demandé à la WebAPI et soumis à la marge côté serveur.

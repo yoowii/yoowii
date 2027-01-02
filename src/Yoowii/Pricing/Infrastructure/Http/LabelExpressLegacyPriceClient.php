@@ -181,6 +181,11 @@ final readonly class LabelExpressLegacyPriceClient implements LabelExpressSuppli
             }
         }
 
+        // The public calculator uses CL_DOWOLNY while the WebAPI uses CL_ANY.
+        if ('CL_ANY' === $fields['shape']) {
+            $fields['shape'] = 'CL_DOWOLNY';
+        }
+
         try {
             $session = $this->publicSession();
             for ($attempt = 0; $attempt < 2; ++$attempt) {

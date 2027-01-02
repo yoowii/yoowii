@@ -52,6 +52,13 @@ final class LabelExpressBasicQuoteRequestBuilderTest extends TestCase
         self::assertArrayNotHasKey('cost', $request['parameters']);
     }
 
+    public function testFreeShapeUsesTheSupplierWebApiCode(): void
+    {
+        $request = $this->builder()->build(new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]), 'CL_PPKS', 'printcmyk', 'CL_DOWOLNY', null);
+
+        self::assertSame('CL_ANY', $request['parameters']['shape']);
+    }
+
     public function testRoundShapeDoesNotSendARectangularCorner(): void
     {
         $request = $this->builder()->build(new LabelDimensions(60, 40), new LabelDesignDistribution(1500, [1500]), 'CL_PPBKS', 'printcmyk', 'CL_KOLO_OWAL', null);
@@ -68,7 +75,7 @@ final class LabelExpressBasicQuoteRequestBuilderTest extends TestCase
 
         $result = (new LabelExpressRetailPriceCalculator())->calculate($request['quantity'], $supplierPrices, new PrintPricingPolicy('test', 3500, 1200));
 
-        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533]]], $result);
+        self::assertSame(['currency' => 'EUR', 'selected_quantity' => 12000, 'offers' => [['quantity' => 12000, 'total' => 20533, 'from' => 15209]]], $result);
     }
 
     public function testMultipleDesignsAreSentToTheSupplier(): void

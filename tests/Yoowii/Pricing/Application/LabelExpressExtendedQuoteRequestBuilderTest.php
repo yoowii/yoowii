@@ -45,6 +45,16 @@ final class LabelExpressExtendedQuoteRequestBuilderTest extends TestCase
         self::assertSame('lack', $result['parameters']['treatment']);
     }
 
+    public function testFreeShapeUsesTheSupplierWebApiCode(): void
+    {
+        $result = $this->builder()->build(
+            LabelCalculatorMode::Sheets, new LabelDimensions(30, 30), new LabelDesignDistribution(500, [500]),
+            'CL_PPKS', 'printcmyk', 'CL_DOWOLNY', null, null, null, '1', 'lack', null, null, 'none', 'none', null, null, null, null, null,
+        );
+
+        self::assertSame('CL_ANY', $result['parameters']['shape']);
+    }
+
     public function testPublicSheetCodesMapToDocumentedWebApiCodes(): void
     {
         $builder = $this->builder();

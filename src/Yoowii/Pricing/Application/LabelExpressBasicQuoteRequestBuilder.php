@@ -58,7 +58,7 @@ final readonly class LabelExpressBasicQuoteRequestBuilder
                 'type_of_printing' => $printingType,
                 'file_quantity' => 1 === count($designs->quantities()) ? 'one' : 'more',
                 'theme_count' => count($designs->quantities()),
-                'shape' => $shape,
+                'shape' => 'CL_DOWOLNY' === $shape ? 'CL_ANY' : $shape,
                 'corner_type' => $corner ?? '',
                 'treatment' => 'lack',
                 'treatment_special_varnish' => 'none',

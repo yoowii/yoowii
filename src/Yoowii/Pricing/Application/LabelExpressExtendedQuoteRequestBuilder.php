@@ -150,7 +150,7 @@ final readonly class LabelExpressExtendedQuoteRequestBuilder
             'type_of_printing' => $printingType,
             'file_quantity' => 1 === $count ? 'one' : 'more',
             'theme_count' => $count,
-            'shape' => $shape,
+            'shape' => 'CL_DOWOLNY' === $shape ? 'CL_ANY' : $shape,
             'corner_type' => $corner ?? '',
             'treatment' => $treatment ?? 'lack',
             'treatment_special_varnish' => $specialVarnish ?? 'none',

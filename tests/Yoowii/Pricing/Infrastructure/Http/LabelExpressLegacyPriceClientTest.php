@@ -83,6 +83,19 @@ final class LabelExpressLegacyPriceClientTest extends TestCase
         self::assertStringContainsString("name=\"cost\"\r\n\r\n500\r\n", $options['body']);
     }
 
+    public function testFreeShapeUsesDifferentCodesForWebApiAndPublicCalculator(): void
+    {
+        $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75}}]');
+        $public = new MockResponse('{"success":true,"sheet_label_count":15,"sheet_count":34}');
+        $client = new LabelExpressLegacyPriceClient(new MockHttpClient([$legacy, $this->sessionResponse(), $public]));
+
+        $prices = $client->quote(['sheet_size' => 0, 'width' => 20, 'height' => 20, 'shape' => 'CL_ANY'], [500], 'test-token', 'EUR');
+
+        self::assertSame(15, $prices[0]->labelsPerSheet());
+        self::assertStringContainsString("name=\"shape\"\r\n\r\nCL_ANY\r\n", $legacy->getRequestOptions()['body']);
+        self::assertStringContainsString("name=\"shape\"\r\n\r\nCL_DOWOLNY\r\n", $public->getRequestOptions()['body']);
+    }
+
     public function testPublicCalculatorFailureDoesNotReplaceOrExposeSupplierPrice(): void
     {
         $legacy = new MockResponse('[{"quantity":500,"price":{"amount":44.75,"currency":"EUR"}}]');

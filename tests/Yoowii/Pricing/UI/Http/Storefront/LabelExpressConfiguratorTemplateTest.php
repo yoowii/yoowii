@@ -38,6 +38,10 @@ final class LabelExpressConfiguratorTemplateTest extends TestCase
         self::assertStringContainsString('id="product-calculator"', $fallback);
         self::assertStringNotContainsString('checkout/cart/add', $fallback);
         self::assertStringNotContainsString('name="form_key"', $fallback);
+        self::assertStringContainsString('&nbsp;Or', $fallback);
+        self::assertStringContainsString('&nbsp;Argent', $fallback);
+        self::assertStringNotContainsString('&nbsp;Gold', $fallback);
+        self::assertStringNotContainsString('&nbsp;Silver', $fallback);
     }
 
 }
